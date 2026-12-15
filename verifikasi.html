@@ -17,9 +17,9 @@
   <header class="max-w-6xl mx-auto px-4 pt-5 pb-2">
     <div class="bg-white rounded-3xl p-4 shadow-sm border border-[#00A8AD]/20 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#E0F7F8] text-[#007C80] px-2.5 py-0.5 rounded-full">PB Bubble Land • Live Sync & Check-In</span>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#E0F7F8] text-[#007C80] px-2.5 py-0.5 rounded-full">PB Bubble Land • Auto Sync DB_Members</span>
         <h1 class="font-bubble text-xl sm:text-2xl font-bold text-[#1B365D] mt-1">ROTASI LAPANGAN & VERIFIKATOR</h1>
-        <p class="text-xs text-[#1B365D]/70">Rabu, 16 Des 2026 • Playfield Grand Duta City • <span id="syncStatusText" class="font-bold text-[#007C80]">Siap</span></p>
+        <p class="text-xs text-[#1B365D]/70">Rabu, 16 Des 2026 • Playfield Grand Duta City • <span id="syncStatusText" class="font-bold text-[#007C80]">Memuat DB_Members...</span></p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <a href="antrean.html" target="_blank" class="bg-[#EDE9FE] text-[#6D28D9] text-xs font-extrabold px-3.5 py-2 rounded-xl hover:bg-[#DDD6FE]">👀 Mode Pantau & Check-In</a>
@@ -86,7 +86,7 @@
             <button onclick="setSortMode('ARRIVAL')" id="sortARRIVAL" class="py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600">Urutan kedatangan</button>
           </div>
           <p class="text-[10px] text-slate-400 mt-1.5 leading-snug">
-            Klik tab <b>Belum datang</b> lalu tekan <b>Tiba</b> saat peserta datang (atau peserta bisa check-in mandiri lewat link antrean).
+            Klik tab <b>Belum datang</b> lalu tekan <b>Tiba</b> saat peserta datang (atau peserta check-in mandiri lewat link antrean).
           </p>
         </div>
 
@@ -114,7 +114,7 @@
   </div>
 
   <script>
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxgjGrH8oQlvQCWtDb36tYmh3LwRX3w7T9V8MuTome4lRqjW-3ALpI355IC64En1wMv/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxgjGrH8oQ1vQCWtDb36tYmh3LwRX3w7T9V8MuTome4lRqjW-3ALpI355IC64En1wMv/exec';
     const STORAGE_KEY = 'pb_bubble_live_state_16des_v2';
 
     const ROSTER_24 = [
@@ -123,6 +123,17 @@
       "Desti", "Nuy", "Ira", "Rima", "Dilla", "Monna",
       "Endang", "Tika", "Mm Ilal", "Ajeng", "Via", "Desy"
     ];
+
+    let dynamicSelfAssessmentMap = {};
+
+    function getSelfAssessmentBadge(player) {
+      const key = String(player.name || '').toLowerCase().trim();
+      if (dynamicSelfAssessmentMap[key]) {
+        player.selfAssessment = dynamicSelfAssessmentMap[key];
+        return dynamicSelfAssessmentMap[key];
+      }
+      return player.selfAssessment || 'Belum Form';
+    }
 
     const LEVELS = [
       { code: "1 - Newbie", label: "L1 Newbie", desc: "Baru mulai/sering miss, posisi ganda belum terpola, tempo santai" },
@@ -163,9 +174,10 @@
       return ROSTER_24.map((name, i) => ({
         id: i + 1,
         name,
+        selfAssessment: 'Belum Form',
         arrivalOrder: null,
         arrivedAt: '',
-        status: 'NOT_ARRIVED', // Default sebelum acara mulai: Belum datang
+        status: 'NOT_ARRIVED',
         playCount: 0,
         lastEndTs: 0,
         level: '',
@@ -208,6 +220,7 @@
     async function pushCloudState(showNotify = false) {
       if (!GAS_WEBAPP_URL) return;
       isPushing = true;
+      appState.players.forEach(p => getSelfAssessmentBadge(p));
       const statusEl = document.getElementById('syncStatusText');
       if (statusEl) statusEl.textContent = 'Menyimpan ke Drive...';
       try {
@@ -217,7 +230,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'saveLiveState', state: appState })
         });
-        if (statusEl) statusEl.textContent = 'Tersinkron ke Drive ✓';
+        if (statusEl) statusEl.textContent = 'Tersinkron ke Drive & DB_Members ✓';
         if (showNotify) showToast('Data tersinkron ke Google Drive & HP peserta!');
       } catch (e) {
         if (statusEl) statusEl.textContent = 'Mode lokal (cek koneksi)';
@@ -232,15 +245,21 @@
       try {
         const res = await fetch(GAS_WEBAPP_URL + '?t=' + Date.now());
         const data = await res.json();
-        if (data && data.ok && data.state && Array.isArray(data.state.players)) {
-          appState = {
-            ...appState,
-            players: data.state.players,
-            courts: data.state.courts || appState.courts
-          };
+        if (data && data.ok) {
+          if (data.selfAssessmentMap && typeof data.selfAssessmentMap === 'object') {
+            dynamicSelfAssessmentMap = data.selfAssessmentMap;
+          }
+          if (data.state && Array.isArray(data.state.players)) {
+            appState = {
+              ...appState,
+              players: data.state.players,
+              courts: data.state.courts || appState.courts
+            };
+          }
+          appState.players.forEach(p => getSelfAssessmentBadge(p));
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
           renderAll();
-          document.getElementById('syncStatusText').textContent = 'Terhubung ke Drive ✓';
+          document.getElementById('syncStatusText').textContent = 'Terhubung ke DB_Members ✓';
         }
       } catch (e) {}
     }
@@ -254,6 +273,7 @@
     function resetSessionToNotArrived() {
       if (!confirm("Reset semua peserta kembali ke status 'Belum datang' dan 0x main?")) return;
       appState.players = createInitialPlayers();
+      appState.players.forEach(p => getSelfAssessmentBadge(p));
       appState.courts.forEach(c => c.players = []);
       appState.statusTab = 'NOT_ARRIVED';
       saveState();
@@ -409,12 +429,18 @@
       const sel = document.getElementById('manualCourtSelect');
       sel.innerHTML = appState.courts.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       const box = document.getElementById('manualPlayerChecklist');
-      box.innerHTML = appState.players.map(p => `
-        <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 cursor-pointer bg-slate-50">
-          <input type="checkbox" value="${p.id}" class="manual-chk rounded" ${p.status === 'PLAYING' ? 'disabled' : ''}>
-          <span class="truncate font-bold">${p.name} <span class="text-[10px] text-slate-400">(${p.status === 'NOT_ARRIVED' ? 'Belum tiba' : p.playCount + 'x'})</span></span>
-        </label>
-      `).join('');
+      box.innerHTML = appState.players.map(p => {
+        const badge = getSelfAssessmentBadge(p);
+        return `
+          <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 cursor-pointer bg-slate-50">
+            <input type="checkbox" value="${p.id}" class="manual-chk rounded" ${p.status === 'PLAYING' ? 'disabled' : ''}>
+            <div class="min-w-0">
+              <p class="truncate font-bold">${p.name} <span class="text-[10px] text-slate-400">(${p.playCount}x)</span></p>
+              <p class="text-[9px] text-slate-500">${badge}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
       document.getElementById('manualModal').classList.remove('hidden');
       document.getElementById('manualModal').classList.add('flex');
     }
@@ -543,11 +569,21 @@
                 <div class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3 mb-3">
                   <div class="grid grid-cols-11 items-center gap-1.5 text-center">
                     <div class="col-span-5 space-y-1.5">
-                      ${leftPair.map(p => `<div class="bg-white border border-[#00A8AD]/30 rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#1B365D] truncate">${p.name} <span class="text-[10px] text-[#007C80]">(#${p.arrivalOrder || '-'} • ${p.playCount}x)</span></div>`).join('')}
+                      ${leftPair.map(p => `
+                        <div class="bg-white border border-[#00A8AD]/30 rounded-xl px-2 py-1.5 text-left">
+                          <p class="text-xs font-extrabold text-[#1B365D] truncate">${p.name} <span class="text-[10px] text-[#007C80]">(${p.playCount}x)</span></p>
+                          <p class="text-[9px] font-bold text-slate-400 truncate">${getSelfAssessmentBadge(p)}</p>
+                        </div>
+                      `).join('')}
                     </div>
                     <div class="col-span-1 font-bubble font-extrabold text-xs text-[#6D28D9]">VS</div>
                     <div class="col-span-5 space-y-1.5">
-                      ${rightPair.map(p => `<div class="bg-white border border-[#8B5CF6]/30 rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#1B365D] truncate">${p.name} <span class="text-[10px] text-[#6D28D9]">(#${p.arrivalOrder || '-'} • ${p.playCount}x)</span></div>`).join('')}
+                      ${rightPair.map(p => `
+                        <div class="bg-white border border-[#8B5CF6]/30 rounded-xl px-2 py-1.5 text-left">
+                          <p class="text-xs font-extrabold text-[#1B365D] truncate">${p.name} <span class="text-[10px] text-[#6D28D9]">(${p.playCount}x)</span></p>
+                          <p class="text-[9px] font-bold text-slate-400 truncate">${getSelfAssessmentBadge(p)}</p>
+                        </div>
+                      `).join('')}
                     </div>
                   </div>
                 </div>
@@ -617,13 +653,17 @@
         ? `<p class="py-8 text-center text-xs text-slate-400">Tidak ada pemain pada kategori ini.</p>`
         : list.map((p, idx) => {
           const mins = p.lastEndTs ? Math.max(1, Math.round((now - p.lastEndTs) / 60000)) : 0;
+          const badge = getSelfAssessmentBadge(p);
           return `
             <div class="py-3 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="text-xs font-extrabold text-[#4338CA] w-7">#${idx + 1}</span>
                 <span class="w-7 h-7 rounded-full bg-[#F3E8FF] text-[#7E22CE] text-xs font-extrabold flex items-center justify-center shrink-0">${p.name[0]}</span>
                 <div class="min-w-0">
-                  <p class="text-xs font-extrabold text-[#1B365D] truncate">${p.name}</p>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="text-xs font-extrabold text-[#1B365D] truncate">${p.name}</p>
+                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${badge}</span>
+                  </div>
                   <p class="text-[10px] text-slate-400 truncate">${p.arrivalOrder ? `Urutan datang ke-${p.arrivalOrder} (${p.arrivedAt || ''})` : 'Belum check-in di lapangan'}</p>
                 </div>
               </div>
@@ -691,15 +731,18 @@
 
       document.getElementById('verifierCardsContainer').innerHTML = list.map(p => {
         const activeParts = (p.note || '').split(' • ').map(s => s.trim());
+        const badge = getSelfAssessmentBadge(p);
+        const hasForm = badge !== 'Belum Form';
         return `
           <div class="bg-[#F8FAFC] rounded-2xl p-3.5 border ${p.level ? 'border-emerald-300' : 'border-slate-200'}">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-[#1B365D] text-white text-[11px] font-extrabold flex items-center justify-center">${p.id}</span>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="w-6 h-6 rounded-full bg-[#1B365D] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${p.id}</span>
                 <span class="font-extrabold text-xs text-[#1B365D]">${p.name}</span>
-                <span class="text-[10px] text-slate-400">(${p.arrivalOrder ? 'Datang #' + p.arrivalOrder : 'Belum tiba'} • ${p.playCount}x)</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${hasForm ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200 text-slate-600'}">${badge}</span>
+                <span class="text-[10px] text-slate-400">(${p.playCount}x)</span>
               </div>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${p.level ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${p.level || 'Menunggu'}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${p.level ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${p.level || 'Menunggu'}</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-2.5">
@@ -736,8 +779,8 @@
 
     function downloadCSV() {
       const rows = [
-        ["No", "Nama_Panggilan", "Urutan_Datang", "Jam_Datang", "Status", "Jumlah_Main", "Level_Terverifikasi", "Catatan_Gaya_Main", "Diverifikasi_Oleh", "Waktu_Catat"],
-        ...appState.players.map(p => [p.id, p.name, p.arrivalOrder || '', p.arrivedAt || '', p.status, p.playCount, p.level, `"${(p.note || '').replace(/"/g, '""')}"`, p.verifiedBy, p.updatedAt])
+        ["No", "Nama_Panggilan", "Klaim_Form", "Urutan_Datang", "Jam_Datang", "Status", "Jumlah_Main", "Level_Terverifikasi", "Catatan_Gaya_Main", "Diverifikasi_Oleh", "Waktu_Catat"],
+        ...appState.players.map(p => [p.id, p.name, getSelfAssessmentBadge(p), p.arrivalOrder || '', p.arrivedAt || '', p.status, p.playCount, p.level, `"${(p.note || '').replace(/"/g, '""')}"`, p.verifiedBy, p.updatedAt])
       ];
       const csv = "data:text/csv;charset=utf-8," + rows.map(r => r.join(",")).join("\n");
       const a = document.createElement("a");
