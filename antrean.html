@@ -48,7 +48,7 @@
   </div>
 
   <script>
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxgjGrH8oQ1vQCWtDb36tYmh3LwRX3w7T9V8MuTome4lRqjW-3ALpI355IC64En1wMv/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxgjGrH8oQlvQCWtDb36tYmh3LwRX3w7T9V8MuTome4lRqjW-3ALpI355IC64En1wMv/exec';
     const STORAGE_KEY = 'pb_bubble_live_state_16des_v2';
 
     const ROSTER_24 = [
@@ -180,6 +180,7 @@
           if (GAS_WEBAPP_URL) {
             await fetch(GAS_WEBAPP_URL, {
               method: 'POST',
+              mode: 'no-cors',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({ action: 'saveLiveState', state: currentState })
             });
