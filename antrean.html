@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pantau Antrean & Lapangan — PB Bubble Land</title>
+  <title>Check-In & Pantau Antrean — PB Bubble Land</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -12,37 +12,83 @@
   </style>
 </head>
 <body class="pb-16">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1B365D] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+
   <div class="max-w-3xl mx-auto px-4 pt-6 space-y-4">
     <div class="bg-white rounded-3xl p-4 shadow-sm border border-[#00A8AD]/20 flex flex-wrap items-center justify-between gap-2">
       <div>
         <span class="text-[10px] font-extrabold uppercase bg-[#E0F7F8] text-[#007C80] px-2.5 py-0.5 rounded-full">PB Bubble Land • Live Court</span>
-        <h1 class="font-bubble text-xl font-bold text-[#1B365D] mt-1">PANTAUAN LAPANGAN & ANTREAN</h1>
+        <h1 class="font-bubble text-xl font-bold text-[#1B365D] mt-1">CHECK-IN & PANTAUAN ANTREAN</h1>
         <p class="text-xs text-slate-500">Rabu, 16 Des 2026 • Playfield GDC • <span id="liveSyncBadge" class="font-bold text-[#007C80]">Menghubungkan...</span></p>
       </div>
       <button onclick="fetchLiveState()" class="bg-[#5B46F6] hover:bg-[#4B35E8] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-xs">🔄 Refresh</button>
     </div>
 
+    <!-- LAPANGAN SEDANG MAIN -->
     <div id="liveCourts" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
 
+    <!-- ANTREAN MENUNGGU -->
     <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
       <div class="flex items-center justify-between mb-2">
-        <h2 class="font-bubble text-sm font-bold text-[#1B365D]">📋 DAFTAR ANTREAN BERIKUTNYA</h2>
+        <h2 class="font-bubble text-sm font-bold text-[#1B365D]">📋 URUTAN ANTREAN MAIN (SUDAH TIBA)</h2>
         <span id="waitingCountBadge" class="text-[11px] font-extrabold text-[#4338CA] bg-[#EEF2FF] px-2.5 py-0.5 rounded-full">0 Menunggu</span>
       </div>
       <div id="liveQueue" class="divide-y divide-slate-100 text-xs"></div>
+    </div>
+
+    <!-- SELF CHECK-IN PESERTA -->
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-emerald-200">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="font-bubble text-sm font-bold text-[#1B365D]">📍 CHECK-IN KEDATANGAN DI VENUE</h2>
+        <span id="notArrivedBadge" class="text-[11px] font-bold text-slate-500">24 Belum tiba</span>
+      </div>
+      <p class="text-[11px] text-slate-500 mb-3">Sudah sampai di Playfield GDC? Ketuk tombol <b>Check-In</b> di samping namamu supaya masuk urutan antrean main duluan.</p>
+      <div id="checkInList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
     </div>
   </div>
 
   <script>
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxgjGrH8oQ1vQCWtDb36tYmh3LwRX3w7T9V8MuTome4lRqjW-3ALpI355IC64En1wMv/exec';
-    const STORAGE_KEY = 'pb_bubble_live_state_16des';
+    const STORAGE_KEY = 'pb_bubble_live_state_16des_v2';
+
+    const ROSTER_24 = [
+      "Ninette", "Nadilla", "Shanie", "Jess", "Nalang", "Dinda",
+      "Ayu", "Metha", "Ais", "Silaban", "Pamel", "Muti",
+      "Desti", "Nuy", "Ira", "Rima", "Dilla", "Monna",
+      "Endang", "Tika", "Mm Ilal", "Ajeng", "Via", "Desy"
+    ];
+
+    let currentState = {
+      players: ROSTER_24.map((name, i) => ({
+        id: i + 1,
+        name,
+        arrivalOrder: null,
+        arrivedAt: '',
+        status: 'NOT_ARRIVED',
+        playCount: 0,
+        lastEndTs: 0,
+        level: '',
+        note: '',
+        verifiedBy: '',
+        updatedAt: ''
+      })),
+      courts: [
+        { id: 1, name: 'Lapangan 1', players: [] },
+        { id: 2, name: 'Lapangan 2', players: [] }
+      ]
+    };
+
+    let isCheckingIn = false;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
 
     function renderStateData(st) {
-      if (!st || !Array.isArray(st.players) || !Array.isArray(st.courts)) {
-        document.getElementById('liveCourts').innerHTML = '<div class="bg-white rounded-2xl p-4 text-xs text-slate-500 col-span-2 text-center">Menunggu update rotasi lapangan dari PIC...</div>';
-        return;
-      }
-
+      currentState = st;
       document.getElementById('liveCourts').innerHTML = st.courts.map(c => {
         const ps = c.players.map(pid => st.players.find(x => x.id === pid)).filter(Boolean);
         return `
@@ -69,32 +115,91 @@
       }).join('');
 
       const waiting = st.players.filter(p => p.status === 'WAITING')
-        .sort((a, b) => (a.playCount - b.playCount) || (a.lastEndTs - b.lastEndTs) || (a.arrivalOrder - b.arrivalOrder));
+        .sort((a, b) => (a.playCount - b.playCount) || (a.lastEndTs - b.lastEndTs) || ((a.arrivalOrder || 999) - (b.arrivalOrder || 999)));
 
       document.getElementById('waitingCountBadge').textContent = `${waiting.length} Menunggu`;
 
       document.getElementById('liveQueue').innerHTML = waiting.length === 0
-        ? '<p class="py-6 text-center text-slate-400">Semua pemain yang hadir sedang berada di lapangan.</p>'
+        ? '<p class="py-5 text-center text-slate-400">Belum ada peserta di antrean menunggu. Silakan Check-In di bawah saat tiba di lapangan.</p>'
         : waiting.map((p, i) => `
           <div class="py-2.5 flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-[#4338CA] w-6">#${i + 1}</span>
               <div>
                 <p class="font-extrabold text-[#1B365D]">${p.name}</p>
-                <p class="text-[10px] text-slate-400">Urutan datang ke-${p.arrivalOrder}</p>
+                <p class="text-[10px] text-slate-400">Urutan datang ke-${p.arrivalOrder || '-'} ${p.arrivedAt ? '• Tiba ' + p.arrivedAt : ''}</p>
               </div>
             </div>
             <span class="font-bold text-slate-600">${p.playCount}x main</span>
           </div>
         `).join('');
+
+      const notArrived = st.players.filter(p => p.status === 'NOT_ARRIVED');
+      document.getElementById('notArrivedBadge').textContent = `${notArrived.length} Belum tiba`;
+
+      document.getElementById('checkInList').innerHTML = notArrived.length === 0
+        ? '<p class="col-span-2 py-4 text-center text-emerald-700 font-bold">Semua 24 peserta sudah Check-In hadir! 🎉</p>'
+        : notArrived.map(p => `
+          <div class="flex items-center justify-between bg-[#F8FAFC] border border-slate-200 rounded-2xl px-3 py-2">
+            <span class="font-extrabold text-[#1B365D]">${p.id}. ${p.name}</span>
+            <button onclick="selfCheckIn(${p.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-1 rounded-xl">
+              ✓ Check-In
+            </button>
+          </div>
+        `).join('');
+    }
+
+    async function selfCheckIn(playerId) {
+      if (isCheckingIn) return;
+      const target = currentState.players.find(p => p.id === playerId);
+      if (!target || target.status !== 'NOT_ARRIVED') return;
+      if (!confirm(`Konfirmasi Check-In kehadiran atas nama ${target.name}?`)) return;
+
+      isCheckingIn = true;
+      try {
+        // Ambil state terbaru dulu dari server supaya nomor urut datang tidak bentrok
+        if (GAS_WEBAPP_URL) {
+          const res = await fetch(GAS_WEBAPP_URL + '?t=' + Date.now());
+          const data = await res.json();
+          if (data && data.ok && data.state && Array.isArray(data.state.players)) {
+            currentState = data.state;
+          }
+        }
+
+        const p = currentState.players.find(x => x.id === playerId);
+        if (p && p.status === 'NOT_ARRIVED') {
+          const maxOrder = Math.max(0, ...currentState.players.map(x => Number(x.arrivalOrder) || 0));
+          p.status = 'WAITING';
+          p.arrivalOrder = maxOrder + 1;
+          p.arrivedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          p.lastEndTs = Date.now();
+
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(currentState));
+          renderStateData(currentState);
+
+          if (GAS_WEBAPP_URL) {
+            await fetch(GAS_WEBAPP_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'saveLiveState', state: currentState })
+            });
+          }
+          showToast(`Check-In berhasil! ${p.name} urutan datang ke-${p.arrivalOrder}`);
+        }
+      } catch (e) {
+        showToast('Gagal kirim ke server, coba ulangi sebentar lagi.');
+      } finally {
+        isCheckingIn = false;
+      }
     }
 
     async function fetchLiveState() {
+      if (isCheckingIn) return;
       if (GAS_WEBAPP_URL) {
         try {
           const res = await fetch(GAS_WEBAPP_URL + '?t=' + Date.now());
           const data = await res.json();
-          if (data && data.ok && data.state) {
+          if (data && data.ok && data.state && Array.isArray(data.state.players)) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data.state));
             renderStateData(data.state);
             document.getElementById('liveSyncBadge').textContent = 'Live • ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -102,18 +207,10 @@
           }
         } catch (e) {}
       }
-
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        try {
-          renderStateData(JSON.parse(raw));
-          document.getElementById('liveSyncBadge').textContent = 'Mode lokal';
-        } catch (e) {}
-      } else {
-        renderStateData(null);
-      }
+      renderStateData(currentState);
     }
 
+    renderStateData(currentState);
     fetchLiveState();
     setInterval(fetchLiveState, 5000);
   </script>
