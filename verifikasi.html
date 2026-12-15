@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Match & Verifikator — PB Bubble Land</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #EEF6FB; color: #1B365D; }
+    .font-bubble { font-family: 'Fredoka', sans-serif; }
+  </style>
+</head>
+<body class="pb-24">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1B365D] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+
+  <header class="max-w-6xl mx-auto px-4 pt-5 pb-2">
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-[#00A8AD]/20 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#E0F7F8] text-[#007C80] px-2.5 py-0.5 rounded-full">PB Bubble Land • Mabar Verifikasi</span>
+        <h1 class="font-bubble text-xl sm:text-2xl font-bold text-[#1B365D] mt-1">ROTASI LAPANGAN & VERIFIKATOR</h1>
+        <p class="text-xs text-[#1B365D]/70">Rabu, 16 Des 2026 • Playfield Grand Duta City • 24 Peserta</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="antrean.html" target="_blank" class="bg-[#EDE9FE] text-[#6D28D9] text-xs font-extrabold px-3.5 py-2 rounded-xl hover:bg-[#DDD6FE]">👀 Mode Pantau Pemain</a>
+        <button onclick="downloadCSV()" class="bg-white hover:bg-slate-50 text-[#1B365D] border border-slate-200 text-xs font-bold px-3 py-2 rounded-xl">⬇️ Unduh CSV</button>
+        <button id="btnSyncDrive" onclick="syncAllToDrive()" class="bg-gradient-to-r from-[#00A8AD] to-[#7C3AED] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">☁️ Simpan ke Drive</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-4 mt-2">
+    <!-- KOLOM KIRI: KONTROL PEMILIHAN, LAPANGAN (VS) & VERIFIKASI -->
+    <section class="lg:col-span-7 space-y-4">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-[#4F46E5]">ⓘ Cara kerja pemilihan pemain</span>
+          <span class="text-[11px] text-slate-500">Prioritas: jumlah main paling sedikit → urutan datang</span>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="autoAssignAllCourts(false)" class="flex-1 min-w-[160px] bg-[#5B46F6] hover:bg-[#4B35E8] text-white font-extrabold text-xs sm:text-sm py-3 px-4 rounded-2xl shadow">
+            ✨ Pilihkan pemain
+          </button>
+          <button onclick="autoAssignAllCourts(true)" class="bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4338CA] border border-[#C7D2FE] font-extrabold text-xs sm:text-sm py-3 px-4 rounded-2xl">
+            🎲 Acak ulang
+          </button>
+          <button onclick="openManualModal()" class="bg-white hover:bg-slate-50 text-[#1B365D] border border-slate-200 font-bold text-xs sm:text-sm py-3 px-4 rounded-2xl">
+            Pilih sendiri
+          </button>
+        </div>
+      </div>
+
+      <!-- DAFTAR LAPANGAN (VS) -->
+      <div id="courtsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+      <!-- PENGATURAN VERIFIKATOR (2, 3, ATAU 4 ORG) -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h2 class="font-bubble text-sm font-bold text-[#1B365D]">👩‍⚖️ INPUT VERIFIKASI LEVEL & GAYA MAIN</h2>
+            <p id="verifierQuotaHint" class="text-[11px] font-bold text-[#6D28D9]">Pembagian 4 verifikator • Tugas V1: 6 peserta (#1–#6)</p>
+          </div>
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <span class="text-[10px] font-bold text-slate-500 px-1.5">Tim:</span>
+            <button onclick="setVerifierCount(2)" id="cntBtn2" class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-white text-[#1B365D]">2 Org</button>
+            <button onclick="setVerifierCount(3)" id="cntBtn3" class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-white text-[#1B365D]">3 Org</button>
+            <button onclick="setVerifierCount(4)" id="cntBtn4" class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-[#1B365D] text-white">4 Org</button>
+          </div>
+        </div>
+        <div id="verifierSlotGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3"></div>
+        <div class="flex flex-wrap gap-1.5 mb-2">
+          <button onclick="setVerifFilter('MY_DUTY')" id="vfMY_DUTY" class="text-xs font-bold px-3 py-1 rounded-xl bg-[#1B365D] text-white">Tugas Saya</button>
+          <button onclick="setVerifFilter('ALL')" id="vfALL" class="text-xs font-bold px-3 py-1 rounded-xl bg-slate-100 text-[#1B365D]">Semua (24)</button>
+          <button onclick="setVerifFilter('TODO')" id="vfTODO" class="text-xs font-bold px-3 py-1 rounded-xl bg-slate-100 text-[#1B365D]">Belum Dinilai</button>
+        </div>
+        <div id="verifierCardsContainer" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- KOLOM KANAN: PANEL ANTREAN & URUTAN KEDATANGAN -->
+    <aside class="lg:col-span-5">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 sticky top-4">
+        <div class="flex flex-wrap gap-1.5 pb-3 border-b border-slate-100" id="statusTabs"></div>
+
+        <div class="mt-3">
+          <p class="text-[11px] font-bold text-slate-600 mb-1.5">Urutkan</p>
+          <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl gap-1">
+            <button onclick="setSortMode('QUEUE')" id="sortQUEUE" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-white text-[#1B365D] shadow-2xs">Urutan antrean</button>
+            <button onclick="setSortMode('ARRIVAL')" id="sortARRIVAL" class="py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600">Urutan kedatangan</button>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1.5 leading-snug">
+            Diurutkan berdasarkan waktu datang / prioritas antrean. Hanya untuk tampilan; pemilihan pemain tetap mengikuti antrean adil.
+          </p>
+        </div>
+
+        <div id="queueListContainer" class="mt-3 divide-y divide-slate-100 max-h-[620px] overflow-y-auto"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL PILIH SENDIRI -->
+  <div id="manualModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bubble text-base font-bold text-[#1B365D]">Pilih Pemain Manual (4 Orang)</h3>
+        <button onclick="closeManualModal()" class="text-slate-400 font-bold">✕</button>
+      </div>
+      <div>
+        <label class="text-xs font-bold block mb-1">Target Lapangan</label>
+        <select id="manualCourtSelect" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold"></select>
+      </div>
+      <div id="manualPlayerChecklist" class="grid grid-cols-2 gap-1.5 max-h-60 overflow-y-auto text-xs"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeManualModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Batal</button>
+        <button onclick="applyManualSelection()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#5B46F6] text-white">Pasang ke Lapangan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_WEBAPP_URL = '';
+    const STORAGE_KEY = 'pb_bubble_live_state_16des';
+
+    const ROSTER_24 = [
+      "Ninette", "Nadilla", "Shanie", "Jess", "Nalang", "Dinda",
+      "Ayu", "Metha", "Ais", "Silaban", "Pamel", "Muti",
+      "Desti", "Nuy", "Ira", "Rima", "Dilla", "Monna",
+      "Endang", "Tika", "Mm Ilal", "Ajeng", "Via", "Desy"
+    ];
+
+    const LEVELS = [
+      { code: "1 - Newbie", label: "L1 Newbie", desc: "Baru mulai/sering miss, posisi ganda belum terpola, tempo santai" },
+      { code: "2 - Beginner", label: "L2 Beginner", desc: "Rally pendek & paham kiri-kanan/depan-belakang, goyah jika ditekan" },
+      { code: "3 - Intermediate", label: "L3 Intermediate", desc: "Kontrol stabil, rotasi ganda jalan, arahkan bola ke area kosong" },
+      { code: "4 - Advance", label: "L4 Advance", desc: "Tempo cepat, smash/netting tajam, transisi matang & intensitas tinggi" }
+    ];
+
+    const QUICK_NOTE_GROUPS = [
+      {
+        group: "Gaya & Pola Main",
+        items: [
+          "Main depan / sigap di net",
+          "Nyaman di belakang / rajin smash & drop",
+          "Tempo cepat & suka main drive / tekan",
+          "Defense ulet & sabar tahan bola",
+          "Kontrol bola & penempatan rapi"
+        ]
+      },
+      {
+        group: "Rotasi & Kerja Sama",
+        items: [
+          "Rotasi ganda & posisi kiri-kanan/depan-belakang oke",
+          "Komunikasi & saling mengisi bagus",
+          "Posisi ganda & rotasi masih adaptasi"
+        ]
+      },
+      {
+        group: "Ritme & Kecocokan Game",
+        items: [
+          "Cocok di tempo santai / rally fun",
+          "Nyaman di intensitas & tempo tinggi"
+        ]
+      }
+    ];
+
+    let appState = {
+      players: ROSTER_24.map((name, i) => ({
+        id: i + 1,
+        name,
+        arrivalOrder: i + 1,
+        status: 'WAITING', // WAITING | PLAYING | NOT_ARRIVED
+        playCount: 0,
+        lastEndTs: Date.now() - (24 - i) * 60000,
+        level: '',
+        note: '',
+        verifiedBy: '',
+        updatedAt: ''
+      })),
+      courts: [
+        { id: 1, name: 'Lapangan 1', players: [] },
+        { id: 2, name: 'Lapangan 2', players: [] }
+      ],
+      statusTab: 'WAITING',
+      sortMode: 'QUEUE',
+      verifierCount: 4,
+      activeVerifier: 'V1',
+      verifFilter: 'MY_DUTY'
+    };
+
+    const savedRaw = localStorage.getItem(STORAGE_KEY);
+    if (savedRaw) {
+      try {
+        const parsed = JSON.parse(savedRaw);
+        if (parsed && parsed.players && parsed.courts) appState = { ...appState, ...parsed };
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function addCourt() {
+      const nextNum = appState.courts.length + 1;
+      appState.courts.push({ id: nextNum, name: `Lapangan ${nextNum}`, players: [] });
+      saveState();
+      showToast(`Lapangan ${nextNum} ditambahkan`);
+    }
+
+    function removeCourt(courtId) {
+      if (appState.courts.length <= 1) return showToast("Minimal harus ada 1 lapangan");
+      const target = appState.courts.find(c => c.id === courtId);
+      if (target) {
+        target.players.forEach(pid => {
+          const p = appState.players.find(x => x.id === pid);
+          if (p && p.status === 'PLAYING') p.status = 'WAITING';
+        });
+      }
+      appState.courts = appState.courts.filter(c => c.id !== courtId);
+      saveState();
+    }
+
+    function renameCourt(courtId) {
+      const court = appState.courts.find(c => c.id === courtId);
+      if (!court) return;
+      const newName = prompt("Ubah nama lapangan:", court.name);
+      if (newName && newName.trim()) {
+        court.name = newName.trim();
+        saveState();
+      }
+    }
+
+    function getFairQueueOrder(shuffleTie = false) {
+      const waiting = appState.players.filter(p => p.status === 'WAITING');
+      waiting.sort((a, b) => {
+        if (a.playCount !== b.playCount) return a.playCount - b.playCount;
+        if (a.lastEndTs !== b.lastEndTs) return a.lastEndTs - b.lastEndTs;
+        if (shuffleTie) return Math.random() - 0.5;
+        return a.arrivalOrder - b.arrivalOrder;
+      });
+      return waiting;
+    }
+
+    function pickFourFair(shuffleTie = false) {
+      const queue = getFairQueueOrder(shuffleTie);
+      const selected = queue.slice(0, 4);
+      if (shuffleTie && selected.length === 4) {
+        for (let i = selected.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [selected[i], selected[j]] = [selected[j], selected[i]];
+        }
+      }
+      return selected.map(p => p.id);
+    }
+
+    function assignCourt(courtId, shuffleTie = false) {
+      const court = appState.courts.find(c => c.id === courtId);
+      if (!court) return;
+      // Kembalikan pemain lama di lapangan ini ke antrean menunggu jika belum selesai
+      court.players.forEach(pid => {
+        const p = appState.players.find(x => x.id === pid);
+        if (p && p.status === 'PLAYING') p.status = 'WAITING';
+      });
+      court.players = [];
+
+      const picks = pickFourFair(shuffleTie);
+      if (picks.length < 4) {
+        showToast("Pemain berstatus Menunggu kurang dari 4 orang");
+        saveState();
+        return;
+      }
+      court.players = picks;
+      picks.forEach(pid => {
+        const p = appState.players.find(x => x.id === pid);
+        if (p) p.status = 'PLAYING';
+      });
+      saveState();
+      showToast(`${court.name} terisi 4 pemain (VS)`);
+    }
+
+    function autoAssignAllCourts(shuffleTie = false) {
+      let assignedAny = false;
+      appState.courts.forEach(court => {
+        if (court.players.length === 0 || shuffleTie) {
+          assignCourt(court.id, shuffleTie);
+          assignedAny = true;
+        }
+      });
+      if (!assignedAny) {
+        assignCourt(appState.courts[0].id, true);
+      }
+    }
+
+    function finishMatch(courtId) {
+      const court = appState.courts.find(c => c.id === courtId);
+      if (!court || court.players.length === 0) return;
+      const now = Date.now();
+      court.players.forEach(pid => {
+        const p = appState.players.find(x => x.id === pid);
+        if (p) {
+          p.status = 'WAITING';
+          p.playCount = (p.playCount || 0) + 1;
+          p.lastEndTs = now;
+        }
+      });
+      court.players = [];
+      saveState();
+      showToast(`Game di ${court.name} selesai • +1x main & masuk antrean`);
+    }
+
+    function toggleArrivalStatus(playerId) {
+      const p = appState.players.find(x => x.id === playerId);
+      if (!p || p.status === 'PLAYING') return;
+      if (p.status === 'NOT_ARRIVED') {
+        p.status = 'WAITING';
+        p.arrivalOrder = Math.max(...appState.players.map(x => x.arrivalOrder)) + 1;
+        p.lastEndTs = Date.now();
+        showToast(`${p.name} sudah datang (masuk antrean)`);
+      } else {
+        p.status = 'NOT_ARRIVED';
+        showToast(`${p.name} ditandai Belum datang`);
+      }
+      saveState();
+    }
+
+    function setStatusTab(tab) {
+      appState.statusTab = tab;
+      saveState();
+    }
+
+    function setSortMode(mode) {
+      appState.sortMode = mode;
+      saveState();
+    }
+
+    function openManualModal() {
+      const sel = document.getElementById('manualCourtSelect');
+      sel.innerHTML = appState.courts.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      const box = document.getElementById('manualPlayerChecklist');
+      box.innerHTML = appState.players.map(p => `
+        <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 cursor-pointer bg-slate-50">
+          <input type="checkbox" value="${p.id}" class="manual-chk rounded" ${p.status === 'PLAYING' ? 'disabled' : ''}>
+          <span class="truncate font-bold">${p.name} <span class="text-[10px] text-slate-400">(${p.playCount}x)</span></span>
+        </label>
+      `).join('');
+      document.getElementById('manualModal').classList.remove('hidden');
+      document.getElementById('manualModal').classList.add('flex');
+    }
+
+    function closeManualModal() {
+      document.getElementById('manualModal').classList.add('hidden');
+      document.getElementById('manualModal').classList.remove('flex');
+    }
+
+    function applyManualSelection() {
+      const courtId = Number(document.getElementById('manualCourtSelect').value);
+      const checked = Array.from(document.querySelectorAll('.manual-chk:checked')).map(el => Number(el.value));
+      if (checked.length !== 4) return showToast("Pilih tepat 4 pemain untuk 1 lapangan");
+      const court = appState.courts.find(c => c.id === courtId);
+      court.players.forEach(pid => {
+        const oldP = appState.players.find(x => x.id === pid);
+        if (oldP && oldP.status === 'PLAYING') oldP.status = 'WAITING';
+      });
+      court.players = checked;
+      checked.forEach(pid => {
+        const p = appState.players.find(x => x.id === pid);
+        if (p) p.status = 'PLAYING';
+      });
+      closeManualModal();
+      saveState();
+      showToast(`4 pemain dipasang ke ${court.name}`);
+    }
+
+    // --- VERIFIKATOR SECTION ---
+    function buildAssignment(count) {
+      const map = {};
+      const perPerson = Math.floor(appState.players.length / count);
+      for (let i = 0; i < count; i++) {
+        const vCode = 'V' + (i + 1);
+        const start = i * perPerson + 1;
+        const end = (i === count - 1) ? appState.players.length : (i + 1) * perPerson;
+        const nos = [];
+        for (let n = start; n <= end; n++) nos.push(n);
+        map[vCode] = nos;
+      }
+      return map;
+    }
+
+    function setVerifierCount(count) {
+      appState.verifierCount = count;
+      if (Number(appState.activeVerifier.replace('V', '')) > count) appState.activeVerifier = 'V1';
+      saveState();
+    }
+
+    function selectVerifier(vCode) {
+      appState.activeVerifier = vCode;
+      saveState();
+    }
+
+    function setVerifFilter(f) {
+      appState.verifFilter = f;
+      saveState();
+    }
+
+    function pickLevel(pid, code) {
+      const p = appState.players.find(x => x.id === pid);
+      if (!p) return;
+      p.level = code;
+      p.verifiedBy = appState.activeVerifier;
+      p.updatedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      saveState();
+      showToast(`${p.name} → ${code}`);
+    }
+
+    function toggleQuickNote(pid, text) {
+      const p = appState.players.find(x => x.id === pid);
+      if (!p) return;
+      const parts = (p.note || '').split(' • ').map(s => s.trim()).filter(Boolean);
+      const idx = parts.indexOf(text);
+      if (idx >= 0) parts.splice(idx, 1); else parts.push(text);
+      p.note = parts.join(' • ');
+      p.verifiedBy = appState.activeVerifier;
+      p.updatedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      saveState();
+    }
+
+    function editNote(pid, val) {
+      const p = appState.players.find(x => x.id === pid);
+      if (!p) return;
+      p.note = val;
+      p.verifiedBy = appState.activeVerifier;
+      p.updatedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function renderCourts() {
+      const container = document.getElementById('courtsContainer');
+      const cardsHtml = appState.courts.map(c => {
+        const players = c.players.map(pid => appState.players.find(x => x.id === pid)).filter(Boolean);
+        const isEmpty = players.length < 4;
+        const leftPair = players.slice(0, 2);
+        const rightPair = players.slice(2, 4);
+
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="font-extrabold text-sm text-[#1B365D]">${c.name}</h3>
+                  <button onclick="renameCourt(${c.id})" class="text-xs text-slate-400 hover:text-[#1B365D]" title="Ubah nama">✎</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isEmpty ? 'bg-slate-100 text-slate-500' : 'bg-emerald-100 text-emerald-700'}">
+                    ${isEmpty ? 'Kosong' : 'Sedang Main'}
+                  </span>
+                  <button onclick="removeCourt(${c.id})" class="text-slate-400 hover:text-rose-500 text-xs px-1">✕</button>
+                </div>
+              </div>
+
+              ${isEmpty ? `
+                <div class="border border-dashed border-slate-200 rounded-2xl py-7 px-3 text-center text-xs text-slate-400 mb-3">
+                  Antrean masih kosong — klik <b>Pilihkan pemain</b> atau <b>Acak ulang</b>
+                </div>
+              ` : `
+                <div class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3 mb-3">
+                  <div class="grid grid-cols-11 items-center gap-1.5 text-center">
+                    <div class="col-span-5 space-y-1.5">
+                      ${leftPair.map(p => `<div class="bg-white border border-[#00A8AD]/30 rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#1B365D] truncate">${p.name} <span class="text-[10px] text-[#007C80]">(${p.playCount}x)</span></div>`).join('')}
+                    </div>
+                    <div class="col-span-1 font-bubble font-extrabold text-xs text-[#6D28D9]">VS</div>
+                    <div class="col-span-5 space-y-1.5">
+                      ${rightPair.map(p => `<div class="bg-white border border-[#8B5CF6]/30 rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#1B365D] truncate">${p.name} <span class="text-[10px] text-[#6D28D9]">(${p.playCount}x)</span></div>`).join('')}
+                    </div>
+                  </div>
+                </div>
+              `}
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="assignCourt(${c.id}, true)" class="flex-1 bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4338CA] text-xs font-extrabold py-2 px-3 rounded-xl">
+                🎲 Acak / Isi
+              </button>
+              ${!isEmpty ? `
+                <button onclick="finishMatch(${c.id})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2 px-3 rounded-xl">
+                  ✓ Selesai Main
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const addCardHtml = `
+        <button onclick="addCourt()" class="bg-[#F5F7FF] hover:bg-[#EEF2FF] border-2 border-dashed border-[#A5B4FC] rounded-3xl p-5 flex flex-col items-center justify-center text-center min-h-[175px] transition">
+          <span class="w-9 h-9 rounded-full bg-[#5B46F6] text-white font-bold text-lg flex items-center justify-center mb-1.5">+</span>
+          <span class="font-extrabold text-xs text-[#1B365D]">Tambah lapangan</span>
+          <span class="text-[10px] text-slate-500 mt-0.5">Menambahkan Lapangan ${appState.courts.length + 1}. Nama lapangan bisa diganti kapan saja.</span>
+        </button>
+      `;
+
+      container.innerHTML = cardsHtml + addCardHtml;
+    }
+
+    function renderQueuePanel() {
+      const counts = {
+        WAITING: appState.players.filter(p => p.status === 'WAITING').length,
+        PLAYING: appState.players.filter(p => p.status === 'PLAYING').length,
+        NOT_ARRIVED: appState.players.filter(p => p.status === 'NOT_ARRIVED').length
+      };
+
+      document.getElementById('statusTabs').innerHTML = [
+        { key: 'WAITING', label: `Menunggu ${counts.WAITING}` },
+        { key: 'PLAYING', label: `Sedang main ${counts.PLAYING}` },
+        { key: 'NOT_ARRIVED', label: `Belum datang ${counts.NOT_ARRIVED}` }
+      ].map(t => `
+        <button onclick="setStatusTab('${t.key}')" class="px-3 py-1.5 rounded-full text-xs font-extrabold transition ${appState.statusTab === t.key ? 'bg-[#4338CA] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+          ${t.label}
+        </button>
+      `).join('');
+
+      document.getElementById('sortQUEUE').className = appState.sortMode === 'QUEUE'
+        ? 'py-2 px-3 rounded-xl text-xs font-extrabold bg-white text-[#1B365D] shadow-2xs'
+        : 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600';
+      document.getElementById('sortARRIVAL').className = appState.sortMode === 'ARRIVAL'
+        ? 'py-2 px-3 rounded-xl text-xs font-extrabold bg-white text-[#1B365D] shadow-2xs'
+        : 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600';
+
+      let list = appState.players.filter(p => p.status === appState.statusTab);
+      if (appState.sortMode === 'QUEUE') {
+        list.sort((a, b) => (a.playCount - b.playCount) || (a.lastEndTs - b.lastEndTs) || (a.arrivalOrder - b.arrivalOrder));
+      } else {
+        list.sort((a, b) => a.arrivalOrder - b.arrivalOrder);
+      }
+
+      const now = Date.now();
+      document.getElementById('queueListContainer').innerHTML = list.length === 0
+        ? `<p class="py-8 text-center text-xs text-slate-400">Tidak ada pemain pada kategori ini.</p>`
+        : list.map((p, idx) => {
+          const mins = Math.max(1, Math.round((now - (p.lastEndTs || now)) / 60000));
+          return `
+            <div class="py-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xs font-extrabold text-[#4338CA] w-7">#${idx + 1}</span>
+                <span class="w-7 h-7 rounded-full bg-[#F3E8FF] text-[#7E22CE] text-xs font-extrabold flex items-center justify-center shrink-0">${p.name[0]}</span>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-[#1B365D] truncate">${p.name} ${p.level ? `<span class="text-[10px] font-bold text-[#007C80]">[${p.level.split(' - ')[1] || p.level}]</span>` : ''}</p>
+                  <p class="text-[10px] text-slate-400 truncate">Urutan datang ke-${p.arrivalOrder}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 text-right">
+                <div>
+                  <p class="text-xs font-extrabold text-[#1B365D]">${p.playCount}x main</p>
+                  <p class="text-[10px] text-slate-400">Menunggu ${mins} mnt</p>
+                </div>
+                ${p.status !== 'PLAYING' ? `
+                  <button onclick="toggleArrivalStatus(${p.id})" class="text-[10px] font-bold px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600">
+                    ${p.status === 'NOT_ARRIVED' ? 'Tiba' : 'Absen'}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function renderVerifierSection() {
+      [2, 3, 4].forEach(c => {
+        const b = document.getElementById('cntBtn' + c);
+        b.className = appState.verifierCount === c
+          ? 'text-[11px] font-extrabold px-2 py-1 rounded-lg bg-[#1B365D] text-white'
+          : 'text-[11px] font-extrabold px-2 py-1 rounded-lg bg-white text-[#1B365D]';
+      });
+
+      const assign = buildAssignment(appState.verifierCount);
+      const grid = document.getElementById('verifierSlotGrid');
+      grid.className = appState.verifierCount === 2 ? 'grid grid-cols-2 gap-2 mb-3'
+        : appState.verifierCount === 3 ? 'grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3'
+        : 'grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3';
+
+      grid.innerHTML = Object.keys(assign).map(vCode => {
+        const nos = assign[vCode];
+        const done = appState.players.filter(p => nos.includes(p.id) && p.level).length;
+        const active = appState.activeVerifier === vCode;
+        return `
+          <button onclick="selectVerifier('${vCode}')" class="p-2 rounded-2xl border text-left transition ${active ? 'bg-[#00A8AD] text-white border-[#00A8AD]' : 'bg-[#F8FAFC] text-[#1B365D] border-slate-200'}">
+            <p class="text-xs font-extrabold">Verifikator ${vCode.replace('V', '')} (${vCode})</p>
+            <p class="text-[10px] ${active ? 'opacity-90' : 'text-slate-500'}">${done}/${nos.length} • #${nos[0]}–#${nos[nos.length - 1]}</p>
+          </button>
+        `;
+      }).join('');
+
+      const myNos = assign[appState.activeVerifier] || [];
+      document.getElementById('verifierQuotaHint').textContent =
+        `Pembagian ${appState.verifierCount} verifikator • Tugas ${appState.activeVerifier}: ${myNos.length} peserta (#${myNos[0]}–#${myNos[myNos.length - 1]})`;
+
+      ['MY_DUTY', 'ALL', 'TODO'].forEach(f => {
+        const el = document.getElementById('vf' + f);
+        el.textContent = f === 'MY_DUTY' ? `Tugas Saya (${myNos.length})` : f === 'ALL' ? 'Semua (24)' : 'Belum Dinilai';
+        el.className = appState.verifFilter === f
+          ? 'text-xs font-bold px-3 py-1 rounded-xl bg-[#1B365D] text-white'
+          : 'text-xs font-bold px-3 py-1 rounded-xl bg-slate-100 text-[#1B365D]';
+      });
+
+      const list = appState.players.filter(p => {
+        if (appState.verifFilter === 'MY_DUTY') return myNos.includes(p.id);
+        if (appState.verifFilter === 'TODO') return !p.level;
+        return true;
+      });
+
+      document.getElementById('verifierCardsContainer').innerHTML = list.map(p => {
+        const activeParts = (p.note || '').split(' • ').map(s => s.trim());
+        return `
+          <div class="bg-[#F8FAFC] rounded-2xl p-3.5 border ${p.level ? 'border-emerald-300' : 'border-slate-200'}">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#1B365D] text-white text-[11px] font-extrabold flex items-center justify-center">${p.id}</span>
+                <span class="font-extrabold text-xs text-[#1B365D]">${p.name}</span>
+                <span class="text-[10px] text-slate-400">(${p.playCount}x main)</span>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${p.level ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${p.level || 'Menunggu'}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-2.5">
+              ${LEVELS.map(lv => {
+                const sel = p.level === lv.code;
+                return `
+                  <button onclick="pickLevel(${p.id}, '${lv.code}')" class="p-2 rounded-xl border text-left transition ${sel ? 'bg-[#00A8AD] text-white border-[#00A8AD]' : 'bg-white text-[#1B365D] border-slate-200'}">
+                    <p class="text-[11px] font-extrabold">${lv.label}</p>
+                    <p class="text-[10px] ${sel ? 'text-white/90' : 'text-slate-500'} leading-tight">${lv.desc}</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="space-y-1.5 mb-2">
+              ${QUICK_NOTE_GROUPS.map(g => `
+                <div>
+                  <p class="text-[9px] font-extrabold uppercase text-slate-400 mb-0.5">${g.group}</p>
+                  <div class="flex flex-wrap gap-1">
+                    ${g.items.map(qn => {
+                      const on = activeParts.includes(qn);
+                      return `<button onclick="toggleQuickNote(${p.id}, '${qn.replace(/'/g, "\\'")}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${on ? 'bg-[#EDE9FE] text-[#6D28D9] border-[#8B5CF6]' : 'bg-white text-slate-600 border-slate-200'}">+ ${qn}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <input type="text" value="${(p.note || '').replace(/"/g, '&quot;')}" oninput="editNote(${p.id}, this.value)" placeholder="Tulis atau edit catatan gaya main..." class="w-full text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-[#00A8AD]" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function downloadCSV() {
+      const rows = [
+        ["No", "Nama_Panggilan", "Urutan_Datang", "Status", "Jumlah_Main", "Level_Terverifikasi", "Catatan_Gaya_Main", "Diverifikasi_Oleh", "Waktu_Catat"],
+        ...appState.players.map(p => [p.id, p.name, p.arrivalOrder, p.status, p.playCount, p.level, `"${(p.note || '').replace(/"/g, '""')}"`, p.verifiedBy, p.updatedAt])
+      ];
+      const csv = "data:text/csv;charset=utf-8," + rows.map(r => r.join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = encodeURI(csv);
+      a.download = "Rekap_Mabar_Verifikasi_PB_Bubble_Land_16Des2026.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("CSV hasil rotasi & verifikasi berhasil diunduh");
+    }
+
+    async function syncAllToDrive() {
+      if (!GAS_WEBAPP_URL) {
+        downloadCSV();
+        showToast("CSV siap diunggah ke Google Drive!");
+        return;
+      }
+      const btn = document.getElementById('btnSyncDrive');
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        for (const p of appState.players) {
+          if (!p.level && !p.note && !p.playCount) continue;
+          await fetch(GAS_WEBAPP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'adminSaveSkill',
+              pin: '1234',
+              name: p.name,
+              verifiedLevel: p.level || '2 - Beginner',
+              sparing: 'Reguler',
+              notes: `[${p.playCount}x main | Datang #${p.arrivalOrder}] ${p.note || ''}`.trim()
+            })
+          });
+        }
+        showToast("Data tersimpan ke Google Sheets/Drive!");
+      } catch (e) {
+        showToast("Gagal kirim ke Drive, CSV diunduh sebagai cadangan.");
+        downloadCSV();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "☁️ Simpan ke Drive";
+      }
+    }
+
+    function renderAll() {
+      renderCourts();
+      renderQueuePanel();
+      renderVerifierSection();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
