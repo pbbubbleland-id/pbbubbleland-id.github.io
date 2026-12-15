@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikator Mabar (VS & Kocokan) — PB Bubble Land</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #EEF6FB; color: #1B365D; }
+    .font-bubble { font-family: 'Fredoka', sans-serif; }
+  </style>
+</head>
+<body class="pb-24">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1B365D] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+
+  <header class="max-w-2xl mx-auto px-4 pt-6 pb-3">
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-[#00A8AD]/20 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#E0F7F8] text-[#007C80] px-2.5 py-0.5 rounded-full">PB Bubble Land • 2 Lapangan • 24 Peserta</span>
+        <h1 class="font-bubble text-2xl font-bold text-[#1B365D] mt-1">PANEL VERIFIKATOR & KOCOKAN VS</h1>
+        <p class="text-xs text-[#1B365D]/70">Rabu, 16 Des 2026 • Playfield Grand Duta City</p>
+      </div>
+      <div class="text-right">
+        <p class="text-[11px] font-bold text-[#6D28D9]">Total Dinilai</p>
+        <p id="progressText" class="font-bubble text-2xl font-bold text-[#008C91]">0 / 24</p>
+      </div>
+    </div>
+
+    <!-- ATUR JUMLAH VERIFIKATOR HADIR (2, 3, ATAU 4) & PILIH SLOT -->
+    <div class="mt-3 bg-white rounded-3xl p-4 shadow-sm border border-white">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <h2 class="font-bubble text-sm font-bold text-[#1B365D]">👩‍⚖️ PENGATURAN TIM VERIFIKATOR</h2>
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <span class="text-[10px] font-bold text-slate-500 px-1.5">Hadir:</span>
+          <button onclick="setVerifierCount(2)" id="cntBtn2" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-white text-[#1B365D] shadow-2xs">2 Org</button>
+          <button onclick="setVerifierCount(3)" id="cntBtn3" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-white text-[#1B365D] shadow-2xs">3 Org</button>
+          <button onclick="setVerifierCount(4)" id="cntBtn4" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#1B365D] text-white">4 Org</button>
+        </div>
+      </div>
+
+      <p id="verifierQuotaHint" class="text-[11px] font-bold text-[#6D28D9] mb-2">Pembagian 4 verifikator: masing-masing 6 peserta</p>
+      <div id="verifierSlotGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+    </div>
+
+    <!-- KOCOKAN MATCH VS BISA DIGANTI-GANTI -->
+    <div class="mt-3 bg-white rounded-3xl p-4 shadow-sm border border-white">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <h2 class="font-bubble text-sm font-bold text-[#1B365D]">🎲 KOCOKAN MATCH VS (2 LAPANGAN)</h2>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="setRound(1)" id="btnR1" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#00A8AD] text-white">Putaran 1</button>
+          <button onclick="setRound(2)" id="btnR2" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-slate-100 text-[#1B365D]">Putaran 2</button>
+          <button onclick="setRound(3)" id="btnR3" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-slate-100 text-[#1B365D]">Putaran 3</button>
+          <button onclick="reshuffleRound()" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white shadow-2xs">🔀 Kocok Ulang</button>
+          <button onclick="resetAllRounds()" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">↺ Reset</button>
+        </div>
+      </div>
+      <div id="roundMatchBox" class="grid grid-cols-1 gap-2.5 text-xs"></div>
+    </div>
+
+    <!-- FILTER & AKSI SIMPAN -->
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="setFilter('MY_DUTY')" id="fMY_DUTY" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#1B365D] text-white">Tugas Saya</button>
+        <button onclick="setFilter('ALL')" id="fALL" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white text-[#1B365D] border border-slate-200">Semua (24)</button>
+        <button onclick="setFilter('TODO')" id="fTODO" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white text-[#1B365D] border border-slate-200">Belum Dinilai</button>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="downloadCSV()" class="bg-white hover:bg-slate-50 text-[#1B365D] border border-slate-200 text-xs font-bold px-3 py-1.5 rounded-xl">⬇️ Unduh CSV</button>
+        <button id="btnSyncDrive" onclick="syncAllToDrive()" class="bg-gradient-to-r from-[#00A8AD] to-[#7C3AED] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow">☁️ Simpan ke Drive</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="playerCardsContainer" class="max-w-2xl mx-auto px-4 space-y-3 mt-2"></main>
+
+  <script>
+    const GAS_WEBAPP_URL = '';
+
+    // Data 24 peserta + Self-Assessment (L1 / L2 / L3 / L4) dari database member
+    const ROSTER_DATA = [
+      { name: "Ninette", selfLevel: "L2" },
+      { name: "Nadilla", selfLevel: "L2" },
+      { name: "Shanie", selfLevel: "L3" },
+      { name: "Jess", selfLevel: "L3" },
+      { name: "Nalang", selfLevel: "L2" },
+      { name: "Dinda", selfLevel: "L2" },
+      { name: "Ayu", selfLevel: "L2" },
+      { name: "Metha", selfLevel: "L2" },
+      { name: "Ais", selfLevel: "L2" },
+      { name: "Silaban", selfLevel: "L2" },
+      { name: "Pamel", selfLevel: "L2" },
+      { name: "Muti", selfLevel: "L2" },
+      { name: "Desti", selfLevel: "L2" },
+      { name: "Nuy", selfLevel: "L2" },
+      { name: "Ira", selfLevel: "L2" },
+      { name: "Rima", selfLevel: "L2" },
+      { name: "Dilla", selfLevel: "L2" },
+      { name: "Monna", selfLevel: "L2" },
+      { name: "Endang", selfLevel: "L2" },
+      { name: "Tika", selfLevel: "L2" },
+      { name: "Mm Ilal", selfLevel: "L2" },
+      { name: "Ajeng", selfLevel: "L2" },
+      { name: "Via", selfLevel: "L1" },
+      { name: "Desy", selfLevel: "L2" }
+    ];
+
+    const QUICK_NOTES = [
+      "Rally stabil & posisi rapi",
+      "Defense bagus, perlu tambah power",
+      "Netting & penempatan bola oke",
+      "Masih belajar posisi ganda & kontrol bola",
+      "Tempo cepat, cocok gabung match ketat"
+    ];
+
+    const LEVELS = [
+      { code: "1 - Newbie", label: "L1 Newbie", desc: "Tempo santai & dasar" },
+      { code: "2 - Beginner", label: "L2 Beginner", desc: "Bisa rally & mulai paham posisi" },
+      { code: "3 - Intermediate", label: "L3 Intermediate", desc: "Kontrol & rotasi ganda rapi" },
+      { code: "4 - Advance", label: "L4 Advance", desc: "Tempo cepat & penempatan tajam" }
+    ];
+
+    let verifierCount = 4;
+    let activeVerifier = 'V1';
+    let currentRound = 1;
+    let currentFilter = 'MY_DUTY';
+
+    // Susunan kocokan per putaran (bisa diacak ulang / diganti-ganti)
+    let roundLineups = {
+      1: ROSTER_DATA.slice(0, 8).map(p => p.name),
+      2: ROSTER_DATA.slice(8, 16).map(p => p.name),
+      3: ROSTER_DATA.slice(16, 24).map(p => p.name)
+    };
+
+    function getSelfLevelBadgeStyle(code) {
+      if (code === 'L1') return 'bg-sky-100 text-sky-800 border-sky-200';
+      if (code === 'L3') return 'bg-purple-100 text-purple-800 border-purple-200';
+      if (code === 'L4') return 'bg-rose-100 text-rose-800 border-rose-200';
+      return 'bg-teal-100 text-teal-800 border-teal-200';
+    }
+
+    function getSelfLevelByName(name) {
+      const found = ROSTER_DATA.find(r => r.name === name);
+      return found ? found.selfLevel : 'L2';
+    }
+
+    function buildAssignment(count) {
+      const map = {};
+      const perPerson = Math.floor(ROSTER_DATA.length / count);
+      for (let i = 0; i < count; i++) {
+        const vCode = 'V' + (i + 1);
+        const start = i * perPerson + 1;
+        const end = (i === count - 1) ? ROSTER_DATA.length : (i + 1) * perPerson;
+        const nos = [];
+        for (let n = start; n <= end; n++) nos.push(n);
+        map[vCode] = nos;
+      }
+      return map;
+    }
+
+    let state = ROSTER_DATA.map((item, idx) => ({
+      no: idx + 1,
+      name: item.name,
+      selfLevel: item.selfLevel,
+      level: "",
+      note: "",
+      verifiedBy: "",
+      updatedAt: ""
+    }));
+
+    function loadVerifierState(vCode) {
+      const saved = localStorage.getItem(`pb_bubble_verifikasi_16des_${vCode}`);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state = parsed.map((p, i) => ({
+            ...p,
+            selfLevel: p.selfLevel || (ROSTER_DATA[i] ? ROSTER_DATA[i].selfLevel : 'L2')
+          }));
+        } catch (e) {}
+      }
+    }
+
+    function saveVerifierState() {
+      localStorage.setItem(`pb_bubble_verifikasi_16des_${activeVerifier}`, JSON.stringify(state));
+      updateProgressCounters();
+    }
+
+    function setVerifierCount(count) {
+      verifierCount = count;
+      if (Number(activeVerifier.replace('V', '')) > count) {
+        activeVerifier = 'V1';
+        loadVerifierState('V1');
+      }
+      [2, 3, 4].forEach(c => {
+        const b = document.getElementById('cntBtn' + c);
+        b.className = c === count
+          ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-[#1B365D] text-white'
+          : 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-white text-[#1B365D]';
+      });
+      renderVerifierSlots();
+      updateProgressCounters();
+      renderCards();
+      showToast(`Mode ${count} verifikator aktif`);
+    }
+
+    function renderVerifierSlots() {
+      const assign = buildAssignment(verifierCount);
+      const grid = document.getElementById('verifierSlotGrid');
+      grid.className = verifierCount === 2
+        ? 'grid grid-cols-2 gap-2'
+        : verifierCount === 3
+          ? 'grid grid-cols-1 sm:grid-cols-3 gap-2'
+          : 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+
+      grid.innerHTML = Object.keys(assign).map(vCode => {
+        const nos = assign[vCode];
+        const isSel = activeVerifier === vCode;
+        return `
+          <button onclick="selectVerifier('${vCode}')" class="p-2.5 rounded-2xl border text-left transition ${isSel ? 'bg-[#00A8AD] text-white border-[#00A8AD]' : 'bg-[#F8FAFC] text-[#1B365D] border-slate-200'}">
+            <p class="text-xs font-extrabold">Verifikator ${vCode.replace('V', '')} (${vCode})</p>
+            <p id="vProg${vCode}" class="text-[10px] ${isSel ? 'opacity-90' : 'text-slate-500'}">0/${nos.length} • #${nos[0]}–#${nos[nos.length - 1]}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateProgressCounters() {
+      const assign = buildAssignment(verifierCount);
+      const doneTotal = state.filter(s => s.level).length;
+      document.getElementById('progressText').textContent = `${doneTotal} / ${state.length}`;
+
+      Object.keys(assign).forEach(v => {
+        const dutyNos = assign[v];
+        const doneV = state.filter(s => dutyNos.includes(s.no) && s.level).length;
+        const el = document.getElementById(`vProg${v}`);
+        if (el) el.textContent = `${doneV}/${dutyNos.length} dinilai • #${dutyNos[0]}–#${dutyNos[dutyNos.length - 1]}`;
+      });
+
+      const myNos = assign[activeVerifier] || [];
+      document.getElementById('verifierQuotaHint').textContent =
+        `Pembagian ${verifierCount} verifikator • Tugas ${activeVerifier}: ${myNos.length} peserta (#${myNos[0]}–#${myNos[myNos.length - 1]})`;
+      document.getElementById('fMY_DUTY').textContent = `Tugas Saya (${myNos.length})`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function selectVerifier(vCode) {
+      activeVerifier = vCode;
+      loadVerifierState(vCode);
+      renderVerifierSlots();
+      updateProgressCounters();
+      renderCards();
+      showToast(`Beralih ke ${vCode}`);
+    }
+
+    function setRound(r) {
+      currentRound = r;
+      [1, 2, 3].forEach(n => {
+        const b = document.getElementById('btnR' + n);
+        b.className = n === r
+          ? 'text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#00A8AD] text-white'
+          : 'text-[11px] font-extrabold px-3 py-1 rounded-full bg-slate-100 text-[#1B365D]';
+      });
+      renderRound();
+    }
+
+    function reshuffleRound() {
+      const arr = [...roundLineups[currentRound]];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      roundLineups[currentRound] = arr;
+      renderRound();
+      showToast(`Susunan VS Putaran ${currentRound} diacak ulang!`);
+    }
+
+    function resetAllRounds() {
+      roundLineups = {
+        1: ROSTER_DATA.slice(0, 8).map(p => p.name),
+        2: ROSTER_DATA.slice(8, 16).map(p => p.name),
+        3: ROSTER_DATA.slice(16, 24).map(p => p.name)
+      };
+      renderRound();
+      showToast("Kocokan dikembalikan ke urutan awal");
+    }
+
+    function renderPlayerChip(name) {
+      const lv = getSelfLevelByName(name);
+      return `
+        <button onclick="jumpToPlayer('${name}')" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-left font-bold text-[#1B365D] hover:border-[#00A8AD] flex items-center justify-between gap-1">
+          <span class="truncate">${name}</span>
+          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md border shrink-0 ${getSelfLevelBadgeStyle(lv)}">${lv}</span>
+        </button>
+      `;
+    }
+
+    function renderRound() {
+      const g = roundLineups[currentRound];
+      const l1TeamA = g.slice(0, 2);
+      const l1TeamB = g.slice(2, 4);
+      const l2TeamA = g.slice(4, 6);
+      const l2TeamB = g.slice(6, 8);
+
+      document.getElementById('roundMatchBox').innerHTML = `
+        <div class="bg-[#F2FBFB] border border-[#00A8AD]/30 rounded-2xl p-3">
+          <p class="font-extrabold text-[#007C80] mb-2">🏸 Lapangan 1 • Putaran ${currentRound}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <div class="space-y-1.5">
+              ${l1TeamA.map(n => renderPlayerChip(n)).join('')}
+            </div>
+            <div class="text-center font-bubble text-xs font-bold bg-[#1B365D] text-white px-2.5 py-1 rounded-full mx-auto">VS</div>
+            <div class="space-y-1.5">
+              ${l1TeamB.map(n => renderPlayerChip(n)).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#FAF5FF] border border-[#8B5CF6]/30 rounded-2xl p-3">
+          <p class="font-extrabold text-[#6D28D9] mb-2">🏸 Lapangan 2 • Putaran ${currentRound}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <div class="space-y-1.5">
+              ${l2TeamA.map(n => renderPlayerChip(n)).join('')}
+            </div>
+            <div class="text-center font-bubble text-xs font-bold bg-[#6D28D9] text-white px-2.5 py-1 rounded-full mx-auto">VS</div>
+            <div class="space-y-1.5">
+              ${l2TeamB.map(n => renderPlayerChip(n)).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function jumpToPlayer(name) {
+      const card = document.getElementById('card-' + name.replace(/\s+/g, '_'));
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      ['MY_DUTY', 'ALL', 'TODO'].forEach(k => {
+        const el = document.getElementById('f' + k);
+        el.className = k === f
+          ? 'text-xs font-bold px-3 py-1.5 rounded-xl bg-[#1B365D] text-white'
+          : 'text-xs font-bold px-3 py-1.5 rounded-xl bg-white text-[#1B365D] border border-slate-200';
+      });
+      renderCards();
+    }
+
+    function pickLevel(idx, levelCode) {
+      state[idx].level = levelCode;
+      state[idx].verifiedBy = activeVerifier;
+      state[idx].updatedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      saveVerifierState();
+      renderCards();
+      showToast(`${state[idx].name} → ${levelCode} (${activeVerifier})`);
+    }
+
+    function pickQuickNote(idx, text) {
+      state[idx].note = text;
+      state[idx].verifiedBy = activeVerifier;
+      state[idx].updatedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      saveVerifierState();
+      renderCards();
+    }
+
+    function editNote(idx, val) {
+      state[idx].note = val;
+      state[idx].verifiedBy = activeVerifier;
+      state[idx].updatedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      saveVerifierState();
+    }
+
+    function getAssignedOwner(no, assignMap) {
+      for (const k of Object.keys(assignMap)) {
+        if (assignMap[k].includes(no)) return k;
+      }
+      return 'V1';
+    }
+
+    function renderCards() {
+      const assign = buildAssignment(verifierCount);
+      const myNos = assign[activeVerifier] || [];
+      const filtered = state.filter(item => {
+        if (currentFilter === 'MY_DUTY') return myNos.includes(item.no);
+        if (currentFilter === 'TODO') return !item.level;
+        return true;
+      });
+
+      document.getElementById('playerCardsContainer').innerHTML = filtered.map(item => {
+        const idx = state.findIndex(x => x.name === item.name);
+        const slotOwner = getAssignedOwner(item.no, assign);
+        const selfLv = item.selfLevel || 'L2';
+        return `
+          <div id="card-${item.name.replace(/\s+/g, '_')}" class="bg-white rounded-3xl p-4 shadow-sm border ${item.level ? 'border-emerald-300' : 'border-white'}">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-[#1B365D] text-white text-xs font-extrabold flex items-center justify-center shrink-0">${item.no}</span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h3 class="font-extrabold text-sm text-[#1B365D]">${item.name}</h3>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${getSelfLevelBadgeStyle(selfLv)}" title="Self-Assessment">Self: ${selfLv}</span>
+                    <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${slotOwner}</span>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-0.5">${item.level ? `Dinilai ${item.verifiedBy || activeVerifier} • ${item.updatedAt || 'Hari ini'}` : 'Belum dipilih levelnya'}</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${item.level ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                ${item.level || 'Menunggu'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-2.5">
+              ${LEVELS.map(lv => {
+                const active = item.level === lv.code;
+                return `
+                  <button onclick="pickLevel(${idx}, '${lv.code}')" class="p-2 rounded-xl border text-left transition ${active ? 'bg-[#00A8AD] text-white border-[#00A8AD] shadow-xs' : 'bg-[#F8FAFC] text-[#1B365D] border-slate-200 hover:border-[#00A8AD]'}">
+                    <p class="text-xs font-extrabold">${lv.label}</p>
+                    <p class="text-[10px] ${active ? 'text-white/90' : 'text-slate-500'} leading-tight mt-0.5">${lv.desc}</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              ${QUICK_NOTES.map(qn => `
+                <button onclick="pickQuickNote(${idx}, '${qn}')" class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${item.note === qn ? 'bg-[#EDE9FE] text-[#6D28D9] border-[#8B5CF6]' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                  + ${qn}
+                </button>
+              `).join('')}
+            </div>
+
+            <input type="text" value="${item.note.replace(/"/g, '&quot;')}" oninput="editNote(${idx}, this.value)" placeholder="Catatan singkat gaya main (opsional)..." class="w-full text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-[#00A8AD]" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function downloadCSV() {
+      const assign = buildAssignment(verifierCount);
+      const rows = [
+        ["No", "Nama_Panggilan", "Self_Assessment", "Slot_Tugas", "Level_Terverifikasi", "Catatan_Gaya_Main", "Diverifikasi_Oleh", "Waktu_Catat"],
+        ...state.map(s => [
+          s.no,
+          s.name,
+          s.selfLevel || getSelfLevelByName(s.name),
+          getAssignedOwner(s.no, assign),
+          s.level,
+          `"${(s.note || '').replace(/"/g, '""')}"`,
+          s.verifiedBy || activeVerifier,
+          s.updatedAt
+        ])
+      ];
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", `Hasil_Verifikasi_${activeVerifier}_PB_Bubble_Land_16Des2026.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`CSV ${activeVerifier} berhasil diunduh! 📄`);
+    }
+
+    async function syncAllToDrive() {
+      if (!GAS_WEBAPP_URL) {
+        downloadCSV();
+        showToast(`File CSV ${activeVerifier} siap diunggah ke Google Drive!`);
+        return;
+      }
+      const btn = document.getElementById('btnSyncDrive');
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        for (const item of state) {
+          if (!item.level && !item.note) continue;
+          await fetch(GAS_WEBAPP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'adminSaveSkill',
+              pin: '1234',
+              name: item.name,
+              verifiedLevel: item.level || '2 - Beginner',
+              sparing: 'Reguler',
+              notes: `[Self:${item.selfLevel || 'L2'} | ${item.verifiedBy || activeVerifier}] ${item.note || ''}`.trim()
+            })
+          });
+        }
+        showToast(`Hasil ${activeVerifier} tersimpan ke Google Sheets/Drive! ☁️`);
+      } catch (e) {
+        showToast("Gagal kirim otomatis, unduh CSV sebagai cadangan.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "☁️ Simpan ke Drive";
+      }
+    }
+
+    loadVerifierState(activeVerifier);
+    renderVerifierSlots();
+    updateProgressCounters();
+    renderRound();
+    renderCards();
+  </script>
+</body>
+</html>
