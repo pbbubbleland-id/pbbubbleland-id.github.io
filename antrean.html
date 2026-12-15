@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantau Antrean & Lapangan — PB Bubble Land</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #EEF6FB; color: #1B365D; }
+    .font-bubble { font-family: 'Fredoka', sans-serif; }
+  </style>
+</head>
+<body class="pb-16">
+  <div class="max-w-3xl mx-auto px-4 pt-6 space-y-4">
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-[#00A8AD]/20 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <span class="text-[10px] font-extrabold uppercase bg-[#E0F7F8] text-[#007C80] px-2.5 py-0.5 rounded-full">PB Bubble Land • Live Court</span>
+        <h1 class="font-bubble text-xl font-bold text-[#1B365D] mt-1">PANTAUAN LAPANGAN & ANTREAN</h1>
+        <p class="text-xs text-slate-500">Rabu, 16 Des 2026 • Playfield GDC • <span id="liveSyncBadge" class="font-bold text-[#007C80]">Menghubungkan...</span></p>
+      </div>
+      <button onclick="fetchLiveState()" class="bg-[#5B46F6] hover:bg-[#4B35E8] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-xs">🔄 Refresh</button>
+    </div>
+
+    <div id="liveCourts" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-bubble text-sm font-bold text-[#1B365D]">📋 DAFTAR ANTREAN BERIKUTNYA</h2>
+        <span id="waitingCountBadge" class="text-[11px] font-extrabold text-[#4338CA] bg-[#EEF2FF] px-2.5 py-0.5 rounded-full">0 Menunggu</span>
+      </div>
+      <div id="liveQueue" class="divide-y divide-slate-100 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxgjGrH8oQ1vQCWtDb36tYmh3LwRX3w7T9V8MuTome4lRqjW-3ALpI355IC64En1wMv/exec';
+    const STORAGE_KEY = 'pb_bubble_live_state_16des';
+
+    function renderStateData(st) {
+      if (!st || !Array.isArray(st.players) || !Array.isArray(st.courts)) {
+        document.getElementById('liveCourts').innerHTML = '<div class="bg-white rounded-2xl p-4 text-xs text-slate-500 col-span-2 text-center">Menunggu update rotasi lapangan dari PIC...</div>';
+        return;
+      }
+
+      document.getElementById('liveCourts').innerHTML = st.courts.map(c => {
+        const ps = c.players.map(pid => st.players.find(x => x.id === pid)).filter(Boolean);
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="font-extrabold text-sm">${c.name}</span>
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${ps.length === 4 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${ps.length === 4 ? 'Sedang Main' : 'Kosong'}</span>
+            </div>
+            ${ps.length < 4 ? '<p class="text-xs text-slate-400 py-5 text-center border border-dashed border-slate-200 rounded-2xl">Belum ada giliran main</p>' : `
+              <div class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-2.5">
+                <div class="grid grid-cols-11 items-center gap-1 text-center">
+                  <div class="col-span-5 space-y-1">
+                    ${ps.slice(0,2).map(p => `<div class="bg-white border border-[#00A8AD]/30 rounded-xl px-2 py-1.5 font-extrabold truncate">${p.name} <span class="text-[10px] text-[#007C80]">(${p.playCount}x)</span></div>`).join('')}
+                  </div>
+                  <div class="col-span-1 font-bubble text-xs font-extrabold text-[#6D28D9]">VS</div>
+                  <div class="col-span-5 space-y-1">
+                    ${ps.slice(2,4).map(p => `<div class="bg-white border border-[#8B5CF6]/30 rounded-xl px-2 py-1.5 font-extrabold truncate">${p.name} <span class="text-[10px] text-[#6D28D9]">(${p.playCount}x)</span></div>`).join('')}
+                  </div>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      const waiting = st.players.filter(p => p.status === 'WAITING')
+        .sort((a, b) => (a.playCount - b.playCount) || (a.lastEndTs - b.lastEndTs) || (a.arrivalOrder - b.arrivalOrder));
+
+      document.getElementById('waitingCountBadge').textContent = `${waiting.length} Menunggu`;
+
+      document.getElementById('liveQueue').innerHTML = waiting.length === 0
+        ? '<p class="py-6 text-center text-slate-400">Semua pemain yang hadir sedang berada di lapangan.</p>'
+        : waiting.map((p, i) => `
+          <div class="py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-[#4338CA] w-6">#${i + 1}</span>
+              <div>
+                <p class="font-extrabold text-[#1B365D]">${p.name}</p>
+                <p class="text-[10px] text-slate-400">Urutan datang ke-${p.arrivalOrder}</p>
+              </div>
+            </div>
+            <span class="font-bold text-slate-600">${p.playCount}x main</span>
+          </div>
+        `).join('');
+    }
+
+    async function fetchLiveState() {
+      if (GAS_WEBAPP_URL) {
+        try {
+          const res = await fetch(GAS_WEBAPP_URL + '?t=' + Date.now());
+          const data = await res.json();
+          if (data && data.ok && data.state) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.state));
+            renderStateData(data.state);
+            document.getElementById('liveSyncBadge').textContent = 'Live • ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          renderStateData(JSON.parse(raw));
+          document.getElementById('liveSyncBadge').textContent = 'Mode lokal';
+        } catch (e) {}
+      } else {
+        renderStateData(null);
+      }
+    }
+
+    fetchLiveState();
+    setInterval(fetchLiveState, 5000);
+  </script>
+</body>
+</html>
