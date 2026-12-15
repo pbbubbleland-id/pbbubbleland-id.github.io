@@ -1,0 +1,22 @@
+{
+  "name": "PB Bubble Land",
+  "short_name": "PB Bubble Land",
+  "description": "Women-Only Badminton Community • Jadwal Mabar, Member Portal & Live Court",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#E2F6FA",
+  "theme_color": "#00A8AD",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

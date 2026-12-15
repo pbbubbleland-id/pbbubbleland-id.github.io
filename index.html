@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PB Bubble Land — Women-Only Badminton Community</title>
+  <meta name="theme-color" content="#00A8AD" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #E2F6FA 0%, #EEF4FF 45%, #F4ECFF 100%);
+      min-height: 100vh;
+      color: #1B365D;
+      overflow-x: hidden;
+    }
+    .font-bubble { font-family: 'Fredoka', sans-serif; }
+    .brand-title {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 0 #FFFFFF, 0 4px 12px rgba(0, 168, 173, 0.18);
+    }
+    .ticket-card {
+      position: relative;
+      background: #FFFFFF;
+      border-radius: 20px;
+      box-shadow: 0 10px 28px -6px rgba(27, 54, 93, 0.09);
+      border: 1.5px solid rgba(0, 168, 173, 0.16);
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ticket-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -6px rgba(139, 92, 246, 0.16);
+    }
+    .ticket-divider { position: relative; border-right: 2px dashed #CBE9EE; }
+    .ticket-divider::before, .ticket-divider::after {
+      content: ''; position: absolute; right: -9px; width: 16px; height: 16px;
+      background: #F4F9FC; border-radius: 9999px; border: 1.5px solid rgba(0, 168, 173, 0.16); z-index: 5;
+    }
+    .ticket-divider::before { top: -9px; }
+    .ticket-divider::after { bottom: -9px; }
+    .step-badge {
+      width: 28px; height: 28px; border-radius: 9999px;
+      background: linear-gradient(135deg, #00A8AD 0%, #8B5CF6 100%);
+      color: #FFFFFF; font-weight: 800; font-size: 13px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .btn-bubble {
+      background: linear-gradient(135deg, #00A8AD 0%, #6366F1 55%, #8B5CF6 100%);
+      color: #FFFFFF; transition: all 0.2s ease;
+    }
+    .btn-bubble:hover { opacity: 0.95; transform: translateY(-1px); }
+    .bubble-bg {
+      position: fixed; border-radius: 9999px; pointer-events: none; z-index: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.85), rgba(0,168,173,0.12) 60%, rgba(139,92,246,0.08));
+      border: 1px solid rgba(255,255,255,0.75);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .banner-photo-fade {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 28%, rgba(0,0,0,1) 62%);
+      mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 28%, rgba(0,0,0,1) 62%);
+    }
+  </style>
+</head>
+<body class="pb-28 relative">
+
+  <div class="bubble-bg w-28 h-28 top-8 left-4 opacity-70"></div>
+  <div class="bubble-bg w-16 h-16 top-44 right-8 opacity-65"></div>
+  <div class="bubble-bg w-36 h-36 bottom-24 left-10 opacity-50"></div>
+
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1B365D] text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl items-center gap-2">
+    <span id="toastText">Berhasil!</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: BERANDA PENDAFTARAN                               -->
+  <!-- ========================================================= -->
+  <div id="viewHome" class="relative z-10 max-w-md mx-auto px-4 pt-7">
+    <header class="text-center mb-6">
+      <div class="w-24 h-24 mx-auto rounded-full bg-white p-1.5 shadow-lg border-2 border-[#00A8AD]/30 mb-3 flex items-center justify-center overflow-hidden">
+        <img src="logo.jpg" alt="PB Bubble Land" class="w-full h-full object-cover rounded-full" onerror="this.src='https://placehold.co/200x200/00A8AD/FFFFFF?text=PB+Bubble'">
+      </div>
+      <h1 class="brand-title text-3xl font-bold text-[#1B365D]">
+        <span class="text-[#00A8AD]">PB</span> <span class="text-[#7C3AED]">Bubble Land</span>
+      </h1>
+      <p class="text-xs sm:text-sm font-semibold text-[#1B365D]/75 mt-1">
+        Women-Only Badminton Community • Rally Seru, Main Tanpa Ragu!
+      </p>
+
+      <div id="syncIndicator" class="mt-2 inline-flex items-center gap-1.5 bg-white/80 border border-[#00A8AD]/25 px-3 py-1 rounded-full text-[11px] font-semibold text-[#007C80]">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="syncText">Menyinkronkan data Google Sheets...</span>
+      </div>
+
+      <div id="loggedInBanner" class="hidden mt-3 inline-flex items-center gap-2 bg-white/95 backdrop-blur px-4 py-1.5 rounded-full shadow-sm border border-[#8B5CF6]/25">
+        <span id="loggedBannerAvatar" class="w-5 h-5 rounded-full bg-gradient-to-tr from-[#00A8AD] to-[#8B5CF6] text-white text-[10px] font-bold flex items-center justify-center">G</span>
+        <span class="text-xs font-bold text-[#1B365D]">Halo, <span id="loggedBannerName">Member</span>! Yuk mabar lagi 🏸</span>
+        <button onclick="openMemberPortal()" class="text-[11px] font-extrabold text-[#7C3AED] underline ml-1">Buka Profil</button>
+      </div>
+    </header>
+
+    <div class="mb-4 px-1">
+      <h2 class="font-bubble text-2xl font-bold text-[#1B365D] leading-tight">
+        JADWAL MABAR <span class="text-[#00A8AD]">MINGGU INI</span>
+      </h2>
+      <p class="text-xs text-[#1B365D]/70 mt-0.5">Pilih jadwal, cek perlengkapan, upload bukti transfer. Selesai!</p>
+    </div>
+
+    <!-- STEP 1: KARTU JADWAL -->
+    <section class="bg-white/90 backdrop-blur rounded-3xl p-4 sm:p-5 shadow-md border border-white mb-4">
+      <div class="flex items-center gap-2.5 mb-3.5">
+        <span class="step-badge">1</span>
+        <h3 class="font-bubble text-base font-bold text-[#1B365D]">PILIH JADWAL MABAR</h3>
+      </div>
+
+      <div id="ticketScheduleCard" onclick="expandSessionDetail()" class="ticket-card cursor-pointer flex items-stretch ring-2 ring-[#00A8AD]/40">
+        <div class="ticket-divider w-24 shrink-0 bg-gradient-to-b from-[#D7F5F7] to-[#EDE9FE] flex flex-col items-center justify-center py-4 px-2 text-center">
+          <span id="schedDay" class="text-[11px] font-extrabold tracking-wider text-[#007C80]">RABU</span>
+          <span id="schedDate" class="font-bubble text-3xl font-bold text-[#1B365D] leading-none my-0.5">16</span>
+          <span id="schedMonth" class="text-[11px] font-bold text-[#6D28D9]">DES</span>
+        </div>
+        <div class="flex-1 p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-1">
+              <h4 id="schedTitle" class="font-extrabold text-sm text-[#1B365D] leading-snug">Mabar Verifikasi Rabu Malam</h4>
+              <span class="text-[10px] font-bold bg-[#EDE9FE] text-[#6D28D9] px-2 py-0.5 rounded-full shrink-0">2 Lapangan</span>
+            </div>
+            <div class="mt-1.5 space-y-1 text-[11px] text-[#1B365D]/75 font-medium">
+              <div class="flex items-center gap-1.5"><span>⏰</span> <span id="schedTime">19.00 – 21.00 WIB</span></div>
+              <div class="flex items-center gap-1.5">
+                <span>📍</span>
+                <a id="schedMapsLink" href="https://maps.google.com/?q=Playfield+GDC+Depok" target="_blank" onclick="event.stopPropagation()" class="text-[#008C91] font-bold underline decoration-dotted">
+                  <span id="schedVenue">Playfield GDC (2 Lapangan)</span> ↗
+                </a>
+              </div>
+              <div class="flex items-center gap-1.5"><span>🏸</span> <span>PIC Host: <strong id="schedHost" class="text-[#1B365D]">Ninette & Tim PIC</strong></span></div>
+            </div>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
+            <div>
+              <span id="schedPrice" class="font-bubble text-xl font-bold text-[#1B365D]">25K</span>
+              <span class="text-[11px] text-[#1B365D]/60 font-medium">per orang</span>
+            </div>
+            <span id="slotBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#E0F7F8] text-[#007C80] border border-[#00A8AD]/30">
+              Sisa 5 Slot
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFO LOKASI, FASILITAS & PERLENGKAPAN -->
+    <section id="sessionInfoSection" class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 shadow-md border border-white mb-4 space-y-3.5">
+      <div class="bg-[#F3F8FF] border border-[#00A8AD]/20 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-bold text-[#007C80]">📍 Lokasi Mabar</p>
+          <p class="text-sm font-extrabold text-[#1B365D]">Playfield GDC</p>
+          <p class="text-[11px] text-[#1B365D]/65">Grand Depok City, Depok</p>
+        </div>
+        <a href="https://maps.google.com/?q=Playfield+GDC+Depok" target="_blank" class="shrink-0 bg-[#1B365D] hover:bg-[#00A8AD] text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <span>🗺️</span> Petunjuk Arah
+        </a>
+      </div>
+
+      <div class="rounded-2xl p-4 text-white shadow-sm" style="background: linear-gradient(135deg, #00A8AD 0%, #6366F1 55%, #8B5CF6 100%);">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-lg">🏸</span>
+          <h4 class="font-bubble text-base font-bold tracking-wide">TINGGAL BAWA RAKET, INI UDAH INCLUDE!</h4>
+        </div>
+        <p class="text-[11px] text-white/90 mb-3">Udah termasuk HTM 25K — aman, nggak ada patokan biaya lagi di lapangan.</p>
+        <div class="space-y-2">
+          <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs font-bold">
+            <span class="text-base">🏸</span>
+            <div>
+              <p class="leading-tight">Shuttlecock</p>
+              <p class="text-[10px] font-medium text-white/80">Aman buat rally sepuasnya</p>
+            </div>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs font-bold">
+            <span class="text-base">💧</span>
+            <div>
+              <p class="leading-tight">Air Mineral</p>
+              <p class="text-[10px] font-medium text-white/80">Biar tetap segar selama 2 jam main</p>
+            </div>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs font-bold">
+            <span class="text-base">🏟️</span>
+            <div>
+              <p class="leading-tight">Sewa 2 Lapangan</p>
+              <p class="text-[10px] font-medium text-white/80">2 jam penuh di Playfield GDC</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-3.5">
+        <p class="text-xs font-extrabold text-[#1B365D] mb-2">🎒 Perlengkapan yang Perlu Dibawa</p>
+        <ul class="space-y-1.5 text-xs text-[#1B365D]/80">
+          <li class="flex items-start gap-2">
+            <span class="text-[#00A8AD] font-bold">•</span>
+            <span><strong>Raket pribadi</strong> <span class="text-[#6D28D9] font-semibold">(tidak punya? Bisa info PIC nanti dipinjamkan ya!)</span></span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-[#00A8AD] font-bold">•</span>
+            <span><strong>Handuk kecil</strong> & baju ganti</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-[#00A8AD] font-bold">•</span>
+            <span><strong>Obat-obatan pribadi</strong> (jika perlu)</span>
+          </li>
+        </ul>
+      </div>
+
+      <button onclick="scrollToStep2()" class="w-full btn-bubble font-bubble text-base font-bold py-3 rounded-2xl shadow-md">
+        LANJUT ISI DATA ↓
+      </button>
+    </section>
+
+    <!-- STEP 2 & 3: DATA PESERTA & PEMBAYARAN -->
+    <section id="step2Section" class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 shadow-md border border-white mb-4">
+      <div class="flex items-center gap-2.5 mb-3">
+        <span class="step-badge">2</span>
+        <h3 class="font-bubble text-base font-bold text-[#1B365D]">DATA PESERTA</h3>
+      </div>
+
+      <div id="loggedMemberAutoBox" class="hidden mb-4 bg-gradient-to-r from-[#00A8AD] to-[#7C3AED] text-white rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-white/80">✓ TERHUBUNG AKUN MEMBER</p>
+            <p class="font-bubble text-lg font-bold">Halo, <span id="autoMemberName">Gebby</span>! 👋</p>
+            <p class="text-xs text-white/90 mt-0.5">Nomor WA <strong id="autoMemberWA">081218452725</strong> • Data otomatis terisi.</p>
+          </div>
+          <button onclick="logoutMember()" class="text-[11px] bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-bold">Ganti Akun</button>
+        </div>
+      </div>
+
+      <div id="guestAutoSuggestBox" class="space-y-3">
+        <div class="relative">
+          <label class="block text-xs font-bold text-[#1B365D] mb-1">Nama Panggilan <span class="text-rose-500">*</span></label>
+          <input id="regName" type="text" autocomplete="off" oninput="handleNameSuggest(this.value)" placeholder="Ketik namamu (misal: Ninette, Gebby)..." class="w-full text-sm bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#00A8AD]" />
+          <div id="suggestDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#00A8AD]/30 rounded-2xl shadow-xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-100"></div>
+          <p class="text-[11px] text-[#1B365D]/60 mt-1">Member lama? Ketik namamu lalu klik saran yang muncul agar data otomatis terisi.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-[#1B365D] mb-1">Nomor WhatsApp <span class="text-rose-500">*</span></label>
+            <input id="regWA" type="tel" placeholder="0812xxxxxxxx" class="w-full text-sm bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#00A8AD]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#1B365D] mb-1">Kelompok Usia</label>
+            <select id="regAge" class="w-full text-sm bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#00A8AD]">
+              <option value="20-25 Tahun">20–25 Tahun</option>
+              <option value="26-30 Tahun" selected>26–30 Tahun</option>
+              <option value="31-35 Tahun">31–35 Tahun</option>
+              <option value="> 35 Tahun">&gt; 35 Tahun</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-[#1B365D] mb-1">Kategori Bermain</label>
+            <select id="regCategory" class="w-full text-sm bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#00A8AD]">
+              <option value="Putri (Ladies)">Putri (Ladies)</option>
+              <option value="Ganda Putri">Ganda Putri</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#1B365D] mb-1">Tangan Dominan</label>
+            <select id="regHand" class="w-full text-sm bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#00A8AD]">
+              <option value="Kanan">Kanan</option>
+              <option value="Kiri">Kiri (Kidal)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-dashed border-slate-200">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="step-badge">3</span>
+          <h3 class="font-bubble text-base font-bold text-[#1B365D]">PEMBAYARAN HTM</h3>
+        </div>
+
+        <div class="rounded-2xl px-4 py-3 text-white flex items-center justify-between mb-3" style="background: linear-gradient(135deg, #1B365D 0%, #6D28D9 100%);">
+          <span class="text-xs font-bold tracking-wide">TOTAL HTM MABAR</span>
+          <span class="font-bubble text-2xl font-bold">25K</span>
+        </div>
+
+        <div class="border-2 border-dashed border-[#00A8AD]/35 bg-[#F2FBFB] rounded-2xl p-3.5 mb-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-semibold text-[#1B365D]/70">Transfer ke Bank Central Asia (BCA)</p>
+            <p class="font-mono text-base font-extrabold text-[#1B365D] tracking-wide mt-0.5">230-099-1028</p>
+            <p class="text-xs font-bold text-[#007C80]">a.n. Ninette Ika Asyifa</p>
+          </div>
+          <button onclick="copyRekening()" class="bg-white border border-[#00A8AD]/40 hover:bg-[#00A8AD] hover:text-white text-[#1B365D] text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-xs transition">
+            Salin
+          </button>
+        </div>
+
+        <div class="mb-3">
+          <label class="block text-xs font-bold text-[#1B365D] mb-1.5">Bukti Transfer <span class="text-rose-500">*</span></label>
+          <label for="proofInput" class="block cursor-pointer border-2 border-dashed border-[#8B5CF6]/40 hover:border-[#8B5CF6] bg-[#FAF8FF] rounded-2xl p-3.5 text-center transition">
+            <input id="proofInput" type="file" accept="image/*" class="hidden" onchange="handleProofFile(event)" />
+            <div id="proofEmpty">
+              <p class="text-xs font-bold text-[#6D28D9]">📎 Ketuk untuk pilih foto / screenshot bukti transfer</p>
+              <p class="text-[10px] text-[#1B365D]/60 mt-0.5">Otomatis tersimpan ke Google Drive PB Bubble Land</p>
+            </div>
+            <div id="proofPreviewBox" class="hidden flex items-center justify-center gap-3">
+              <img id="proofThumb" src="" alt="Bukti" class="w-12 h-12 rounded-xl object-cover border border-slate-200" />
+              <div class="text-left">
+                <p id="proofFileName" class="text-xs font-bold text-emerald-700">bukti_transfer.jpg</p>
+                <p class="text-[10px] text-[#1B365D]/60">Siap dikirim • Ketuk untuk ganti foto</p>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <label class="flex items-start gap-2 cursor-pointer mb-4">
+          <input id="agreeCheck" type="checkbox" checked class="mt-0.5 accent-[#00A8AD] rounded" />
+          <span class="text-[11px] text-[#1B365D]/80 leading-snug">
+            Saya sudah membaca info mabar & perlengkapan wajib, serta setuju dengan kebijakan <strong>NO CANCEL NO REFUND</strong> (kecuali ada pengganti dari Waiting List).
+          </span>
+        </label>
+
+        <button id="btnSubmitReg" onclick="submitRegistration()" class="w-full btn-bubble font-bubble text-base font-bold py-3.5 rounded-2xl shadow-lg">
+          DAFTAR SEKARANG & DAPATKAN E-TICKET
+        </button>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-[#1B365D]/60 pb-6">
+      <p class="font-semibold">PB Bubble Land • Women-Only Badminton Community</p>
+      <p class="mt-0.5">Terhubung langsung ke Google Sheets & Google Drive Komunitas</p>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: E-TICKET DIGITAL                                  -->
+  <!-- ========================================================= -->
+  <div id="viewTicket" class="hidden relative z-10 max-w-md mx-auto px-4 pt-8">
+    <div class="bg-white rounded-3xl shadow-xl border border-[#00A8AD]/25 overflow-hidden">
+      <div class="p-5 text-center text-white" style="background: linear-gradient(135deg, #00A8AD 0%, #7C3AED 100%);">
+        <span class="inline-block bg-white/20 text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+          ✓ Pendaftaran Berhasil
+        </span>
+        <h2 class="font-bubble text-2xl font-bold">E-TICKET MABAR</h2>
+        <p class="text-xs text-white/90 mt-0.5">Tunjukkan tiket ini saat check-in di lapangan</p>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="flex justify-between items-center border-b border-dashed border-slate-200 pb-3">
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold uppercase">Nama Peserta</p>
+            <p id="etName" class="font-bubble text-xl font-bold text-[#1B365D]">Gebby</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] text-slate-400 font-bold uppercase">Kode Tiket</p>
+            <p id="etCode" class="font-mono text-sm font-extrabold text-[#7C3AED]">PB-2616</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold">JADWAL</p>
+            <p class="font-bold text-[#1B365D]">Rabu, 16 Des • 19.00 WIB</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold">LOKASI</p>
+            <p class="font-bold text-[#1B365D]">Playfield GDC</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold">STATUS PEMBAYARAN</p>
+            <p class="font-bold text-amber-600">Menunggu Verifikasi PIC</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold">HTM</p>
+            <p class="font-bold text-[#008C91]">Rp 25.000 (Include Kok & Air)</p>
+          </div>
+        </div>
+        <div class="pt-3 flex flex-col gap-2">
+          <button onclick="openMemberPortal()" class="w-full btn-bubble font-bold text-xs py-3 rounded-xl shadow">
+            👤 Masuk Member Area (Cek Peserta & Giliran Main)
+          </button>
+          <button onclick="backToHome()" class="w-full bg-slate-100 hover:bg-slate-200 text-[#1B365D] font-bold text-xs py-2.5 rounded-xl">
+            ← Kembali ke Halaman Utama
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: PORTAL MEMBER (WA -> PIN -> 4 TAB)                -->
+  <!-- ========================================================= -->
+  <div id="viewMemberPortal" class="hidden relative z-10 max-w-md mx-auto px-4 pt-6 pb-24">
+    <!-- STEP A: INPUT WA -->
+    <div id="memberLoginWA" class="pt-4">
+      <button onclick="backToHome()" class="text-xs font-bold text-[#1B365D]/70 hover:text-[#1B365D] mb-4 inline-flex items-center gap-1">← Kembali ke Jadwal</button>
+      <div class="text-center mb-5">
+        <div class="w-20 h-20 mx-auto rounded-full bg-white p-1.5 shadow-md border-2 border-[#00A8AD]/30 mb-2 overflow-hidden">
+          <img src="logo.jpg" alt="PB Bubble Land" class="w-full h-full object-cover rounded-full" onerror="this.src='https://placehold.co/200x200/00A8AD/FFFFFF?text=PB+Bubble'">
+        </div>
+        <h2 class="brand-title text-2xl font-bold text-[#1B365D]"><span class="text-[#00A8AD]">PB</span> <span class="text-[#7C3AED]">Bubble Land</span></h2>
+        <p class="font-bubble text-xl font-bold text-[#1B365D] mt-3">MEMBER AREA</p>
+        <p class="text-xs text-[#1B365D]/70 mt-0.5">Cek daftar peserta mabar, giliran main live & profilmu.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-white">
+        <label class="block text-xs font-bold text-[#1B365D] mb-1.5">Nomor WhatsApp</label>
+        <input id="loginWAInput" type="tel" placeholder="081234567890" class="w-full text-base font-semibold bg-[#F8FAFC] border-2 border-[#00A8AD]/40 rounded-xl px-4 py-3 focus:outline-none focus:border-[#00A8AD] mb-3.5" />
+        <button onclick="proceedToPIN()" class="w-full btn-bubble font-bold text-sm py-3.5 rounded-xl shadow">Lanjut</button>
+      </div>
+    </div>
+
+    <!-- STEP B: INPUT PIN -->
+    <div id="memberLoginPIN" class="hidden pt-4">
+      <button onclick="backToWALogin()" class="text-xs font-bold text-[#1B365D]/70 hover:text-[#1B365D] mb-4 inline-flex items-center gap-1">← Ganti Nomor</button>
+      <div class="text-center mb-5">
+        <h2 class="font-bubble text-2xl font-bold text-[#1B365D]">MEMBER AREA</h2>
+        <p class="text-xs text-[#1B365D]/70 mt-0.5">Masukkan 6 angka PIN membermu (default: 123456).</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 shadow-md border border-white">
+        <p class="text-xs text-[#1B365D]/70 mb-3">
+          Nomor <strong id="displayLoginWA" class="text-[#1B365D]">081218452725</strong> •
+          <button onclick="backToWALogin()" class="text-[#008C91] font-bold underline">ganti</button>
+        </p>
+        <label class="block text-xs font-bold text-[#1B365D] mb-1.5">PIN (6 angka)</label>
+        <input id="loginPINInput" type="password" maxlength="6" inputmode="numeric" placeholder="••••••" class="w-full text-center tracking-[0.5em] text-lg font-extrabold bg-[#F8FAFC] border-2 border-[#8B5CF6]/40 rounded-xl px-4 py-3 focus:outline-none focus:border-[#8B5CF6] mb-3.5" />
+        <button id="btnLoginSubmit" onclick="verifyMemberPIN()" class="w-full btn-bubble font-bold text-sm py-3.5 rounded-xl shadow">Masuk</button>
+        <div class="text-center mt-3">
+          <button onclick="fillDemoPIN()" class="text-xs font-bold text-[#7C3AED] underline">Gunakan PIN Default (123456)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP C: DASHBOARD 4 TAB MEMBER -->
+    <div id="memberDashboard" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="backToHome()" class="bg-white/90 border border-slate-200 text-[#1B365D] text-xs font-bold px-3 py-1.5 rounded-full shadow-xs">
+          ← Beranda
+        </button>
+        <span class="font-bubble text-sm font-bold text-[#008C91]">PB Bubble Land</span>
+        <button onclick="logoutMember()" class="text-xs font-bold text-rose-500 bg-white/90 px-3 py-1.5 rounded-full border border-rose-100">
+          Keluar
+        </button>
+      </div>
+
+      <!-- TAB 1: PESERTA MABAR -->
+      <div id="mTabPeserta" class="space-y-3">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-white">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="font-bubble text-lg font-bold text-[#1B365D]">PESERTA MABAR RABU</h3>
+              <p class="text-[11px] text-[#1B365D]/65">Playfield GDC • 16 Des 2026 (19.00–21.00 WIB)</p>
+            </div>
+            <span id="mParticipantCount" class="text-xs font-extrabold bg-[#E0F7F8] text-[#007C80] px-3 py-1 rounded-full">0 / 30</span>
+          </div>
+          <div id="mParticipantList" class="divide-y divide-slate-100 max-h-[60vh] overflow-y-auto mt-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: LIVE COURT -->
+      <div id="mTabCourt" class="hidden space-y-3">
+        <div class="bg-gradient-to-r from-[#00A8AD] to-[#7C3AED] text-white rounded-3xl p-4 shadow-md">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-white/80">Status Giliran Main Kamu</p>
+          <p id="myLiveCourtStatus" class="font-bubble text-xl font-bold mt-0.5">Menunggu Giliran Berikutnya</p>
+          <p id="myLiveCourtSub" class="text-xs text-white/90 mt-1">Total main sesi ini: 0 game</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3">
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-[#00A8AD]/25">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bubble text-base font-bold text-[#007C80]">🏸 COURT 1 — SEDANG MAIN</span>
+              <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">LIVE</span>
+            </div>
+            <div id="memberViewCourt1" class="grid grid-cols-2 gap-2 text-xs"></div>
+          </div>
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-[#8B5CF6]/25">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bubble text-base font-bold text-[#6D28D9]">🏸 COURT 2 — SEDANG MAIN</span>
+              <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">LIVE</span>
+            </div>
+            <div id="memberViewCourt2" class="grid grid-cols-2 gap-2 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-white">
+          <h4 class="font-bubble text-base font-bold text-[#1B365D] mb-2">⏳ ANTREAN BERIKUTNYA (UP NEXT)</h4>
+          <div id="memberUpNextList" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BUBBLE BOARD -->
+      <div id="mTabBoard" class="hidden space-y-3">
+        <div class="text-center pt-1">
+          <h3 class="font-bubble text-2xl font-bold text-[#1B365D]">🏆 BUBBLE <span class="text-[#00A8AD]">LEADERBOARD</span></h3>
+          <p class="text-xs text-[#1B365D]/70">Kumpulkan kehadiran mabar & raih badge spesial PB Bubble Land!</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 items-end pt-4 px-1">
+          <div class="text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-slate-200 border-2 border-white shadow flex items-center justify-center font-bubble font-bold text-[#1B365D] text-sm">NI</div>
+            <p class="text-xs font-extrabold text-[#1B365D] mt-1 truncate">Ninette</p>
+            <p class="text-[10px] text-[#008C91] font-bold">11x Mabar</p>
+            <div class="mt-1.5 h-16 rounded-t-2xl bg-gradient-to-b from-slate-200 to-slate-300 flex items-center justify-center font-bubble text-xl font-bold text-slate-600">2</div>
+          </div>
+          <div class="text-center">
+            <div class="text-base leading-none mb-0.5">👑</div>
+            <div class="w-14 h-14 mx-auto rounded-full bg-amber-200 border-2 border-amber-400 shadow-md flex items-center justify-center font-bubble font-bold text-[#1B365D] text-base">AY</div>
+            <p class="text-xs font-extrabold text-[#1B365D] mt-1 truncate">Ayu</p>
+            <p class="text-[10px] text-amber-600 font-bold">12x Mabar</p>
+            <div class="mt-1.5 h-24 rounded-t-2xl bg-gradient-to-b from-amber-300 to-amber-400 flex items-center justify-center font-bubble text-2xl font-bold text-white shadow">1</div>
+          </div>
+          <div class="text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-orange-200 border-2 border-white shadow flex items-center justify-center font-bubble font-bold text-[#1B365D] text-sm">GE</div>
+            <p class="text-xs font-extrabold text-[#1B365D] mt-1 truncate">Gebby</p>
+            <p class="text-[10px] text-[#7C3AED] font-bold">10x Mabar</p>
+            <div class="mt-1.5 h-14 rounded-t-2xl bg-gradient-to-b from-orange-200 to-orange-300 flex items-center justify-center font-bubble text-xl font-bold text-orange-800">3</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-white">
+          <div id="bubbleBoardList" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: PROFIL (SEAMLESS BANNER + CEWEK SMASH + EDIT PROFIL) -->
+      <div id="mTabCard" class="hidden space-y-3">
+        <div class="rounded-3xl overflow-hidden shadow-lg border-2 border-white bg-white">
+          <div class="relative min-h-[215px] flex items-center overflow-hidden" style="background: linear-gradient(125deg, #CCF3F5 0%, #E6DEFF 48%, #FFD6EC 100%);">
+            <div class="absolute w-28 h-28 rounded-full bg-white/35 -top-8 -left-6 pointer-events-none"></div>
+            <div class="absolute w-16 h-16 rounded-full bg-white/30 bottom-4 left-24 pointer-events-none"></div>
+
+            <!-- Kanan: Foto Menyatu dengan Banner -->
+            <div id="bannerMediaWrap" class="absolute inset-y-0 right-0 w-[62%] pointer-events-none overflow-hidden banner-photo-fade">
+              <img id="cardCustomBannerPhoto" src="" alt="Foto Profil" class="hidden w-full h-full object-cover object-top" />
+              <svg id="cardDefaultSmashSvg" viewBox="0 0 320 260" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="smashGlow" cx="65%" cy="42%" r="55%">
+                    <stop offset="0%" stop-color="#FF5FA2" stop-opacity="0.72"/>
+                    <stop offset="52%" stop-color="#A855F7" stop-opacity="0.38"/>
+                    <stop offset="100%" stop-color="#00A8AD" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="playerSil" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#5B21B6"/>
+                    <stop offset="55%" stop-color="#BE185D"/>
+                    <stop offset="100%" stop-color="#0E7490"/>
+                  </linearGradient>
+                  <linearGradient id="arcTrail" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+                    <stop offset="50%" stop-color="#F472B6" stop-opacity="0.85"/>
+                    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.1"/>
+                  </linearGradient>
+                </defs>
+                <rect width="320" height="260" fill="url(#smashGlow)"/>
+                <path d="M 92 22 C 195 -10, 290 55, 312 195" fill="none" stroke="url(#arcTrail)" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M 112 34 C 202 10, 275 68, 294 185" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="6 6"/>
+                <g transform="translate(88, 12) rotate(-28)">
+                  <ellipse cx="22" cy="24" rx="18" ry="23" fill="rgba(255,255,255,0.28)" stroke="#FFFFFF" stroke-width="3"/>
+                  <line x1="22" y1="47" x2="22" y2="86" stroke="#1B365D" stroke-width="4.5" stroke-linecap="round"/>
+                </g>
+                <g fill="url(#playerSil)">
+                  <circle cx="192" cy="76" r="14"/>
+                  <path d="M 203 69 C 224 62, 238 74, 246 86 C 231 85, 220 82, 206 79 Z"/>
+                  <path d="M 183 92 C 174 114, 174 134, 184 152 L 210 148 C 206 128, 205 110, 198 92 Z"/>
+                  <path d="M 186 96 L 146 72 L 136 56 L 144 51 L 155 66 L 192 88 Z"/>
+                  <path d="M 202 98 L 245 114 L 274 108 L 276 116 L 243 124 L 198 108 Z"/>
+                  <path d="M 184 150 L 154 195 L 132 232 L 143 237 L 166 200 L 194 156 Z"/>
+                  <path d="M 202 148 L 226 186 L 208 224 L 219 229 L 240 185 L 212 145 Z"/>
+                </g>
+              </svg>
+            </div>
+
+            <button onclick="openEditProfileModal()" class="absolute top-3 right-3 z-20 bg-white/90 hover:bg-white text-[#1B365D] border border-[#8B5CF6]/30 text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+              <span>✏️</span> Edit Profil
+            </button>
+
+            <div class="relative z-10 p-5 max-w-[66%]">
+              <span id="cardMemberIdBadge" class="inline-block bg-white/85 text-[#007C80] border border-[#00A8AD]/30 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
+                MEMBER • PB-003
+              </span>
+              <h3 id="cardPlayerName" class="font-bubble text-3xl font-bold text-[#1B365D] tracking-wide mt-1.5 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]">
+                GEBBY
+              </h3>
+              <p class="text-xs font-extrabold text-[#6D28D9] mt-0.5 flex items-center gap-1">
+                <span>🫧</span> PB BUBBLE LAND
+              </p>
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                <span id="cardBadgeCat" class="bg-white/85 text-[#1B365D] border border-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-2xs">PUTRI</span>
+                <span id="cardBadgeAge" class="bg-white/85 text-[#1B365D] border border-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-2xs">31–35 TAHUN</span>
+                <span id="cardBadgeLevel" class="bg-gradient-to-r from-[#00A8AD] to-[#8B5CF6] text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-2xs">BEGINNER</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 bg-white text-[#1B365D] divide-x divide-slate-100 border-t border-slate-100">
+            <div class="p-2.5 text-center bg-gradient-to-b from-[#E0F7F8] to-white">
+              <p class="text-[9px] font-extrabold text-[#007C80]">MABAR</p>
+              <p id="cardStatMabar" class="font-bubble text-xl font-bold leading-tight mt-0.5 text-[#008C91]">10x</p>
+            </div>
+            <div class="p-2.5 text-center">
+              <p class="text-[9px] font-bold text-slate-400">POIN</p>
+              <p id="cardStatPoints" class="font-bubble text-xl font-bold leading-tight mt-0.5 text-[#7C3AED]">1290</p>
+            </div>
+            <div class="p-2.5 text-center">
+              <p class="text-[9px] font-bold text-slate-400">GAME</p>
+              <p id="cardStatGames" class="font-bubble text-xl font-bold leading-tight mt-0.5 text-[#1B365D]">16</p>
+            </div>
+            <div class="p-2.5 text-center">
+              <p class="text-[9px] font-bold text-slate-400">STREAK</p>
+              <p id="cardStatStreak" class="font-bubble text-xl font-bold text-pink-500 leading-tight mt-0.5">4🔥 </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-white">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bubble text-base font-bold text-[#1B365D] flex items-center gap-1.5">
+              <span>📋</span> INFORMASI DASAR
+            </h4>
+            <button onclick="openEditProfileModal()" class="text-[11px] font-extrabold text-[#7C3AED] hover:underline">
+              Ubah Data / Foto
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-[#F3FBFB] border border-[#00A8AD]/20 rounded-2xl p-3 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00A8AD] to-[#38BDF8] text-white flex items-center justify-center text-sm shrink-0">👤</div>
+              <div>
+                <p class="text-[10px] text-[#007C80] font-bold">Nama Panggilan</p>
+                <p id="infoNick" class="text-xs font-extrabold text-[#1B365D]">Gebby</p>
+              </div>
+            </div>
+            <div class="bg-[#F8F5FF] border border-[#8B5CF6]/20 rounded-2xl p-3 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#EC4899] text-white flex items-center justify-center text-sm shrink-0">🫧</div>
+              <div>
+                <p class="text-[10px] text-[#6D28D9] font-bold">Komunitas</p>
+                <p class="text-xs font-extrabold text-[#1B365D]">PB Bubble Land</p>
+              </div>
+            </div>
+            <div class="bg-[#FFF5FA] border border-pink-200/60 rounded-2xl p-3 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F472B6] to-[#FB7185] text-white flex items-center justify-center text-sm shrink-0">🎂</div>
+              <div>
+                <p class="text-[10px] text-pink-600 font-bold">Kelompok Usia</p>
+                <p id="infoAge" class="text-xs font-extrabold text-[#1B365D]">31–35 Tahun</p>
+              </div>
+            </div>
+            <div class="bg-[#F3FBFB] border border-[#00A8AD]/20 rounded-2xl p-3 flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00A8AD] to-[#6366F1] text-white flex items-center justify-center text-sm shrink-0">🏸</div>
+              <div>
+                <p class="text-[10px] text-[#007C80] font-bold">Kategori Bermain</p>
+                <p id="infoCat" class="text-xs font-extrabold text-[#1B365D]">Putri (Ladies)</p>
+              </div>
+            </div>
+            <div class="bg-[#F8F5FF] border border-[#8B5CF6]/20 rounded-2xl p-3 flex items-center gap-2.5 col-span-2">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#00A8AD] text-white flex items-center justify-center text-sm shrink-0">✋</div>
+              <div>
+                <p class="text-[10px] text-[#6D28D9] font-bold">Tangan Dominan</p>
+                <p id="infoHand" class="text-xs font-extrabold text-[#1B365D]">Kanan</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200/80 shadow-lg">
+        <div class="max-w-md mx-auto grid grid-cols-4 py-1.5">
+          <button onclick="switchMemberTab('peserta')" id="navBtnPeserta" class="flex flex-col items-center justify-center py-1 text-[#008C91] font-extrabold text-[10px]">
+            <span class="text-base mb-0.5">📋</span><span>Peserta</span>
+          </button>
+          <button onclick="switchMemberTab('court')" id="navBtnCourt" class="flex flex-col items-center justify-center py-1 text-slate-400 font-bold text-[10px]">
+            <span class="text-base mb-0.5">🏸</span><span>Live Court</span>
+          </button>
+          <button onclick="switchMemberTab('board')" id="navBtnBoard" class="flex flex-col items-center justify-center py-1 text-slate-400 font-bold text-[10px]">
+            <span class="text-base mb-0.5">🏆</span><span>Board</span>
+          </button>
+          <button onclick="switchMemberTab('card')" id="navBtnCard" class="flex flex-col items-center justify-center py-1 text-slate-400 font-bold text-[10px]">
+            <span class="text-base mb-0.5">👤</span><span>Profil</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL EDIT PROFIL & FOTO BANNER                           -->
+  <!-- ========================================================= -->
+  <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-[#1B365D]/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-[#8B5CF6]/20 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bubble text-lg font-bold text-[#1B365D]">✏️ Edit Profil & Foto Banner</h3>
+        <button onclick="closeEditProfileModal()" class="text-slate-400 hover:text-slate-700 font-bold text-sm">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-[#1B365D] mb-1">Foto Banner Profil (Otomatis ke Google Drive)</label>
+          <label for="profilePhotoInput" class="block cursor-pointer border-2 border-dashed border-[#00A8AD]/40 bg-[#F3FBFB] rounded-2xl p-3 text-center hover:border-[#00A8AD] transition">
+            <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
+            <p class="font-bold text-[#007C80]">📷 Pilih Foto dari Galeri HP</p>
+            <p class="text-[10px] text-[#1B365D]/60 mt-0.5">Foto otomatis menyatu dengan banner profilmu</p>
+          </label>
+          <button onclick="resetProfilePhoto()" type="button" class="mt-1.5 text-[11px] font-bold text-pink-600 hover:underline">
+            ↺ Kembalikan ke Ilustrasi Cewek Smash Default
+          </button>
+        </div>
+        <div>
+          <label class="block font-bold text-[#1B365D] mb-1">Nama Panggilan</label>
+          <input id="editNickInput" type="text" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-[#1B365D] mb-1">Kelompok Usia</label>
+            <select id="editAgeInput" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-2.5 py-2 font-semibold">
+              <option value="20-25 Tahun">20–25 Tahun</option>
+              <option value="26-30 Tahun">26–30 Tahun</option>
+              <option value="31-35 Tahun">31–35 Tahun</option>
+              <option value="> 35 Tahun">&gt; 35 Tahun</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#1B365D] mb-1">Tangan Dominan</label>
+            <select id="editHandInput" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-2.5 py-2 font-semibold">
+              <option value="Kanan">Kanan</option>
+              <option value="Kiri">Kiri (Kidal)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-[#1B365D] mb-1">Kategori Bermain</label>
+          <select id="editCatInput" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 font-semibold">
+            <option value="Putri (Ladies)">Putri (Ladies)</option>
+            <option value="Ganda Putri">Ganda Putri</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-[#1B365D] mb-1">Ganti PIN 6 Angka (Opsional)</label>
+          <input id="editPinInput" type="password" maxlength="6" inputmode="numeric" placeholder="Kosongkan jika tidak ganti PIN" class="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2 font-semibold" />
+        </div>
+        <button id="btnSaveProfile" onclick="saveProfileChanges()" class="w-full btn-bubble font-bubble text-sm font-bold py-3 rounded-xl shadow mt-1">
+          Simpan Perubahan ke Google Sheets
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 4: PANEL ADMIN / PIC                                 -->
+  <!-- ========================================================= -->
+  <div id="viewAdminPanel" class="hidden relative z-10 max-w-2xl mx-auto px-4 pt-6 pb-20">
+    <div class="flex items-center justify-between mb-4 bg-white rounded-2xl p-3.5 shadow-sm border border-white">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-[#1B365D] text-white flex items-center justify-center font-bold">🛡️</span>
+        <div>
+          <h2 class="font-bubble text-base font-bold text-[#1B365D]">PANEL ADMIN / PIC MABAR</h2>
+          <p class="text-[11px] text-[#1B365D]/65">Tersinkron ke Google Sheets Database Member</p>
+        </div>
+      </div>
+      <button onclick="backToHome()" class="bg-slate-100 hover:bg-slate-200 text-[#1B365D] text-xs font-bold px-3.5 py-2 rounded-xl">Tutup Admin</button>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto no-scrollbar mb-4">
+      <button onclick="switchAdminTab('rotation')" id="admTabBtnRotation" class="bg-[#1B365D] text-white text-xs font-bold px-4 py-2 rounded-full shrink-0">🏸 Rotasi 2 Lapangan</button>
+      <button onclick="switchAdminTab('payments')" id="admTabBtnPayments" class="bg-white text-[#1B365D] text-xs font-bold px-4 py-2 rounded-full shrink-0 border border-slate-200">💳 Bukti Transfer</button>
+      <button onclick="switchAdminTab('verify')" id="admTabBtnVerify" class="bg-white text-[#1B365D] text-xs font-bold px-4 py-2 rounded-full shrink-0 border border-slate-200">🎯 Verifikasi Skill</button>
+      <button onclick="switchAdminTab('checkin')" id="admTabBtnCheckin" class="bg-white text-[#1B365D] text-xs font-bold px-4 py-2 rounded-full shrink-0 border border-slate-200">✅ Check-In</button>
+    </div>
+
+    <!-- ADMIN TAB 1: ROTASI -->
+    <div id="admTabRotation" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-[#00A8AD]/30">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bubble text-base font-bold text-[#007C80]">COURT 1</h3>
+            <button onclick="autoAssignCourt(1)" class="text-[11px] font-extrabold bg-[#E0F7F8] text-[#007C80] px-2.5 py-1 rounded-lg">🎲 Acak Adil</button>
+          </div>
+          <div id="adminCourt1Slots" class="grid grid-cols-2 gap-2 mb-3"></div>
+          <button onclick="finishGame(1)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl">✓ Selesai Game (+1 Main)</button>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-[#8B5CF6]/30">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bubble text-base font-bold text-[#6D28D9]">COURT 2</h3>
+            <button onclick="autoAssignCourt(2)" class="text-[11px] font-extrabold bg-[#EDE9FE] text-[#6D28D9] px-2.5 py-1 rounded-lg">🎲 Acak Adil</button>
+          </div>
+          <div id="adminCourt2Slots" class="grid grid-cols-2 gap-2 mb-3"></div>
+          <button onclick="finishGame(2)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl">✓ Selesai Game (+1 Main)</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-white">
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="font-bubble text-sm font-bold text-[#1B365D]">TUKAR PEMAIN MANUAL & ANTREAN</h4>
+          <button onclick="syncCourtToGoogleSheets()" class="text-[11px] font-extrabold bg-[#1B365D] text-white px-3 py-1 rounded-lg">☁️ Simpan ke Sheets</button>
+        </div>
+        <p class="text-[11px] text-[#1B365D]/65 mb-2.5">Ketuk 1 pemain di lapangan lalu ketuk pemain di antrean bawah untuk menukar posisi secara manual.</p>
+        <div id="adminWaitingPool" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 2: BUKTI TRANSFER -->
+    <div id="admTabPayments" class="hidden space-y-3">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-white">
+        <h3 class="font-bubble text-base font-bold text-[#1B365D] mb-2">PENGESAHAN BUKTI TRANSFER</h3>
+        <div id="adminPaymentList" class="divide-y divide-slate-100"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 3: VERIFIKASI SKILL -->
+    <div id="admTabVerify" class="hidden space-y-3">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-white space-y-3">
+        <h3 class="font-bubble text-base font-bold text-[#1B365D]">INPUT HASIL VERIFIKASI LAPANGAN</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Pilih Pemain</label>
+            <select id="verPlayerSelect" onchange="loadVerifyForm()" class="w-full text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Level Terverifikasi</label>
+            <select id="verLevelSelect" class="w-full text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5">
+              <option value="1 - Newbie">1 - Newbie</option>
+              <option value="2 - Beginner">2 - Beginner</option>
+              <option value="3 - Intermediate">3 - Intermediate</option>
+              <option value="4 - Advance">4 - Advance</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Prioritas Tim Sparing</label>
+            <select id="verSparingSelect" class="w-full text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5">
+              <option value="Reguler">Reguler</option>
+              <option value="Kandidat Cadangan">Kandidat Cadangan</option>
+              <option value="Tim Inti Sparing">Tim Inti Sparing</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Catatan Gaya Main</label>
+            <input id="verNoteInput" type="text" placeholder="Contoh: Defense solid, netting rapi..." class="w-full text-xs bg-[#F8FAFC] border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+        <button id="btnSaveSkill" onclick="saveSkillVerification()" class="w-full btn-bubble text-xs font-bold py-3 rounded-xl shadow">
+          Simpan Langsung ke DB_Members Google Sheets
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 4: CHECK-IN -->
+    <div id="admTabCheckin" class="hidden space-y-3">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-white">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bubble text-base font-bold text-[#1B365D]">CHECK-IN KEDATANGAN DI GOR</h3>
+          <button onclick="syncCourtToGoogleSheets()" class="text-[11px] font-extrabold bg-[#00A8AD] text-white px-3 py-1 rounded-lg">☁️ Simpan Check-In</button>
+        </div>
+        <div id="adminCheckinList" class="divide-y divide-slate-100 max-h-[60vh] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PIN ADMIN -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-[#1B365D]/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-[#1B365D] text-white flex items-center justify-center text-xl mx-auto mb-2.5">🛡️</div>
+      <h3 class="font-bubble text-lg font-bold text-[#1B365D]">Akses Panel Admin / PIC</h3>
+      <p class="text-xs text-[#1B365D]/70 mt-1 mb-3">Masukkan PIN Pengurus PB Bubble Land</p>
+      <input id="adminPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full text-center tracking-[0.5em] text-lg font-extrabold bg-[#F8FAFC] border-2 border-[#1B365D]/30 rounded-xl py-2.5 mb-3 focus:outline-none focus:border-[#00A8AD]" />
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeAdminPinModal()" class="bg-slate-100 text-xs font-bold py-2.5 rounded-xl text-[#1B365D]">Batal</button>
+        <button onclick="verifyAdminPIN()" class="btn-bubble text-xs font-bold py-2.5 rounded-xl">Masuk Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOMBOL MELAYANG BAWAH -->
+  <div id="floatingActionBar" class="fixed bottom-4 left-0 right-0 z-40 px-4 pointer-events-none">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <button onclick="openAdminPinModal()" class="pointer-events-auto bg-[#1B365D]/95 hover:bg-[#1B365D] text-white text-xs font-bold px-3.5 py-2.5 rounded-full shadow-lg border border-white/20 flex items-center gap-1.5 backdrop-blur">
+        <span>🛡️</span><span>Admin / PIC</span>
+      </button>
+      <button onclick="openMemberPortal()" class="pointer-events-auto bg-white hover:bg-[#F3FBFB] text-[#1B365D] text-xs font-extrabold px-4 py-2.5 rounded-full shadow-lg border-2 border-[#00A8AD]/40 flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-[#00A8AD] to-[#8B5CF6] text-white flex items-center justify-center text-xs">👤</span>
+        <span id="floatingMemberBtnText">Masuk Member</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT (/exec) DI BAWAH INI:
+    // =========================================================================
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzKLg9QBF42kVNz3-kM-LugmYpuUDG8bcpBZSnE59hdYO6vLxwXBfBTCtbTbCqZ6hza/exec';
+
+    let SESSION_QUOTA = 30;
+    let DB_MEMBERS = [
+      { id: "PB-001", name: "Ninette", wa: "081210000001", category: "Putri (Ladies)", age: "26-30 Tahun", hand: "Kanan", level: "Beginner", photoUrl: "", totalMabar: 11, totalGame: 18, points: 1380, streak: 5 },
+      { id: "PB-002", name: "Nadilla", wa: "081210000002", category: "Putri (Ladies)", age: "26-30 Tahun", hand: "Kanan", level: "Beginner", photoUrl: "", totalMabar: 8, totalGame: 14, points: 1120, streak: 3 },
+      { id: "PB-003", name: "Gebby", wa: "081218452725", category: "Putri (Ladies)", age: "31-35 Tahun", hand: "Kanan", level: "Beginner", photoUrl: "", totalMabar: 10, totalGame: 16, points: 1290, streak: 4 },
+      { id: "PB-006", name: "Shanie", wa: "081210000006", category: "Ganda Putri", age: "26-30 Tahun", hand: "Kanan", level: "Intermediate", photoUrl: "", totalMabar: 9, totalGame: 17, points: 1250, streak: 4 },
+      { id: "PB-007", name: "Jess", wa: "081210000007", category: "Ganda Putri", age: "26-30 Tahun", hand: "Kanan", level: "Intermediate", photoUrl: "", totalMabar: 9, totalGame: 16, points: 1210, streak: 3 },
+      { id: "PB-014", name: "Ayu", wa: "081210000014", category: "Ganda Putri", age: "26-30 Tahun", hand: "Kanan", level: "Advance", photoUrl: "", totalMabar: 12, totalGame: 22, points: 1520, streak: 6 }
+    ];
+
+    let participants = [
+      { ticketId: "PB-1001", name: "Ninette", wa: "081210000001", level: "Beginner", category: "Putri (Ladies)", age: "26-30 Tahun", hand: "Kanan", paidStatus: "Lunas", present: true, gamesToday: 1 },
+      { ticketId: "PB-1002", name: "Nadilla", wa: "081210000002", level: "Beginner", category: "Putri (Ladies)", age: "26-30 Tahun", hand: "Kanan", paidStatus: "Lunas", present: true, gamesToday: 1 },
+      { ticketId: "PB-1003", name: "Gebby", wa: "081218452725", level: "Beginner", category: "Putri (Ladies)", age: "31-35 Tahun", hand: "Kanan", paidStatus: "Lunas", present: true, gamesToday: 1 },
+      { ticketId: "PB-1004", name: "Shanie", wa: "081210000006", level: "Intermediate", category: "Ganda Putri", age: "26-30 Tahun", hand: "Kanan", paidStatus: "Lunas", present: true, gamesToday: 1 }
+    ];
+
+    let court1 = ["Ninette", "Nadilla", "Gebby", "Shanie"];
+    let court2 = [];
+    let selectedSwapPlayer = null;
+    let currentMember = null;
+    let pendingLoginWA = "";
+    let verifiedAdminPIN = "";
+    let proofBase64Data = "";
+    let pendingProfilePhotoBase64 = "";
+    let pendingResetPhoto = false;
+    let skillNotes = {};
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2600);
+    }
+
+    function hideAllViews() {
+      ['viewHome', 'viewTicket', 'viewMemberPortal', 'viewAdminPanel'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    function backToHome() {
+      hideAllViews();
+      document.getElementById('viewHome').classList.remove('hidden');
+      document.getElementById('floatingActionBar').classList.remove('hidden');
+      updateSlotBadge();
+    }
+
+    // =========================================================================
+    // SINKRONISASI DATA LIVE KE GOOGLE SHEETS
+    // =========================================================================
+    async function loadLiveGoogleSheetsData() {
+      const syncEl = document.getElementById('syncText');
+      if (!GAS_API_URL || GAS_API_URL.includes('TEMPEL_URL')) {
+        syncEl.textContent = 'Mode Preview Lokal (Tempel URL Apps Script untuk Live)';
+        updateSlotBadge();
+        return;
+      }
+
+      try {
+        const res = await fetch(GAS_API_URL + '?action=getInitialData');
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          applyServerData(json.data);
+          syncEl.textContent = 'Terhubung Live • Google Sheets PB Bubble Land';
+        }
+      } catch (err) {
+        syncEl.textContent = 'Mode Offline (Gagal memuat Google Sheets)';
+      }
+    }
+
+    function applyServerData(data) {
+      if (data.sessionConfig) {
+        SESSION_QUOTA = data.sessionConfig.quota || 30;
+        document.getElementById('schedDay').textContent = data.sessionConfig.day;
+        document.getElementById('schedDate').textContent = data.sessionConfig.dateNum;
+        document.getElementById('schedMonth').textContent = data.sessionConfig.month;
+        document.getElementById('schedTitle').textContent = data.sessionConfig.title;
+        document.getElementById('schedTime').textContent = data.sessionConfig.time;
+        document.getElementById('schedVenue').textContent = data.sessionConfig.venue;
+        document.getElementById('schedHost').textContent = data.sessionConfig.host;
+        document.getElementById('schedPrice').textContent = data.sessionConfig.priceText;
+      }
+      if (Array.isArray(data.members) && data.members.length > 0) {
+        DB_MEMBERS = data.members;
+      }
+      if (Array.isArray(data.participants)) {
+        participants = data.participants;
+      }
+      if (data.courtState) {
+        court1 = data.courtState.court1 || [];
+        court2 = data.courtState.court2 || [];
+      }
+      updateSlotBadge();
+      if (currentMember) {
+        const refreshed = DB_MEMBERS.find(m => m.wa === currentMember.wa);
+        if (refreshed) {
+          currentMember = refreshed;
+          renderMemberProfileCard();
+        }
+      }
+    }
+
+    async function postToGAS(payload) {
+      if (!GAS_API_URL || GAS_API_URL.includes('TEMPEL_URL')) return null;
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function updateSlotBadge() {
+      const sisa = Math.max(0, SESSION_QUOTA - participants.length);
+      const badge = document.getElementById('slotBadge');
+      badge.textContent = sisa > 0 ? `Sisa ${sisa} Slot` : 'Waiting List';
+    }
+
+    function expandSessionDetail() {
+      document.getElementById('sessionInfoSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function scrollToStep2() {
+      document.getElementById('step2Section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // AUTO-SUGGESTION & PENDAFTARAN MABAR
+    // =========================================================================
+    function handleNameSuggest(val) {
+      const box = document.getElementById('suggestDropdown');
+      const q = val.trim().toLowerCase();
+      if (!q) { box.classList.add('hidden'); return; }
+      const matches = DB_MEMBERS.filter(m => m.name.toLowerCase().includes(q) || (m.fullName && m.fullName.toLowerCase().includes(q)));
+      if (!matches.length) { box.classList.add('hidden'); return; }
+      box.innerHTML = matches.slice(0, 6).map(m => `
+        <button type="button" onclick="selectSuggestedMember('${m.id}')" class="w-full text-left px-3.5 py-2.5 hover:bg-[#F2FBFB] flex items-center justify-between transition">
+          <div>
+            <p class="text-xs font-extrabold text-[#1B365D]">${m.name} <span class="text-[10px] font-semibold text-[#008C91]">(${m.id})</span></p>
+            <p class="text-[10px] text-slate-500">${m.wa} • ${m.age} • Tangan ${m.hand}</p>
+          </div>
+          <span class="text-[10px] font-bold bg-[#EDE9FE] text-[#6D28D9] px-2 py-0.5 rounded-full">Isi Otomatis</span>
+        </button>
+      `).join('');
+      box.classList.remove('hidden');
+    }
+
+    function selectSuggestedMember(id) {
+      const m = DB_MEMBERS.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('regName').value = m.name;
+      document.getElementById('regWA').value = m.wa;
+      document.getElementById('regAge').value = m.age;
+      document.getElementById('regCategory').value = m.category;
+      document.getElementById('regHand').value = m.hand;
+      document.getElementById('suggestDropdown').classList.add('hidden');
+      showToast(`Data ${m.name} otomatis terisi! ✨`);
+    }
+
+    function copyRekening() {
+      navigator.clipboard?.writeText('2300991028');
+      showToast('Nomor rekening BCA 230-099-1028 disalin! 📋');
+    }
+
+    function handleProofFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImageToBase64(file, 900, (b64) => {
+        proofBase64Data = b64;
+        document.getElementById('proofEmpty').classList.add('hidden');
+        document.getElementById('proofPreviewBox').classList.remove('hidden');
+        document.getElementById('proofThumb').src = b64;
+        document.getElementById('proofFileName').textContent = file.name;
+      });
+    }
+
+    function compressImageToBase64(file, maxWidth, callback) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxWidth) { h = Math.round(h * (maxWidth / w)); w = maxWidth; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitRegistration() {
+      const name = currentMember ? currentMember.name : document.getElementById('regName').value.trim();
+      const wa = currentMember ? currentMember.wa : document.getElementById('regWA').value.trim();
+      const age = currentMember ? currentMember.age : document.getElementById('regAge').value;
+      const category = currentMember ? currentMember.category : document.getElementById('regCategory').value;
+      const hand = currentMember ? currentMember.hand : document.getElementById('regHand').value;
+
+      if (!name || !wa) { showToast('Mohon isi Nama Panggilan dan Nomor WA dulu ya!'); return; }
+      if (!proofBase64Data) { showToast('Mohon unggah bukti transfer HTM 25K dulu ya!'); return; }
+      if (!document.getElementById('agreeCheck').checked) { showToast('Centang persetujuan info & kebijakan mabar dulu ya!'); return; }
+
+      const btn = document.getElementById('btnSubmitReg');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim ke Google Sheets...';
+
+      let ticketCode = 'PB-' + Math.floor(1000 + Math.random() * 9000);
+      const res = await postToGAS({
+        action: 'registerMabar',
+        sessionId: 'RABU-16DES',
+        name, wa, age, category, hand,
+        proofBase64: proofBase64Data
+      });
+
+      if (res && res.status === 'ok') {
+        ticketCode = res.ticketId || ticketCode;
+        if (res.data) applyServerData(res.data);
+      } else {
+        participants.push({ ticketId: ticketCode, name, wa, level: 'Beginner', category, age, hand, paidStatus: 'Menunggu Verifikasi', present: false, gamesToday: 0 });
+        updateSlotBadge();
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'DAFTAR SEKARANG & DAPATKAN E-TICKET';
+
+      document.getElementById('etName').textContent = name;
+      document.getElementById('etCode').textContent = ticketCode;
+      hideAllViews();
+      document.getElementById('viewTicket').classList.remove('hidden');
+      showToast('Yeay! Pendaftaran berhasil & E-Ticket terbit 🎉');
+    }
+
+    // =========================================================================
+    // PORTAL MEMBER (WA -> PIN -> 4 TAB)
+    // =========================================================================
+    function openMemberPortal() {
+      hideAllViews();
+      document.getElementById('viewMemberPortal').classList.remove('hidden');
+      if (currentMember) {
+        document.getElementById('memberLoginWA').classList.add('hidden');
+        document.getElementById('memberLoginPIN').classList.add('hidden');
+        document.getElementById('memberDashboard').classList.remove('hidden');
+        document.getElementById('floatingActionBar').classList.add('hidden');
+        renderMemberDashboard();
+      } else {
+        document.getElementById('floatingActionBar').classList.add('hidden');
+        document.getElementById('memberLoginWA').classList.remove('hidden');
+        document.getElementById('memberLoginPIN').classList.add('hidden');
+        document.getElementById('memberDashboard').classList.add('hidden');
+      }
+    }
+
+    function proceedToPIN() {
+      let raw = document.getElementById('loginWAInput').value.replace(/\D/g, '');
+      if (raw.startsWith('62')) raw = '0' + raw.slice(2);
+      if (raw && !raw.startsWith('0')) raw = '0' + raw;
+      if (raw.length < 9) { showToast('Masukkan nomor WhatsApp yang valid ya!'); return; }
+      pendingLoginWA = raw;
+      document.getElementById('displayLoginWA').textContent = raw;
+      document.getElementById('memberLoginWA').classList.add('hidden');
+      document.getElementById('memberLoginPIN').classList.remove('hidden');
+    }
+
+    function backToWALogin() {
+      document.getElementById('memberLoginPIN').classList.add('hidden');
+      document.getElementById('memberLoginWA').classList.remove('hidden');
+    }
+
+    function fillDemoPIN() {
+      document.getElementById('loginPINInput').value = '123456';
+      verifyMemberPIN();
+    }
+
+    async function verifyMemberPIN() {
+      const pin = document.getElementById('loginPINInput').value.trim();
+      if (pin.length < 4) { showToast('Masukkan 6 angka PIN dulu ya!'); return; }
+
+      const btn = document.getElementById('btnLoginSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa akun...';
+
+      const res = await postToGAS({ action: 'loginMember', wa: pendingLoginWA, pin });
+      btn.disabled = false;
+      btn.textContent = 'Masuk';
+
+      if (res && res.status === 'ok' && res.member) {
+        currentMember = res.member;
+      } else if (res && res.status === 'error') {
+        showToast(res.message);
+        return;
+      } else {
+        const found = DB_MEMBERS.find(m => m.wa === pendingLoginWA);
+        if (!found) { showToast('Nomor WA belum ada di database member.'); return; }
+        currentMember = found;
+      }
+
+      applyLoggedMemberState();
+      document.getElementById('memberLoginPIN').classList.add('hidden');
+      document.getElementById('memberDashboard').classList.remove('hidden');
+      renderMemberDashboard();
+      showToast(`Selamat datang kembali, ${currentMember.name}! 🫧`);
+    }
+
+    function applyLoggedMemberState() {
+      if (!currentMember) return;
+      document.getElementById('loggedInBanner').classList.remove('hidden');
+      document.getElementById('loggedBannerName').textContent = currentMember.name;
+      document.getElementById('loggedBannerAvatar').textContent = currentMember.name.slice(0, 1).toUpperCase();
+      document.getElementById('floatingMemberBtnText').textContent = `Profil (${currentMember.name})`;
+      document.getElementById('loggedMemberAutoBox').classList.remove('hidden');
+      document.getElementById('guestAutoSuggestBox').classList.add('hidden');
+      document.getElementById('autoMemberName').textContent = currentMember.name;
+      document.getElementById('autoMemberWA').textContent = currentMember.wa;
+    }
+
+    function logoutMember() {
+      currentMember = null;
+      document.getElementById('loggedInBanner').classList.add('hidden');
+      document.getElementById('floatingMemberBtnText').textContent = 'Masuk Member';
+      document.getElementById('loggedMemberAutoBox').classList.add('hidden');
+      document.getElementById('guestAutoSuggestBox').classList.remove('hidden');
+      backToHome();
+      showToast('Berhasil keluar dari akun member');
+    }
+
+    function switchMemberTab(tab) {
+      const map = { peserta: 'mTabPeserta', court: 'mTabCourt', board: 'mTabBoard', card: 'mTabCard' };
+      const btnMap = { peserta: 'navBtnPeserta', court: 'navBtnCourt', board: 'navBtnBoard', card: 'navBtnCard' };
+      Object.keys(map).forEach(k => {
+        document.getElementById(map[k]).classList.toggle('hidden', k !== tab);
+        const btn = document.getElementById(btnMap[k]);
+        btn.className = k === tab
+          ? 'flex flex-col items-center justify-center py-1 text-[#008C91] font-extrabold text-[10px]'
+          : 'flex flex-col items-center justify-center py-1 text-slate-400 font-bold text-[10px]';
+      });
+      renderMemberDashboard();
+    }
+
+    function renderMemberDashboard() {
+      if (!currentMember) return;
+      document.getElementById('mParticipantCount').textContent = `${participants.length} / ${SESSION_QUOTA}`;
+      document.getElementById('mParticipantList').innerHTML = participants.map((p, idx) => `
+        <div class="py-2.5 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#F2FBFB] text-[#007C80] font-extrabold text-[11px] flex items-center justify-center">${idx + 1}</span>
+            <div>
+              <p class="font-extrabold text-[#1B365D]">${p.name} ${p.name === currentMember.name ? '<span class="text-[10px] text-[#7C3AED]">(Kamu)</span>' : ''}</p>
+              <p class="text-[10px] text-slate-400">${p.level} • ${p.present ? '🟢 Sudah Hadir' : '⚪ Belum Check-In'}</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${p.paidStatus === 'Lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+            ${p.paidStatus}
+          </span>
+        </div>
+      `).join('');
+
+      const meInP = participants.find(p => p.name.toLowerCase() === currentMember.name.toLowerCase());
+      const waitingQueue = participants.filter(p => p.present && !court1.includes(p.name) && !court2.includes(p.name))
+        .sort((a, b) => a.gamesToday - b.gamesToday);
+
+      let statusText = 'Belum Terdaftar di Sesi Ini';
+      if (court1.includes(currentMember.name)) statusText = '🔥 Sedang Main di COURT 1!';
+      else if (court2.includes(currentMember.name)) statusText = '🔥 Sedang Main di COURT 2!';
+      else if (meInP) {
+        const pos = waitingQueue.findIndex(x => x.name === currentMember.name);
+        statusText = pos >= 0 ? `⏳ Antrean Ke-${pos + 1} (Siap-Siap Main)` : '⚪ Belum Check-In di Lapangan';
+      }
+      document.getElementById('myLiveCourtStatus').textContent = statusText;
+      document.getElementById('myLiveCourtSub').textContent = `Total main sesi ini: ${meInP ? meInP.gamesToday : 0} game`;
+
+      document.getElementById('memberViewCourt1').innerHTML = [0,1,2,3].map(i => `
+        <div class="bg-[#F2FBFB] border border-[#00A8AD]/20 rounded-xl p-2 font-bold text-[#1B365D]">${court1[i] || '—'}</div>
+      `).join('');
+      document.getElementById('memberViewCourt2').innerHTML = [0,1,2,3].map(i => `
+        <div class="bg-[#FAF5FF] border border-[#8B5CF6]/20 rounded-xl p-2 font-bold text-[#1B365D]">${court2[i] || '—'}</div>
+      `).join('');
+      document.getElementById('memberUpNextList').innerHTML = waitingQueue.slice(0, 8).map((p, i) => `
+        <div class="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-xl">
+          <span class="font-bold text-[#1B365D]">#${i + 1} ${p.name}</span>
+          <span class="text-[10px] font-semibold text-slate-500">${p.gamesToday} game</span>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">Belum ada antrean aktif.</p>';
+
+      const sortedBoard = [...DB_MEMBERS].sort((a, b) => (b.totalMabar || 0) - (a.totalMabar || 0)).slice(0, 12);
+      document.getElementById('bubbleBoardList').innerHTML = sortedBoard.map((m, i) => `
+        <div class="py-2.5 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 text-center font-extrabold text-slate-400">${i + 1}</span>
+            <div>
+              <p class="font-extrabold text-[#1B365D]">${m.name} ${m.name === currentMember.name ? '<span class="text-[#7C3AED]">(kamu)</span>' : ''}</p>
+              <p class="text-[10px] text-[#008C91] font-semibold">🫧 ${m.totalMabar >= 10 ? 'Bubble Queen' : m.totalMabar >= 7 ? 'Smash Bestie' : 'Bubble Squad'}</p>
+            </div>
+          </div>
+          <span class="font-extrabold text-[#1B365D]">${m.totalMabar}x mabar</span>
+        </div>
+      `).join('');
+
+      renderMemberProfileCard();
+    }
+
+    function renderMemberProfileCard() {
+      if (!currentMember) return;
+      document.getElementById('cardMemberIdBadge').textContent = `MEMBER • ${currentMember.id || 'PB-MEMBER'}`;
+      document.getElementById('cardPlayerName').textContent = currentMember.name.toUpperCase();
+      document.getElementById('cardBadgeCat').textContent = currentMember.category.toUpperCase();
+      document.getElementById('cardBadgeAge').textContent = currentMember.age.toUpperCase();
+      document.getElementById('cardBadgeLevel').textContent = currentMember.level.toUpperCase();
+      document.getElementById('cardStatMabar').textContent = `${currentMember.totalMabar || 1}x`;
+      document.getElementById('cardStatPoints').textContent = currentMember.points || 100;
+      document.getElementById('cardStatGames').textContent = currentMember.totalGame || 0;
+      document.getElementById('cardStatStreak').textContent = `${currentMember.streak || 1}🔥`;
+      document.getElementById('infoNick').textContent = currentMember.name;
+      document.getElementById('infoAge').textContent = currentMember.age;
+      document.getElementById('infoCat').textContent = currentMember.category;
+      document.getElementById('infoHand').textContent = currentMember.hand;
+
+      const customImg = document.getElementById('cardCustomBannerPhoto');
+      const defaultSvg = document.getElementById('cardDefaultSmashSvg');
+      if (currentMember.photoUrl) {
+        customImg.src = currentMember.photoUrl;
+        customImg.classList.remove('hidden');
+        defaultSvg.classList.add('hidden');
+      } else {
+        customImg.classList.add('hidden');
+        defaultSvg.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // EDIT PROFIL & UPLOAD FOTO BANNER
+    // =========================================================================
+    function openEditProfileModal() {
+      if (!currentMember) return;
+      pendingProfilePhotoBase64 = "";
+      pendingResetPhoto = false;
+      document.getElementById('editNickInput').value = currentMember.name;
+      document.getElementById('editAgeInput').value = currentMember.age;
+      document.getElementById('editHandInput').value = currentMember.hand;
+      document.getElementById('editCatInput').value = currentMember.category;
+      document.getElementById('editPinInput').value = "";
+      document.getElementById('editProfileModal').classList.remove('hidden');
+    }
+
+    function closeEditProfileModal() {
+      document.getElementById('editProfileModal').classList.add('hidden');
+    }
+
+    function handleProfilePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImageToBase64(file, 800, (b64) => {
+        pendingProfilePhotoBase64 = b64;
+        pendingResetPhoto = false;
+        showToast('Foto dipilih! Klik Simpan Perubahan.');
+      });
+    }
+
+    function resetProfilePhoto() {
+      pendingProfilePhotoBase64 = "";
+      pendingResetPhoto = true;
+      showToast('Foto akan dikembalikan ke ilustrasi cewek smash default.');
+    }
+
+    async function saveProfileChanges() {
+      if (!currentMember) return;
+      const newNick = document.getElementById('editNickInput').value.trim();
+      const newAge = document.getElementById('editAgeInput').value;
+      const newHand = document.getElementById('editHandInput').value;
+      const newCat = document.getElementById('editCatInput').value;
+      const newPin = document.getElementById('editPinInput').value.trim();
+
+      const btn = document.getElementById('btnSaveProfile');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan ke Google Sheets...';
+
+      const res = await postToGAS({
+        action: 'updateProfile',
+        wa: currentMember.wa,
+        name: newNick || currentMember.name,
+        age: newAge,
+        hand: newHand,
+        category: newCat,
+        newPin: newPin,
+        photoBase64: pendingProfilePhotoBase64,
+        resetPhoto: pendingResetPhoto
+      });
+
+      if (res && res.status === 'ok' && res.data) {
+        applyServerData(res.data);
+      } else {
+        if (newNick) currentMember.name = newNick;
+        currentMember.age = newAge;
+        currentMember.hand = newHand;
+        currentMember.category = newCat;
+        if (pendingResetPhoto) currentMember.photoUrl = "";
+        else if (pendingProfilePhotoBase64) currentMember.photoUrl = pendingProfilePhotoBase64;
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Simpan Perubahan ke Google Sheets';
+      renderMemberDashboard();
+      applyLoggedMemberState();
+      closeEditProfileModal();
+      showToast('Profil & foto banner berhasil diperbarui! ✨');
+    }
+
+    // =========================================================================
+    // PANEL ADMIN / PIC
+    // =========================================================================
+    function openAdminPinModal() {
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminPinModal').classList.remove('hidden');
+    }
+
+    function closeAdminPinModal() {
+      document.getElementById('adminPinModal').classList.add('hidden');
+    }
+
+    function verifyAdminPIN() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin !== '1234') { showToast('PIN Admin salah! (Default: 1234)'); return; }
+      verifiedAdminPIN = pin;
+      closeAdminPinModal();
+      hideAllViews();
+      document.getElementById('floatingActionBar').classList.add('hidden');
+      document.getElementById('viewAdminPanel').classList.remove('hidden');
+      renderAdminPanel();
+    }
+
+    function switchAdminTab(tab) {
+      const map = { rotation: 'admTabRotation', payments: 'admTabPayments', verify: 'admTabVerify', checkin: 'admTabCheckin' };
+      const btnMap = { rotation: 'admTabBtnRotation', payments: 'admTabBtnPayments', verify: 'admTabBtnVerify', checkin: 'admTabBtnCheckin' };
+      Object.keys(map).forEach(k => {
+        document.getElementById(map[k]).classList.toggle('hidden', k !== tab);
+        document.getElementById(btnMap[k]).className = k === tab
+          ? 'bg-[#1B365D] text-white text-xs font-bold px-4 py-2 rounded-full shrink-0'
+          : 'bg-white text-[#1B365D] text-xs font-bold px-4 py-2 rounded-full shrink-0 border border-slate-200';
+      });
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      renderCourtSlots(1, court1, 'adminCourt1Slots');
+      renderCourtSlots(2, court2, 'adminCourt2Slots');
+
+      const waiting = participants.filter(p => p.present && !court1.includes(p.name) && !court2.includes(p.name))
+        .sort((a, b) => a.gamesToday - b.gamesToday);
+      document.getElementById('adminWaitingPool').innerHTML = waiting.map(p => `
+        <button onclick="selectPoolPlayer('${p.name}')" class="text-left p-2.5 rounded-xl border ${selectedSwapPlayer && selectedSwapPlayer.from === 'pool' && selectedSwapPlayer.name === p.name ? 'border-[#00A8AD] bg-[#E0F7F8]' : 'border-slate-200 bg-slate-50'} text-xs">
+          <p class="font-extrabold text-[#1B365D] truncate">${p.name}</p>
+          <p class="text-[10px] text-slate-500">${p.level} • ${p.gamesToday} game</p>
+        </button>
+      `).join('');
+
+      document.getElementById('adminPaymentList').innerHTML = participants.map((p, idx) => `
+        <div class="py-2.5 flex items-center justify-between text-xs">
+          <div>
+            <p class="font-extrabold text-[#1B365D]">${p.name} <span class="font-normal text-slate-400">(${p.wa})</span></p>
+            <p class="text-[10px] ${p.paidStatus === 'Lunas' ? 'text-emerald-600 font-bold' : 'text-amber-600 font-bold'}">
+              ${p.paidStatus} ${p.proofUrl ? `• <a href="${p.proofUrl}" target="_blank" class="underline text-[#008C91]">Lihat Bukti</a>` : ''}
+            </p>
+          </div>
+          ${p.paidStatus !== 'Lunas'
+            ? `<button onclick="approvePayment(${idx})" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">✓ Sahkan Lunas</button>`
+            : `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Terverifikasi</span>`}
+        </div>
+      `).join('');
+
+      const sel = document.getElementById('verPlayerSelect');
+      const prevVal = sel.value;
+      sel.innerHTML = participants.map(p => `<option value="${p.name}">${p.name} (${p.level})</option>`).join('');
+      if (prevVal) sel.value = prevVal;
+
+      document.getElementById('adminCheckinList').innerHTML = participants.map((p, idx) => `
+        <div class="py-2.5 flex items-center justify-between text-xs">
+          <div>
+            <p class="font-extrabold text-[#1B365D]">${p.name}</p>
+            <p class="text-[10px] text-slate-400">${p.level} • Main: ${p.gamesToday}x</p>
+          </div>
+          <button onclick="toggleCheckin(${idx})" class="px-3 py-1.5 rounded-lg font-bold text-[11px] ${p.present ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+            ${p.present ? '🟢 Hadir di GOR' : '⚪ Belum Datang'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderCourtSlots(courtNum, arr, elId) {
+      document.getElementById(elId).innerHTML = [0, 1, 2, 3].map(i => {
+        const name = arr[i] || '';
+        const isSel = selectedSwapPlayer && selectedSwapPlayer.from === `c${courtNum}` && selectedSwapPlayer.index === i;
+        return `
+          <button onclick="selectCourtSlot(${courtNum}, ${i})" class="p-2.5 rounded-xl border text-left text-xs transition ${isSel ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-300' : 'border-slate-200 bg-slate-50'}">
+            <p class="text-[9px] font-bold text-slate-400">PEMAIN ${i + 1}</p>
+            <p class="font-extrabold text-[#1B365D] truncate mt-0.5">${name || '+ Kosong'}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCourtSlot(courtNum, index) {
+      const arr = courtNum === 1 ? court1 : court2;
+      if (selectedSwapPlayer && selectedSwapPlayer.from === 'pool') {
+        arr[index] = selectedSwapPlayer.name;
+        selectedSwapPlayer = null;
+        renderAdminPanel();
+        return;
+      }
+      selectedSwapPlayer = { from: `c${courtNum}`, index, name: arr[index] };
+      renderAdminPanel();
+    }
+
+    function selectPoolPlayer(name) {
+      if (selectedSwapPlayer && selectedSwapPlayer.from.startsWith('c')) {
+        const cNum = selectedSwapPlayer.from === 'c1' ? 1 : 2;
+        const arr = cNum === 1 ? court1 : court2;
+        arr[selectedSwapPlayer.index] = name;
+        selectedSwapPlayer = null;
+        renderAdminPanel();
+        return;
+      }
+      selectedSwapPlayer = { from: 'pool', name };
+      renderAdminPanel();
+    }
+
+    function autoAssignCourt(courtNum) {
+      const otherCourt = courtNum === 1 ? court2 : court1;
+      const avail = participants.filter(p => p.present && !otherCourt.includes(p.name))
+        .sort((a, b) => a.gamesToday - b.gamesToday || Math.random() - 0.5);
+      if (avail.length < 4) { showToast('Minimal butuh 4 pemain yang sudah Check-In!'); return; }
+      const picked = avail.slice(0, 4).map(p => p.name);
+      if (courtNum === 1) court1 = picked; else court2 = picked;
+      renderAdminPanel();
+    }
+
+    async function finishGame(courtNum) {
+      const arr = courtNum === 1 ? court1 : court2;
+      arr.forEach(name => {
+        const p = participants.find(x => x.name === name);
+        if (p) p.gamesToday += 1;
+      });
+      autoAssignCourt(courtNum);
+      await syncCourtToGoogleSheets();
+      showToast(`Game Court ${courtNum} selesai & tersimpan ke Google Sheets!`);
+    }
+
+    async function syncCourtToGoogleSheets() {
+      const res = await postToGAS({
+        action: 'adminSaveCourtState',
+        pin: verifiedAdminPIN,
+        courtState: { court1, court2 },
+        participants
+      });
+      if (res && res.status === 'ok') showToast('Status lapangan & check-in tersimpan ke Google Sheets! ☁️');
+    }
+
+    async function approvePayment(idx) {
+      const target = participants[idx];
+      target.paidStatus = 'Lunas';
+      renderAdminPanel();
+      await postToGAS({ action: 'adminVerifyPayment', pin: verifiedAdminPIN, ticketId: target.ticketId });
+      showToast(`Pembayaran ${target.name} disahkan Lunas!`);
+    }
+
+    function toggleCheckin(idx) {
+      participants[idx].present = !participants[idx].present;
+      renderAdminPanel();
+    }
+
+    function loadVerifyForm() {
+      const name = document.getElementById('verPlayerSelect').value;
+      document.getElementById('verNoteInput').value = skillNotes[name] || '';
+    }
+
+    async function saveSkillVerification() {
+      const name = document.getElementById('verPlayerSelect').value;
+      const lvl = document.getElementById('verLevelSelect').value;
+      const sparing = document.getElementById('verSparingSelect').value;
+      const note = document.getElementById('verNoteInput').value.trim();
+
+      const btn = document.getElementById('btnSaveSkill');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan ke DB_Members...';
+
+      const res = await postToGAS({
+        action: 'adminSaveSkill',
+        pin: verifiedAdminPIN,
+        name,
+        verifiedLevel: lvl,
+        sparing,
+        notes: note
+      });
+
+      if (res && res.status === 'ok' && res.data) applyServerData(res.data);
+      skillNotes[name] = note;
+      btn.disabled = false;
+      btn.textContent = 'Simpan Langsung ke DB_Members Google Sheets';
+      renderAdminPanel();
+      showToast(`Verifikasi ${name} (${lvl}) tersimpan ke Google Sheets! 🎯`);
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+
+    loadLiveGoogleSheetsData();
+  </script>
+</body>
+</html>
