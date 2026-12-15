@@ -17,14 +17,15 @@
   <header class="max-w-6xl mx-auto px-4 pt-5 pb-2">
     <div class="bg-white rounded-3xl p-4 shadow-sm border border-[#00A8AD]/20 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#E0F7F8] text-[#007C80] px-2.5 py-0.5 rounded-full">PB Bubble Land • Live Sync</span>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#E0F7F8] text-[#007C80] px-2.5 py-0.5 rounded-full">PB Bubble Land • Live Sync & Check-In</span>
         <h1 class="font-bubble text-xl sm:text-2xl font-bold text-[#1B365D] mt-1">ROTASI LAPANGAN & VERIFIKATOR</h1>
         <p class="text-xs text-[#1B365D]/70">Rabu, 16 Des 2026 • Playfield Grand Duta City • <span id="syncStatusText" class="font-bold text-[#007C80]">Siap</span></p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <a href="antrean.html" target="_blank" class="bg-[#EDE9FE] text-[#6D28D9] text-xs font-extrabold px-3.5 py-2 rounded-xl hover:bg-[#DDD6FE]">👀 Mode Pantau Pemain</a>
+        <a href="antrean.html" target="_blank" class="bg-[#EDE9FE] text-[#6D28D9] text-xs font-extrabold px-3.5 py-2 rounded-xl hover:bg-[#DDD6FE]">👀 Mode Pantau & Check-In</a>
         <button onclick="downloadCSV()" class="bg-white hover:bg-slate-50 text-[#1B365D] border border-slate-200 text-xs font-bold px-3 py-2 rounded-xl">⬇️ Unduh CSV</button>
         <button id="btnSyncDrive" onclick="pushCloudState(true)" class="bg-gradient-to-r from-[#00A8AD] to-[#7C3AED] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">☁️ Simpan ke Drive</button>
+        <button onclick="resetSessionToNotArrived()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-2 rounded-xl">↺ Reset Check-In</button>
       </div>
     </div>
   </header>
@@ -33,8 +34,8 @@
     <section class="lg:col-span-7 space-y-4">
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold text-[#4F46E5]">ⓘ Cara kerja pemilihan pemain</span>
-          <span class="text-[11px] text-slate-500">Prioritas: jumlah main paling sedikit → urutan datang</span>
+          <span class="text-xs font-bold text-[#4F46E5]">ⓘ Urutan adil berdasarkan waktu tiba</span>
+          <span class="text-[11px] text-slate-500">Prioritas: jumlah main paling sedikit → urutan check-in</span>
         </div>
         <div class="flex flex-wrap gap-2.5">
           <button onclick="autoAssignAllCourts(false)" class="flex-1 min-w-[160px] bg-[#5B46F6] hover:bg-[#4B35E8] text-white font-extrabold text-xs sm:text-sm py-3 px-4 rounded-2xl shadow">
@@ -85,7 +86,7 @@
             <button onclick="setSortMode('ARRIVAL')" id="sortARRIVAL" class="py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600">Urutan kedatangan</button>
           </div>
           <p class="text-[10px] text-slate-400 mt-1.5 leading-snug">
-            Diurutkan berdasarkan waktu datang / prioritas antrean. Hanya untuk tampilan; pemilihan pemain tetap mengikuti antrean adil.
+            Klik tab <b>Belum datang</b> lalu tekan <b>Tiba</b> saat peserta datang (atau peserta bisa check-in mandiri lewat link antrean).
           </p>
         </div>
 
@@ -114,7 +115,7 @@
 
   <script>
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxgjGrH8oQ1vQCWtDb36tYmh3LwRX3w7T9V8MuTome4lRqjW-3ALpI355IC64En1wMv/exec';
-    const STORAGE_KEY = 'pb_bubble_live_state_16des';
+    const STORAGE_KEY = 'pb_bubble_live_state_16des_v2';
 
     const ROSTER_24 = [
       "Ninette", "Nadilla", "Shanie", "Jess", "Nalang", "Dinda",
@@ -158,24 +159,29 @@
       }
     ];
 
-    let appState = {
-      players: ROSTER_24.map((name, i) => ({
+    function createInitialPlayers() {
+      return ROSTER_24.map((name, i) => ({
         id: i + 1,
         name,
-        arrivalOrder: i + 1,
-        status: 'WAITING',
+        arrivalOrder: null,
+        arrivedAt: '',
+        status: 'NOT_ARRIVED', // Default sebelum acara mulai: Belum datang
         playCount: 0,
-        lastEndTs: Date.now() - (24 - i) * 60000,
+        lastEndTs: 0,
         level: '',
         note: '',
         verifiedBy: '',
         updatedAt: ''
-      })),
+      }));
+    }
+
+    let appState = {
+      players: createInitialPlayers(),
       courts: [
         { id: 1, name: 'Lapangan 1', players: [] },
         { id: 2, name: 'Lapangan 2', players: [] }
       ],
-      statusTab: 'WAITING',
+      statusTab: 'NOT_ARRIVED',
       sortMode: 'QUEUE',
       verifierCount: 4,
       activeVerifier: 'V1',
@@ -191,17 +197,17 @@
     }
 
     let pushTimer = null;
+    let isPushing = false;
+
     function scheduleCloudPush() {
       if (!GAS_WEBAPP_URL) return;
       clearTimeout(pushTimer);
-      pushTimer = setTimeout(() => pushCloudState(false), 500);
+      pushTimer = setTimeout(() => pushCloudState(false), 400);
     }
 
     async function pushCloudState(showNotify = false) {
-      if (!GAS_WEBAPP_URL) {
-        if (showNotify) downloadCSV();
-        return;
-      }
+      if (!GAS_WEBAPP_URL) return;
+      isPushing = true;
       const statusEl = document.getElementById('syncStatusText');
       if (statusEl) statusEl.textContent = 'Menyimpan ke Drive...';
       try {
@@ -214,17 +220,16 @@
         if (showNotify) showToast('Data tersinkron ke Google Drive & HP peserta!');
       } catch (e) {
         if (statusEl) statusEl.textContent = 'Mode lokal (cek koneksi)';
-        if (showNotify) {
-          showToast('Gagal kirim ke Drive, CSV diunduh sebagai cadangan.');
-          downloadCSV();
-        }
+        if (showNotify) downloadCSV();
+      } finally {
+        isPushing = false;
       }
     }
 
-    async function pullInitialCloudState() {
-      if (!GAS_WEBAPP_URL) return;
+    async function pullCloudState() {
+      if (!GAS_WEBAPP_URL || isPushing) return;
       try {
-        const res = await fetch(GAS_WEBAPP_URL);
+        const res = await fetch(GAS_WEBAPP_URL + '?t=' + Date.now());
         const data = await res.json();
         if (data && data.ok && data.state && Array.isArray(data.state.players)) {
           appState = {
@@ -245,11 +250,43 @@
       scheduleCloudPush();
     }
 
+    function resetSessionToNotArrived() {
+      if (!confirm("Reset semua peserta kembali ke status 'Belum datang' dan 0x main?")) return;
+      appState.players = createInitialPlayers();
+      appState.courts.forEach(c => c.players = []);
+      appState.statusTab = 'NOT_ARRIVED';
+      saveState();
+      showToast("Status sesi direset ke awal (Belum datang 24)");
+    }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
       setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function getNextArrivalNumber() {
+      const existing = appState.players.map(p => Number(p.arrivalOrder) || 0);
+      return Math.max(0, ...existing) + 1;
+    }
+
+    function toggleArrivalStatus(playerId) {
+      const p = appState.players.find(x => x.id === playerId);
+      if (!p || p.status === 'PLAYING') return;
+      if (p.status === 'NOT_ARRIVED') {
+        p.status = 'WAITING';
+        p.arrivalOrder = getNextArrivalNumber();
+        p.arrivedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        p.lastEndTs = Date.now();
+        showToast(`${p.name} tiba! Urutan datang ke-${p.arrivalOrder}`);
+      } else {
+        p.status = 'NOT_ARRIVED';
+        p.arrivalOrder = null;
+        p.arrivedAt = '';
+        showToast(`${p.name} dikembalikan ke Belum datang`);
+      }
+      saveState();
     }
 
     function addCourt() {
@@ -288,7 +325,7 @@
         if (a.playCount !== b.playCount) return a.playCount - b.playCount;
         if (a.lastEndTs !== b.lastEndTs) return a.lastEndTs - b.lastEndTs;
         if (shuffleTie) return Math.random() - 0.5;
-        return a.arrivalOrder - b.arrivalOrder;
+        return (a.arrivalOrder || 999) - (b.arrivalOrder || 999);
       });
       return waiting;
     }
@@ -316,7 +353,7 @@
 
       const picks = pickFourFair(shuffleTie);
       if (picks.length < 4) {
-        showToast("Pemain berstatus Menunggu kurang dari 4 orang");
+        showToast("Peserta yang sudah check-in (Menunggu) masih kurang dari 4 orang");
         saveState();
         return;
       }
@@ -326,7 +363,7 @@
         if (p) p.status = 'PLAYING';
       });
       saveState();
-      showToast(`${court.name} terisi 4 pemain (VS)`);
+      showToast(`${court.name} terisi 4 pemain terawal (VS)`);
     }
 
     function autoAssignAllCourts(shuffleTie = false) {
@@ -354,22 +391,7 @@
       });
       court.players = [];
       saveState();
-      showToast(`Game di ${court.name} selesai • +1x main & masuk antrean`);
-    }
-
-    function toggleArrivalStatus(playerId) {
-      const p = appState.players.find(x => x.id === playerId);
-      if (!p || p.status === 'PLAYING') return;
-      if (p.status === 'NOT_ARRIVED') {
-        p.status = 'WAITING';
-        p.arrivalOrder = Math.max(...appState.players.map(x => x.arrivalOrder)) + 1;
-        p.lastEndTs = Date.now();
-        showToast(`${p.name} sudah datang (masuk antrean)`);
-      } else {
-        p.status = 'NOT_ARRIVED';
-        showToast(`${p.name} ditandai Belum datang`);
-      }
-      saveState();
+      showToast(`Game di ${court.name} selesai • +1x main`);
     }
 
     function setStatusTab(tab) {
@@ -389,7 +411,7 @@
       box.innerHTML = appState.players.map(p => `
         <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 cursor-pointer bg-slate-50">
           <input type="checkbox" value="${p.id}" class="manual-chk rounded" ${p.status === 'PLAYING' ? 'disabled' : ''}>
-          <span class="truncate font-bold">${p.name} <span class="text-[10px] text-slate-400">(${p.playCount}x)</span></span>
+          <span class="truncate font-bold">${p.name} <span class="text-[10px] text-slate-400">(${p.status === 'NOT_ARRIVED' ? 'Belum tiba' : p.playCount + 'x'})</span></span>
         </label>
       `).join('');
       document.getElementById('manualModal').classList.remove('hidden');
@@ -413,7 +435,13 @@
       court.players = checked;
       checked.forEach(pid => {
         const p = appState.players.find(x => x.id === pid);
-        if (p) p.status = 'PLAYING';
+        if (p) {
+          if (!p.arrivalOrder) {
+            p.arrivalOrder = getNextArrivalNumber();
+            p.arrivedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          }
+          p.status = 'PLAYING';
+        }
       });
       closeManualModal();
       saveState();
@@ -508,17 +536,17 @@
 
               ${isEmpty ? `
                 <div class="border border-dashed border-slate-200 rounded-2xl py-7 px-3 text-center text-xs text-slate-400 mb-3">
-                  Antrean masih kosong — klik <b>Pilihkan pemain</b> atau <b>Acak ulang</b>
+                  Antrean masih kosong — tunggu minimal 4 pemain check-in lalu klik <b>Pilihkan pemain</b>
                 </div>
               ` : `
                 <div class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-3 mb-3">
                   <div class="grid grid-cols-11 items-center gap-1.5 text-center">
                     <div class="col-span-5 space-y-1.5">
-                      ${leftPair.map(p => `<div class="bg-white border border-[#00A8AD]/30 rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#1B365D] truncate">${p.name} <span class="text-[10px] text-[#007C80]">(${p.playCount}x)</span></div>`).join('')}
+                      ${leftPair.map(p => `<div class="bg-white border border-[#00A8AD]/30 rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#1B365D] truncate">${p.name} <span class="text-[10px] text-[#007C80]">(#${p.arrivalOrder || '-'} • ${p.playCount}x)</span></div>`).join('')}
                     </div>
                     <div class="col-span-1 font-bubble font-extrabold text-xs text-[#6D28D9]">VS</div>
                     <div class="col-span-5 space-y-1.5">
-                      ${rightPair.map(p => `<div class="bg-white border border-[#8B5CF6]/30 rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#1B365D] truncate">${p.name} <span class="text-[10px] text-[#6D28D9]">(${p.playCount}x)</span></div>`).join('')}
+                      ${rightPair.map(p => `<div class="bg-white border border-[#8B5CF6]/30 rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#1B365D] truncate">${p.name} <span class="text-[10px] text-[#6D28D9]">(#${p.arrivalOrder || '-'} • ${p.playCount}x)</span></div>`).join('')}
                     </div>
                   </div>
                 </div>
@@ -575,35 +603,39 @@
         : 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600';
 
       let list = appState.players.filter(p => p.status === appState.statusTab);
-      if (appState.sortMode === 'QUEUE') {
-        list.sort((a, b) => (a.playCount - b.playCount) || (a.lastEndTs - b.lastEndTs) || (a.arrivalOrder - b.arrivalOrder));
+      if (appState.statusTab === 'NOT_ARRIVED') {
+        list.sort((a, b) => a.id - b.id);
+      } else if (appState.sortMode === 'QUEUE') {
+        list.sort((a, b) => (a.playCount - b.playCount) || (a.lastEndTs - b.lastEndTs) || ((a.arrivalOrder || 999) - (b.arrivalOrder || 999)));
       } else {
-        list.sort((a, b) => a.arrivalOrder - b.arrivalOrder);
+        list.sort((a, b) => (a.arrivalOrder || 999) - (b.arrivalOrder || 999));
       }
 
       const now = Date.now();
       document.getElementById('queueListContainer').innerHTML = list.length === 0
         ? `<p class="py-8 text-center text-xs text-slate-400">Tidak ada pemain pada kategori ini.</p>`
         : list.map((p, idx) => {
-          const mins = Math.max(1, Math.round((now - (p.lastEndTs || now)) / 60000));
+          const mins = p.lastEndTs ? Math.max(1, Math.round((now - p.lastEndTs) / 60000)) : 0;
           return `
             <div class="py-3 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="text-xs font-extrabold text-[#4338CA] w-7">#${idx + 1}</span>
                 <span class="w-7 h-7 rounded-full bg-[#F3E8FF] text-[#7E22CE] text-xs font-extrabold flex items-center justify-center shrink-0">${p.name[0]}</span>
                 <div class="min-w-0">
-                  <p class="text-xs font-extrabold text-[#1B365D] truncate">${p.name} ${p.level ? `<span class="text-[10px] font-bold text-[#007C80]">[${p.level.split(' - ')[1] || p.level}]</span>` : ''}</p>
-                  <p class="text-[10px] text-slate-400 truncate">Urutan datang ke-${p.arrivalOrder}</p>
+                  <p class="text-xs font-extrabold text-[#1B365D] truncate">${p.name}</p>
+                  <p class="text-[10px] text-slate-400 truncate">${p.arrivalOrder ? `Urutan datang ke-${p.arrivalOrder} (${p.arrivedAt || ''})` : 'Belum check-in di lapangan'}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0 text-right">
-                <div>
-                  <p class="text-xs font-extrabold text-[#1B365D]">${p.playCount}x main</p>
-                  <p class="text-[10px] text-slate-400">Menunggu ${mins} mnt</p>
-                </div>
+                ${p.status !== 'NOT_ARRIVED' ? `
+                  <div>
+                    <p class="text-xs font-extrabold text-[#1B365D]">${p.playCount}x main</p>
+                    <p class="text-[10px] text-slate-400">Menunggu ${mins} mnt</p>
+                  </div>
+                ` : ''}
                 ${p.status !== 'PLAYING' ? `
-                  <button onclick="toggleArrivalStatus(${p.id})" class="text-[10px] font-bold px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600">
-                    ${p.status === 'NOT_ARRIVED' ? 'Tiba' : 'Absen'}
+                  <button onclick="toggleArrivalStatus(${p.id})" class="text-[11px] font-extrabold px-3 py-1.5 rounded-xl border ${p.status === 'NOT_ARRIVED' ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-200 hover:bg-slate-50 text-slate-600'}">
+                    ${p.status === 'NOT_ARRIVED' ? '✓ Tiba' : 'Batal'}
                   </button>
                 ` : ''}
               </div>
@@ -664,7 +696,7 @@
               <div class="flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-[#1B365D] text-white text-[11px] font-extrabold flex items-center justify-center">${p.id}</span>
                 <span class="font-extrabold text-xs text-[#1B365D]">${p.name}</span>
-                <span class="text-[10px] text-slate-400">(${p.playCount}x main)</span>
+                <span class="text-[10px] text-slate-400">(${p.arrivalOrder ? 'Datang #' + p.arrivalOrder : 'Belum tiba'} • ${p.playCount}x)</span>
               </div>
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${p.level ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${p.level || 'Menunggu'}</span>
             </div>
@@ -703,8 +735,8 @@
 
     function downloadCSV() {
       const rows = [
-        ["No", "Nama_Panggilan", "Urutan_Datang", "Status", "Jumlah_Main", "Level_Terverifikasi", "Catatan_Gaya_Main", "Diverifikasi_Oleh", "Waktu_Catat"],
-        ...appState.players.map(p => [p.id, p.name, p.arrivalOrder, p.status, p.playCount, p.level, `"${(p.note || '').replace(/"/g, '""')}"`, p.verifiedBy, p.updatedAt])
+        ["No", "Nama_Panggilan", "Urutan_Datang", "Jam_Datang", "Status", "Jumlah_Main", "Level_Terverifikasi", "Catatan_Gaya_Main", "Diverifikasi_Oleh", "Waktu_Catat"],
+        ...appState.players.map(p => [p.id, p.name, p.arrivalOrder || '', p.arrivedAt || '', p.status, p.playCount, p.level, `"${(p.note || '').replace(/"/g, '""')}"`, p.verifiedBy, p.updatedAt])
       ];
       const csv = "data:text/csv;charset=utf-8," + rows.map(r => r.join(",")).join("\n");
       const a = document.createElement("a");
@@ -723,7 +755,8 @@
     }
 
     renderAll();
-    pullInitialCloudState();
+    pullCloudState();
+    setInterval(pullCloudState, 6000);
   </script>
 </body>
 </html>
