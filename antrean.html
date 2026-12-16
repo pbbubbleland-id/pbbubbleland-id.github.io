@@ -18,8 +18,6 @@
       --accent-soft: #eff6ff;
       --amber: #b45309;
       --amber-soft: #fffbeb;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
       --radius: 16px;
     }
 
@@ -52,13 +50,6 @@
       border-radius: var(--radius);
       padding: 16px 18px;
       box-shadow: 0 4px 14px rgba(15, 118, 110, 0.18);
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
     }
 
     .header-title {
@@ -370,12 +361,12 @@
       transform: scale(0.99);
     }
 
-    /* Info / Undo Banner */
+    /* Info / Success Banner */
     .notice-banner {
       margin-top: 12px;
       padding: 12px 14px;
       border-radius: 12px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -396,18 +387,6 @@
       background: #f0fdf4;
       border: 1px solid #bbf7d0;
       color: #166534;
-    }
-
-    .btn-undo {
-      background: #ffffff;
-      color: var(--danger);
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
     }
 
     /* Courts Grid */
@@ -494,7 +473,7 @@
       padding: 14px 6px;
     }
 
-    /* Queue List (NO #1, #2 list index!) */
+    /* Queue List (Tanpa nomor urut list #1, #2 di kiri) */
     .queue-list {
       display: flex;
       flex-direction: column;
@@ -557,11 +536,9 @@
   <div class="container">
     <!-- Header -->
     <div class="header-card">
-      <div class="header-top">
-        <div>
-          <h1 class="header-title">🏸 PB Bubble Land — Check-In & Antrean</h1>
-          <p class="header-sub">Rabu, 16 Des 2026 • 19.00–21.00 WIB • Playfield GDC (2 Lapangan)</p>
-        </div>
+      <div>
+        <h1 class="header-title">🏸 PB Bubble Land — Check-In & Antrean</h1>
+        <p class="header-sub">Rabu, 16 Des 2026 • 19.00–21.00 WIB • Playfield GDC (2 Lapangan)</p>
       </div>
       <div class="sync-bar">
         <span class="sync-status" id="syncStatus">
@@ -610,10 +587,9 @@
           </div>
         </div>
 
-        <!-- Notifikasi Info / Undo 15 Detik -->
+        <!-- Notifikasi Info / Sukses -->
         <div class="notice-banner" id="noticeBanner">
           <span id="noticeText"></span>
-          <button type="button" class="btn-undo" id="btnUndoCheckin" style="display:none;">Batalkan (15d)</button>
         </div>
       </div>
 
@@ -626,7 +602,7 @@
     <div class="card">
       <div class="section-head">
         <h2 class="section-title">🔥 Sedang Bermain</h2>
-        <span class="pill">2 Lapangan</span>
+        <span class="pill" id="courtCountBadge">2 Lapangan</span>
       </div>
       <div class="courts-grid" id="courtsGrid"></div>
     </div>
@@ -682,9 +658,7 @@
     let appState = loadLocalState() || buildDefaultState();
     let selectedPlayer = null;
     let isSubmitting = false;
-    let undoTimer = null;
-    let undoSecondsLeft = 0;
-    let lastCheckedInPlayerId = null;
+    let lastPushTs = 0;
 
     // DOM References
     const syncDot = document.getElementById('syncDot');
@@ -702,7 +676,7 @@
     const btnConfirmCheckin = document.getElementById('btnConfirmCheckin');
     const noticeBanner = document.getElementById('noticeBanner');
     const noticeText = document.getElementById('noticeText');
-    const btnUndoCheckin = document.getElementById('btnUndoCheckin');
+    const courtCountBadge = document.getElementById('courtCountBadge');
     const courtsGrid = document.getElementById('courtsGrid');
     const waitingCountBadge = document.getElementById('waitingCountBadge');
     const queueList = document.getElementById('queueList');
@@ -750,6 +724,7 @@
     function isUserInteracting() {
       return (
         isSubmitting ||
+        Date.now() - lastPushTs < 6500 ||
         document.activeElement === nameSearchInput ||
         nameSearchInput.value.trim().length > 0 ||
         selectedPlayer !== null
@@ -784,7 +759,6 @@
       setSyncIndicator(true, 'Memperbarui data...');
       const cloud = await fetchCloudState();
       if (cloud) {
-        // Jangan timpa layar jika user baru saja mulai mengetik saat request berjalan
         if (!force && isUserInteracting()) return;
         appState = cloud;
         saveLocalState(appState);
@@ -795,13 +769,16 @@
       }
     }
 
-    async function pushCheckinToCloud(payload) {
+    async function pushStateToCloud(stateObj) {
       if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('TEMPEL_URL')) return false;
       try {
         const res = await fetch(GAS_WEBAPP_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            action: 'saveLiveState',
+            state: stateObj
+          })
         });
         const data = await res.json();
         return Boolean(data && data.ok);
@@ -860,8 +837,7 @@
         confirmBox.classList.remove('show');
         showNotice(
           'info',
-          `ℹ️ <strong>${escapeHtml(player.name)}</strong> sudah tercatat Check-In (Urutan datang ke-${player.arrivalOrder || '-'}, tiba ${player.arrivedAt || '-'}).`,
-          false
+          `ℹ️ <strong>${escapeHtml(player.name)}</strong> sudah tercatat Check-In (Urutan datang ke-${player.arrivalOrder || '-'}, tiba ${player.arrivedAt || '-'}).`
         );
         return;
       }
@@ -896,7 +872,7 @@
       renderSuggestions();
     });
 
-    // Safe Fresh-Fetch + Merge + Push Check-In
+    // Safe Fresh-Fetch + Merge + Push Check-In (menggunakan action: 'saveLiveState')
     btnConfirmCheckin.addEventListener('click', async () => {
       if (!selectedPlayer || isSubmitting) return;
       isSubmitting = true;
@@ -909,7 +885,7 @@
       const targetName = selectedPlayer.name;
       const timeNow = formatTimeWIB();
 
-      // 1. Tarik state terbaru agar tidak menimpa peserta lain yang baru klik 1 detik lalu
+      // 1. Tarik state terbaru dulu agar tidak menimpa peserta/PIC lain
       const latestCloud = await fetchCloudState();
       const baseState = latestCloud || appState;
 
@@ -930,14 +906,13 @@
         renderAll();
         showNotice(
           'info',
-          `ℹ️ <strong>${escapeHtml(targetPlayer.name)}</strong> sudah tercatat Check-In (Urutan datang ke-${targetPlayer.arrivalOrder || '-'}).`,
-          false
+          `ℹ️ <strong>${escapeHtml(targetPlayer.name)}</strong> sudah tercatat Check-In (Urutan datang ke-${targetPlayer.arrivalOrder || '-'}).`
         );
         setSyncIndicator(false, `Tersinkron • ${formatTimeWIB()} WIB`);
         return;
       }
 
-      // 3. Hitung urutan kedatangan berikutnya secara aman
+      // 3. Hitung urutan kedatangan berikutnya & simpan
       const maxOrder = baseState.players.reduce(
         (max, p) => Math.max(max, Number(p.arrivalOrder) || 0),
         0
@@ -947,22 +922,19 @@
       targetPlayer.arrivedAt = timeNow;
 
       appState = baseState;
+      lastPushTs = Date.now();
       saveLocalState(appState);
       resetSubmitUI();
       renderAll();
 
-      // Tampilkan pesan sukses + opsi Undo 15 detik khusus di HP pengirim
-      startPersonalUndo(targetPlayer.id, targetPlayer.name, targetPlayer.arrivalOrder);
+      showNotice(
+        'success',
+        `✅ <strong>${escapeHtml(targetPlayer.name)}</strong> berhasil Check-In (Urutan datang ke-${targetPlayer.arrivalOrder}).`
+      );
 
-      // 4. Kirim ke Google Apps Script
-      const ok = await pushCheckinToCloud({
-        action: 'CHECKIN_PLAYER',
-        playerId: targetPlayer.id,
-        playerName: targetPlayer.name,
-        arrivedAt: targetPlayer.arrivedAt,
-        state: appState
-      });
-
+      // 4. Kirim ke Google Apps Script dengan action 'saveLiveState'
+      const ok = await pushStateToCloud(appState);
+      lastPushTs = Date.now();
       setSyncIndicator(!ok, ok ? `Tersinkron • ${formatTimeWIB()} WIB` : 'Tersimpan lokal (cek sinyal)');
     });
 
@@ -978,78 +950,14 @@
       btnConfirmCheckin.textContent = '✓ Konfirmasi Check-In';
     }
 
-    function showNotice(type, htmlMessage, withUndo) {
+    function showNotice(type, htmlMessage) {
       noticeBanner.className = `notice-banner show ${type}`;
       noticeText.innerHTML = htmlMessage;
-      btnUndoCheckin.style.display = withUndo ? 'inline-block' : 'none';
     }
 
     function hideNotice() {
-      if (undoTimer) {
-        clearInterval(undoTimer);
-        undoTimer = null;
-      }
       noticeBanner.className = 'notice-banner';
-      btnUndoCheckin.style.display = 'none';
     }
-
-    function startPersonalUndo(playerId, playerName, orderNum) {
-      if (undoTimer) clearInterval(undoTimer);
-      lastCheckedInPlayerId = playerId;
-      undoSecondsLeft = 15;
-
-      const updateBanner = () => {
-        showNotice(
-          'success',
-          `✅ <strong>${escapeHtml(playerName)}</strong> masuk antrean (Urutan datang ke-${orderNum}).`,
-          true
-        );
-        btnUndoCheckin.textContent = `Batalkan (${undoSecondsLeft}d)`;
-      };
-
-      updateBanner();
-      undoTimer = setInterval(() => {
-        undoSecondsLeft -= 1;
-        if (undoSecondsLeft <= 0) {
-          hideNotice();
-          lastCheckedInPlayerId = null;
-        } else {
-          btnUndoCheckin.textContent = `Batalkan (${undoSecondsLeft}d)`;
-        }
-      }, 1000);
-    }
-
-    btnUndoCheckin.addEventListener('click', async () => {
-      if (!lastCheckedInPlayerId || isSubmitting) return;
-      isSubmitting = true;
-      btnUndoCheckin.disabled = true;
-      btnUndoCheckin.textContent = 'Membatalkan...';
-
-      const undoId = Number(lastCheckedInPlayerId);
-      const latestCloud = await fetchCloudState();
-      const baseState = latestCloud || appState;
-      const target = baseState.players.find(p => Number(p.id) === undoId);
-
-      if (target && target.status === 'WAITING') {
-        target.status = 'NOT_ARRIVED';
-        target.arrivalOrder = null;
-        target.arrivedAt = '';
-        appState = baseState;
-        saveLocalState(appState);
-        renderAll();
-
-        await pushCheckinToCloud({
-          action: 'UNDO_CHECKIN',
-          playerId: target.id,
-          state: appState
-        });
-      }
-
-      isSubmitting = false;
-      btnUndoCheckin.disabled = false;
-      lastCheckedInPlayerId = null;
-      showNotice('info', '↩️ Check-In dibatalkan. Silakan pilih nama yang sesuai.', false);
-    });
 
     // Render Courts & Waiting Queue
     function renderAll() {
@@ -1067,7 +975,8 @@
         allArrivedMessage.style.display = 'none';
       }
 
-      // Render Lapangan 1 & 2
+      // Render Lapangan
+      courtCountBadge.textContent = `${courts.length || 2} Lapangan`;
       const playerMap = new Map(players.map(p => [Number(p.id), p]));
       courtsGrid.innerHTML = courts.map(court => {
         const cPlayers = (court.players || [])
@@ -1138,7 +1047,7 @@
 
     btnManualRefresh.addEventListener('click', () => pullCloudState(true));
 
-    // Initial render + polling setiap 6 detik (otomatis pause saat user mengetik/konfirmasi)
+    // Initial render + polling setiap 6 detik
     renderAll();
     pullCloudState(true);
     setInterval(() => pullCloudState(false), 6000);
