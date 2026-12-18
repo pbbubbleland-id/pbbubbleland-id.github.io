@@ -2,1055 +2,343 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Check-In & Pantau Antrean — PB Bubble Land</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antrean Mabar — PB Bubble Land</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f4f7f5;
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --primary-soft: #f0fdfa;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --amber: #b45309;
-      --amber-soft: #fffbeb;
-      --radius: 16px;
+      --text: #111827;
+      --muted: #4b5563;
+      --court-top: #1f8246;
+      --court-bot: #145c31;
+      --border: #d1fae5;
+      --accent: #0f766e;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding: 14px 12px 44px;
-    }
-
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* Header */
-    .header-card {
-      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
-      color: #ffffff;
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.18);
-    }
-
-    .header-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .header-sub {
-      margin: 4px 0 0;
-      font-size: 0.82rem;
-      color: #ccfbf1;
-    }
-
-    .sync-bar {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: #e6fffa;
-      gap: 8px;
-    }
-
-    .sync-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
-      display: inline-block;
-    }
-
-    .dot.busy {
-      background: #facc15;
-    }
-
-    .btn-refresh {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-refresh:active {
-      transform: scale(0.97);
-    }
-
-    /* Card Wrapper */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 0.92rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: #1e293b;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pill {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
-    .pill.green {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    /* Check-in Search & Suggestion */
-    .checkin-card {
-      border: 1.5px solid #99f6e4;
-      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 38%);
-    }
-
-    .checkin-desc {
-      margin: 0 0 12px;
-      font-size: 0.85rem;
-      color: #334155;
-    }
-
-    .search-box {
-      position: relative;
-    }
-
-    .search-input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 48px;
-      padding: 0 42px 0 14px;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text);
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .search-input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
-    }
-
-    .clear-btn {
-      position: absolute;
-      right: 10px;
-      width: 30px;
-      height: 30px;
-      border: none;
-      border-radius: 50%;
-      background: #e2e8f0;
-      color: #475569;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .clear-btn.show {
-      display: flex;
-    }
-
-    .suggestion-list {
-      margin-top: 8px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #ffffff;
-      max-height: 240px;
-      overflow-y: auto;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-      display: none;
-    }
-
-    .suggestion-list.show {
-      display: block;
-    }
-
-    .suggestion-item {
-      width: 100%;
-      min-height: 48px;
-      padding: 10px 14px;
-      border: none;
-      border-bottom: 1px solid #f1f5f9;
-      background: #ffffff;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      text-align: left;
-      cursor: pointer;
-      font-size: 0.95rem;
-    }
-
-    .suggestion-item:last-child {
-      border-bottom: none;
-    }
-
-    .suggestion-item:active {
-      background: #f0fdfa;
-    }
-
-    .sug-name {
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .sug-tag {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-
-    .sug-tag.ready {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .sug-tag.done {
-      background: #f1f5f9;
-      color: #64748b;
-    }
-
-    .suggestion-empty {
       padding: 14px;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
     }
-
-    /* Confirmation Panel */
-    .confirm-box {
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 14px;
-      background: #ecfdf5;
-      border: 1.5px solid #6ee7b7;
-      display: none;
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
     }
-
-    .confirm-box.show {
-      display: block;
-    }
-
-    .confirm-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #047857;
-      letter-spacing: 0.03em;
-    }
-
-    .confirm-name {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #064e3b;
-      margin: 2px 0 4px;
-    }
-
-    .confirm-hint {
-      font-size: 0.82rem;
-      color: #065f46;
-      margin: 0 0 12px;
-    }
-
-    .confirm-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr;
-      gap: 8px;
-    }
-
+    h1 { margin: 0; font-size: 22px; }
+    .sub { font-size: 13px; color: var(--muted); }
     .btn {
-      min-height: 46px;
-      border-radius: 11px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      padding: 0 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      border: 0; border-radius: 10px; padding: 10px 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
     }
-
-    .btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-finish {
+      width: 100%; margin-top: 12px; padding: 13px;
+      font-size: 16px; background: #fbbf24; color: #111827;
     }
+    .btn-ghost { background: #e5e7eb; color: #111827; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn-secondary {
-      background: #ffffff;
-      color: #334155;
-      border: 1px solid #cbd5e1;
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+
+    /* Visual Lapangan Badminton Hijau */
+    .court {
+      position: relative;
+      background: linear-gradient(180deg, var(--court-top), var(--court-bot));
+      border: 3px solid #fff;
+      border-radius: 16px;
+      padding: 14px;
+      color: #fff;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(20, 92, 49, 0.18);
     }
-
-    .btn-primary {
-      background: #059669;
-      color: #ffffff;
-      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+    .court::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 2px; background: rgba(255,255,255,0.65); transform: translateX(-50%);
     }
-
-    .btn-primary:active:not(:disabled) {
-      background: #047857;
-      transform: scale(0.99);
+    .court-title { position: relative; z-index: 1; font-weight: 800; font-size: 17px; margin-bottom: 10px; }
+    .pairs { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pair-box { display: flex; flex-direction: column; gap: 8px; }
+    .player-tile {
+      background: #fff; color: #111827; border-radius: 10px;
+      padding: 9px 11px; font-size: 18px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
+    .tag { font-size: 11px; padding: 2px 6px; border-radius: 999px; font-weight: 700; }
+    .tag-lvl { background: #e0f2fe; color: #075985; }
+    .tag-guest { background: var(--warn-bg); color: var(--warn-text); }
 
-    /* Info / Success Banner */
-    .notice-banner {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    .section {
+      margin-top: 16px; background: var(--card); border-radius: 14px;
+      padding: 14px; border: 1px solid #e5e7eb;
     }
-
-    .notice-banner.show {
-      display: flex;
+    .section h2 { margin: 0 0 10px; font-size: 17px; }
+    .next-card {
+      border: 2px solid #86efac; background: #f0fdf4;
+      border-radius: 12px; padding: 12px;
     }
-
-    .notice-banner.info {
-      background: var(--amber-soft);
-      border: 1px solid #fde68a;
-      color: #92400e;
+    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 8px 12px; font-size: 16px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 8px;
     }
-
-    .notice-banner.success {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      color: #166534;
+    .mini-btn {
+      font-size: 12px; padding: 4px 8px; border-radius: 6px;
+      border: 0; background: #fee2e2; color: #991b1b; cursor: pointer; font-weight: 700;
     }
-
-    /* Courts Grid */
-    .courts-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .admin-panel {
+      display: none; margin-bottom: 14px; background: #fff;
+      border: 2px solid var(--accent); border-radius: 14px; padding: 14px;
     }
-
-    @media (max-width: 520px) {
-      .courts-grid {
-        grid-template-columns: 1fr;
-      }
+    .admin-panel.active { display: block; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px;
     }
-
-    .court-box {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: #f8fafc;
-    }
-
-    .court-box.active {
-      background: #eff6ff;
-      border-color: #bfdbfe;
-    }
-
-    .court-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .court-name {
-      font-weight: 800;
-      font-size: 0.88rem;
-      color: #1e3a8a;
-    }
-
-    .court-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
-
-    .court-badge.idle {
-      background: #e2e8f0;
-      color: #475569;
-    }
-
-    .match-vs {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.88rem;
-    }
-
-    .team-pill {
-      background: #ffffff;
-      border: 1px solid #dbeafe;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-weight: 700;
-      color: #0f172a;
-      text-align: center;
-    }
-
-    .vs-divider {
-      text-align: center;
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: #2563eb;
-      letter-spacing: 0.08em;
-    }
-
-    .court-empty {
-      font-size: 0.82rem;
-      color: var(--muted);
-      text-align: center;
-      padding: 14px 6px;
-    }
-
-    /* Queue List (Tanpa nomor urut list #1, #2 di kiri) */
-    .queue-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .queue-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 4px;
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .queue-item:last-child {
-      border-bottom: none;
-      padding-bottom: 2px;
-    }
-
-    .queue-item:first-child {
-      padding-top: 2px;
-    }
-
-    .queue-main {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .queue-name {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .queue-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .play-count {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #334155;
-      background: #f1f5f9;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 20px 10px;
-      color: var(--muted);
-      font-size: 0.86rem;
+    #toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 14px; display: none; z-index: 99;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Header -->
-    <div class="header-card">
-      <div>
-        <h1 class="header-title">🏸 PB Bubble Land — Check-In & Antrean</h1>
-        <p class="header-sub">Rabu, 16 Des 2026 • 19.00–21.00 WIB • Playfield GDC (2 Lapangan)</p>
-      </div>
-      <div class="sync-bar">
-        <span class="sync-status" id="syncStatus">
-          <span class="dot" id="syncDot"></span>
-          <span id="syncText">Menghubungkan ke server...</span>
-        </span>
-        <button type="button" class="btn-refresh" id="btnManualRefresh">↻ Refresh</button>
-      </div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Antrean Mabar PB Bubble Land</h1>
+      <div class="sub" id="syncInfo">Memuat data...</div>
     </div>
-
-    <!-- 1. Check-In Kedatangan (Ketik Nama + Suggestion + Konfirmasi) -->
-    <div class="card checkin-card">
-      <div class="section-head">
-        <h2 class="section-title">📍 Check-In Kedatangan di Venue</h2>
-        <span class="pill green" id="notArrivedCount">23 Belum tiba</span>
-      </div>
-      <p class="checkin-desc">
-        Sudah sampai di Playfield GDC? Ketik namamu di bawah, pilih dari saran yang muncul, lalu tekan <strong>Konfirmasi Check-In</strong>.
-      </p>
-
-      <div id="checkinArea">
-        <div class="search-box">
-          <div class="search-input-wrap">
-            <input
-              type="text"
-              id="nameSearchInput"
-              class="search-input"
-              placeholder="Ketik namamu... (contoh: Diah, Shanie, Ayu)"
-              autocomplete="off"
-              autocorrect="off"
-              spellcheck="false"
-            />
-            <button type="button" class="clear-btn" id="btnClearSearch" aria-label="Hapus pencarian">✕</button>
-          </div>
-          <div class="suggestion-list" id="suggestionList"></div>
-        </div>
-
-        <!-- Kartu Konfirmasi Sebelum Kirim -->
-        <div class="confirm-box" id="confirmBox">
-          <div class="confirm-label">Konfirmasi Kehadiran</div>
-          <div class="confirm-name" id="confirmPlayerName">-</div>
-          <p class="confirm-hint">Pastikan ini namamu dan kamu sudah berada di lokasi Playfield GDC.</p>
-          <div class="confirm-actions">
-            <button type="button" class="btn btn-secondary" id="btnCancelSelect">Ganti Nama</button>
-            <button type="button" class="btn btn-primary" id="btnConfirmCheckin">✓ Konfirmasi Check-In</button>
-          </div>
-        </div>
-
-        <!-- Notifikasi Info / Sukses -->
-        <div class="notice-banner" id="noticeBanner">
-          <span id="noticeText"></span>
-        </div>
-      </div>
-
-      <div class="empty-state" id="allArrivedMessage" style="display:none; font-weight:700; color:#047857;">
-        Semua peserta sudah Check-In hadir! 🎉
-      </div>
+    <div class="row">
+      <button class="btn btn-ghost" onclick="loadQueue(true)">Refresh</button>
+      <button class="btn btn-primary" onclick="toggleAdmin()">Mode Admin</button>
     </div>
+  </header>
 
-    <!-- 2. Sedang Bermain di Lapangan -->
-    <div class="card">
-      <div class="section-head">
-        <h2 class="section-title">🔥 Sedang Bermain</h2>
-        <span class="pill" id="courtCountBadge">2 Lapangan</span>
-      </div>
-      <div class="courts-grid" id="courtsGrid"></div>
+  <div class="admin-panel" id="adminPanel">
+    <div class="row" style="margin-bottom:10px;">
+      <input type="password" id="adminPin" placeholder="PIN Admin" style="width:130px;" />
+      <input type="text" id="searchName" placeholder="Cari nama member atau ketik nama tamu..." oninput="onSearchInput()" style="flex:1; min-width:220px;" />
+      <select id="guestLevel">
+        <option value="L1">L1</option>
+        <option value="L2" selected>L2</option>
+        <option value="L3">L3</option>
+        <option value="L4">L4</option>
+      </select>
+      <button class="btn btn-primary" id="btnAddGuest" onclick="addGuest()">+ Masuk Tamu</button>
+      <button class="btn btn-ghost" onclick="resetSession()">Reset Sesi</button>
     </div>
+    <div id="searchResults" class="chip-list"></div>
+  </div>
 
-    <!-- 3. Urutan Antrean Main (Tanpa Nomor Urut List #1, #2 di Kiri) -->
-    <div class="card">
-      <div class="section-head">
-        <h2 class="section-title">📋 Urutan Antrean Main (Sudah Tiba)</h2>
-        <span class="pill" id="waitingCountBadge">0 Menunggu</span>
-      </div>
-      <div class="queue-list" id="queueList"></div>
+  <!-- Lapangan 1 & 2 -->
+  <div class="grid-2">
+    <div class="court">
+      <div class="court-title">LAPANGAN 1 — Sedang Main</div>
+      <div class="pairs" id="court_1"></div>
+      <button class="btn btn-finish admin-only" style="display:none;" onclick="finishCourt(1, this)">Selesai & Panggil Berikutnya (Lap. 1)</button>
+    </div>
+    <div class="court">
+      <div class="court-title">LAPANGAN 2 — Sedang Main</div>
+      <div class="pairs" id="court_2"></div>
+      <button class="btn btn-finish admin-only" style="display:none;" onclick="finishCourt(2, this)">Selesai & Panggil Berikutnya (Lap. 2)</button>
     </div>
   </div>
 
-  <script>
-    // =========================================================================
-    // PENTING: Tempel URL Web App (/exec) terbaru dari Apps Script / verifikasi.html
-    // =========================================================================
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxgjGrH8oQlvQCWtDb36tYmh3LwRX3w7T9V8MuTome4lRqjW-3ALpI355IC64En1wMv/exec';
+  <!-- Siap Masuk 1 & 2 -->
+  <div class="section">
+    <h2>Daftar Siap Masuk (Otomatis Naik Saat Lapangan Kosong)</h2>
+    <div class="grid-2">
+      <div class="next-card">
+        <div style="font-weight:800; margin-bottom:8px;">SIAP MASUK 1 (Prioritas Utama — 4 Orang)</div>
+        <div class="chip-list" id="next_1"></div>
+      </div>
+      <div class="next-card" style="background:#f8fafc; border-color:#cbd5e1;">
+        <div style="font-weight:800; margin-bottom:8px;">SIAP MASUK 2 (Cadangan Berikutnya — 4 Orang)</div>
+        <div class="chip-list" id="next_2"></div>
+      </div>
+    </div>
+  </div>
 
-    // Daftar 23 peserta aktif Rabu, 16 Des 2026 (Diah menggantikan Ninette, Mm Ilal batal hadir)
-    const ROSTER_23 = [
-      "Diah", "Nadilla", "Shanie", "Jess", "Nalang", "Dinda",
-      "Ayu", "Metha", "Ais", "Silaban", "Pamel", "Muti",
-      "Desti", "Nuy", "Ira", "Rima", "Dilla", "Monna",
-      "Endang", "Tika", "Ajeng", "Via", "Desy"
-    ];
+  <!-- Antrean Tunggu & Istirahat -->
+  <div class="section">
+    <h2>Antrean Tunggu</h2>
+    <div class="chip-list" id="waiting"></div>
+  </div>
 
-    const LOCAL_STORAGE_KEY = 'pb_bubble_land_live_state_v1';
+  <div class="section">
+    <h2>Istirahat</h2>
+    <div class="chip-list" id="resting"></div>
+  </div>
+</div>
 
-    function buildDefaultState() {
-      return {
-        players: ROSTER_23.map((name, idx) => ({
-          id: idx + 1,
-          name,
-          arrivalOrder: null,
-          arrivedAt: "",
-          status: "NOT_ARRIVED",
-          playCount: 0,
-          lastEndTs: 0,
-          level: "",
-          note: "",
-          verifiedBy: "",
-          updatedAt: ""
-        })),
-        courts: [
-          { id: 1, name: "Lapangan 1", players: [] },
-          { id: 2, name: "Lapangan 2", players: [] }
-        ]
-      };
+<div id="toast"></div>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxuMcHEZfbi-wnG91O97dp0egWH2Cxi3IkaZ0J-UdgKQXGjkhx8XMPvFn5VVAq1XtQ8/exec';
+  let isAdmin = false;
+  let pollTimer = null;
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window._t);
+    window._t = setTimeout(() => el.style.display = 'none', 2600);
+  }
+
+  function toggleAdmin() {
+    if (!isAdmin) {
+      const pin = prompt('Masukkan PIN Admin:');
+      if (!pin) return;
+      document.getElementById('adminPin').value = pin;
+      isAdmin = true;
+    } else {
+      isAdmin = false;
     }
-
-    let appState = loadLocalState() || buildDefaultState();
-    let selectedPlayer = null;
-    let isSubmitting = false;
-    let lastPushTs = 0;
-
-    // DOM References
-    const syncDot = document.getElementById('syncDot');
-    const syncText = document.getElementById('syncText');
-    const btnManualRefresh = document.getElementById('btnManualRefresh');
-    const notArrivedCount = document.getElementById('notArrivedCount');
-    const checkinArea = document.getElementById('checkinArea');
-    const allArrivedMessage = document.getElementById('allArrivedMessage');
-    const nameSearchInput = document.getElementById('nameSearchInput');
-    const btnClearSearch = document.getElementById('btnClearSearch');
-    const suggestionList = document.getElementById('suggestionList');
-    const confirmBox = document.getElementById('confirmBox');
-    const confirmPlayerName = document.getElementById('confirmPlayerName');
-    const btnCancelSelect = document.getElementById('btnCancelSelect');
-    const btnConfirmCheckin = document.getElementById('btnConfirmCheckin');
-    const noticeBanner = document.getElementById('noticeBanner');
-    const noticeText = document.getElementById('noticeText');
-    const courtCountBadge = document.getElementById('courtCountBadge');
-    const courtsGrid = document.getElementById('courtsGrid');
-    const waitingCountBadge = document.getElementById('waitingCountBadge');
-    const queueList = document.getElementById('queueList');
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
-          return parsed;
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    function saveLocalState(state) {
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function formatTimeWIB() {
-      try {
-        const parts = new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Asia/Jakarta',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false
-        }).formatToParts(new Date());
-        const hh = parts.find(p => p.type === 'hour')?.value || '19';
-        const mm = parts.find(p => p.type === 'minute')?.value || '00';
-        return `${hh}.${mm}`;
-      } catch (e) {
-        const d = new Date();
-        return `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
-      }
-    }
-
-    function setSyncIndicator(busy, label) {
-      syncDot.classList.toggle('busy', busy);
-      syncText.textContent = label;
-    }
-
-    function isUserInteracting() {
-      return (
-        isSubmitting ||
-        Date.now() - lastPushTs < 6500 ||
-        document.activeElement === nameSearchInput ||
-        nameSearchInput.value.trim().length > 0 ||
-        selectedPlayer !== null
-      );
-    }
-
-    async function fetchCloudState() {
-      if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('TEMPEL_URL')) {
-        setSyncIndicator(true, 'URL Web App belum diisi');
-        return null;
-      }
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 7000);
-      try {
-        const res = await fetch(`${GAS_WEBAPP_URL}?t=${Date.now()}`, {
-          method: 'GET',
-          signal: controller.signal
-        });
-        clearTimeout(timeout);
-        const data = await res.json();
-        if (data && data.ok && data.state && Array.isArray(data.state.players)) {
-          return data.state;
-        }
-      } catch (err) {
-        clearTimeout(timeout);
-      }
-      return null;
-    }
-
-    async function pullCloudState(force = false) {
-      if (!force && isUserInteracting()) return;
-      setSyncIndicator(true, 'Memperbarui data...');
-      const cloud = await fetchCloudState();
-      if (cloud) {
-        if (!force && isUserInteracting()) return;
-        appState = cloud;
-        saveLocalState(appState);
-        renderAll();
-        setSyncIndicator(false, `Tersinkron • ${formatTimeWIB()} WIB`);
-      } else {
-        setSyncIndicator(true, 'Mode lokal (menunggu sinyal)');
-      }
-    }
-
-    async function pushStateToCloud(stateObj) {
-      if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('TEMPEL_URL')) return false;
-      try {
-        const res = await fetch(GAS_WEBAPP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'saveLiveState',
-            state: stateObj
-          })
-        });
-        const data = await res.json();
-        return Boolean(data && data.ok);
-      } catch (e) {
-        return false;
-      }
-    }
-
-    // Search & Suggestion Logic
-    function renderSuggestions() {
-      const query = nameSearchInput.value.trim().toLowerCase();
-      btnClearSearch.classList.toggle('show', query.length > 0);
-
-      if (!query) {
-        suggestionList.classList.remove('show');
-        suggestionList.innerHTML = '';
-        return;
-      }
-
-      const matches = appState.players.filter(p =>
-        String(p.name || '').toLowerCase().includes(query)
-      );
-
-      if (matches.length === 0) {
-        suggestionList.innerHTML = `<div class="suggestion-empty">Nama "${escapeHtml(nameSearchInput.value.trim())}" tidak ditemukan di daftar peserta hari ini.</div>`;
-        suggestionList.classList.add('show');
-        return;
-      }
-
-      suggestionList.innerHTML = matches.map(p => {
-        const arrived = p.status === 'WAITING' || p.status === 'PLAYING';
-        const tagHtml = arrived
-          ? `<span class="sug-tag done">Sudah Tiba (#${p.arrivalOrder || '-'})</span>`
-          : `<span class="sug-tag ready">Pilih Check-In</span>`;
-        return `
-          <button type="button" class="suggestion-item" data-player-id="${p.id}">
-            <span class="sug-name">${escapeHtml(p.name)}</span>
-            ${tagHtml}
-          </button>
-        `;
-      }).join('');
-      suggestionList.classList.add('show');
-    }
-
-    suggestionList.addEventListener('click', (e) => {
-      const btn = e.target.closest('.suggestion-item');
-      if (!btn) return;
-      const pid = Number(btn.getAttribute('data-player-id'));
-      const player = appState.players.find(p => Number(p.id) === pid);
-      if (!player) return;
-
-      suggestionList.classList.remove('show');
-
-      if (player.status === 'WAITING' || player.status === 'PLAYING') {
-        selectedPlayer = null;
-        confirmBox.classList.remove('show');
-        showNotice(
-          'info',
-          `ℹ️ <strong>${escapeHtml(player.name)}</strong> sudah tercatat Check-In (Urutan datang ke-${player.arrivalOrder || '-'}, tiba ${player.arrivedAt || '-'}).`
-        );
-        return;
-      }
-
-      hideNotice();
-      selectedPlayer = player;
-      confirmPlayerName.textContent = player.name;
-      confirmBox.classList.add('show');
+    document.getElementById('adminPanel').classList.toggle('active', isAdmin);
+    document.querySelectorAll('.admin-only').forEach(el => {
+      el.style.display = isAdmin ? 'block' : 'none';
     });
+    loadQueue(false);
+  }
 
-    nameSearchInput.addEventListener('input', () => {
-      if (selectedPlayer) {
-        selectedPlayer = null;
-        confirmBox.classList.remove('show');
-      }
-      renderSuggestions();
-    });
-
-    btnClearSearch.addEventListener('click', () => {
-      nameSearchInput.value = '';
-      selectedPlayer = null;
-      confirmBox.classList.remove('show');
-      suggestionList.classList.remove('show');
-      btnClearSearch.classList.remove('show');
-      hideNotice();
-    });
-
-    btnCancelSelect.addEventListener('click', () => {
-      selectedPlayer = null;
-      confirmBox.classList.remove('show');
-      nameSearchInput.focus();
-      renderSuggestions();
-    });
-
-    // Safe Fresh-Fetch + Merge + Push Check-In (menggunakan action: 'saveLiveState')
-    btnConfirmCheckin.addEventListener('click', async () => {
-      if (!selectedPlayer || isSubmitting) return;
-      isSubmitting = true;
-      btnConfirmCheckin.disabled = true;
-      btnCancelSelect.disabled = true;
-      btnConfirmCheckin.textContent = '⏳ Menyimpan...';
-      setSyncIndicator(true, 'Menyimpan Check-In...');
-
-      const targetId = Number(selectedPlayer.id);
-      const targetName = selectedPlayer.name;
-      const timeNow = formatTimeWIB();
-
-      // 1. Tarik state terbaru dulu agar tidak menimpa peserta/PIC lain
-      const latestCloud = await fetchCloudState();
-      const baseState = latestCloud || appState;
-
-      const targetPlayer = baseState.players.find(
-        p => Number(p.id) === targetId || String(p.name).toLowerCase() === String(targetName).toLowerCase()
-      );
-
-      if (!targetPlayer) {
-        resetSubmitUI();
-        return;
-      }
-
-      // 2. Jika ternyata PIC/HP lain baru saja check-in nama ini
-      if (targetPlayer.status === 'WAITING' || targetPlayer.status === 'PLAYING') {
-        appState = baseState;
-        saveLocalState(appState);
-        resetSubmitUI();
-        renderAll();
-        showNotice(
-          'info',
-          `ℹ️ <strong>${escapeHtml(targetPlayer.name)}</strong> sudah tercatat Check-In (Urutan datang ke-${targetPlayer.arrivalOrder || '-'}).`
-        );
-        setSyncIndicator(false, `Tersinkron • ${formatTimeWIB()} WIB`);
-        return;
-      }
-
-      // 3. Hitung urutan kedatangan berikutnya & simpan
-      const maxOrder = baseState.players.reduce(
-        (max, p) => Math.max(max, Number(p.arrivalOrder) || 0),
-        0
-      );
-      targetPlayer.status = 'WAITING';
-      targetPlayer.arrivalOrder = maxOrder + 1;
-      targetPlayer.arrivedAt = timeNow;
-
-      appState = baseState;
-      lastPushTs = Date.now();
-      saveLocalState(appState);
-      resetSubmitUI();
-      renderAll();
-
-      showNotice(
-        'success',
-        `✅ <strong>${escapeHtml(targetPlayer.name)}</strong> berhasil Check-In (Urutan datang ke-${targetPlayer.arrivalOrder}).`
-      );
-
-      // 4. Kirim ke Google Apps Script dengan action 'saveLiveState'
-      const ok = await pushStateToCloud(appState);
-      lastPushTs = Date.now();
-      setSyncIndicator(!ok, ok ? `Tersinkron • ${formatTimeWIB()} WIB` : 'Tersimpan lokal (cek sinyal)');
-    });
-
-    function resetSubmitUI() {
-      isSubmitting = false;
-      selectedPlayer = null;
-      nameSearchInput.value = '';
-      btnClearSearch.classList.remove('show');
-      suggestionList.classList.remove('show');
-      confirmBox.classList.remove('show');
-      btnConfirmCheckin.disabled = false;
-      btnCancelSelect.disabled = false;
-      btnConfirmCheckin.textContent = '✓ Konfirmasi Check-In';
+  async function loadQueue(force) {
+    try {
+      const res = await fetch(`${API_URL}?action=getQueue&_=${force ? Date.now() : ''}`);
+      const data = await res.json();
+      if (!data.ok) return toast(data.error || 'Gagal memuat');
+      renderState(data.state);
+      document.getElementById('syncInfo').textContent = 'Update: ' + new Date(data.updated_at).toLocaleTimeString('id-ID');
+    } catch (e) {
+      document.getElementById('syncInfo').textContent = 'Koneksi terputus, mencoba lagi...';
     }
+  }
 
-    function showNotice(type, htmlMessage) {
-      noticeBanner.className = `notice-banner show ${type}`;
-      noticeText.innerHTML = htmlMessage;
+  function renderCourt(elId, list) {
+    const el = document.getElementById(elId);
+    const a = list.filter(p => p.team_pair === 'A');
+    const b = list.filter(p => p.team_pair === 'B');
+    const tile = p => `
+      <div class="player-tile">
+        <span>${p.nama}${p.tipe === 'TAMU' ? ' <span class="tag tag-guest">Tamu</span>' : ''}</span>
+        <span class="tag tag-lvl">${p.level}</span>
+      </div>`;
+    el.innerHTML = `
+      <div class="pair-box">${a.map(tile).join('') || '<div class="player-tile">Kosong</div>'}</div>
+      <div class="pair-box">${b.map(tile).join('') || '<div class="player-tile">Kosong</div>'}</div>`;
+  }
+
+  function renderChips(elId, list, mode) {
+    const el = document.getElementById(elId);
+    if (!list.length) {
+      el.innerHTML = '<span class="sub">Kosong</span>';
+      return;
     }
-
-    function hideNotice() {
-      noticeBanner.className = 'notice-banner';
-    }
-
-    // Render Courts & Waiting Queue
-    function renderAll() {
-      const players = appState.players || [];
-      const courts = appState.courts || [];
-
-      // Hitung yang belum tiba
-      const notArrived = players.filter(p => p.status === 'NOT_ARRIVED');
-      notArrivedCount.textContent = `${notArrived.length} Belum tiba`;
-      if (notArrived.length === 0) {
-        checkinArea.style.display = 'none';
-        allArrivedMessage.style.display = 'block';
-      } else {
-        checkinArea.style.display = 'block';
-        allArrivedMessage.style.display = 'none';
+    el.innerHTML = list.map(p => {
+      const guestBadge = p.tipe === 'TAMU' ? '<span class="tag tag-guest">Tamu</span>' : '';
+      let actionBtn = '';
+      if (isAdmin && mode === 'rest') {
+        actionBtn = `<button class="mini-btn" style="background:#dcfce7;color:#166534;" onclick="backToWaiting('${p.player_id}')">Main Lagi</button>`;
+      } else if (isAdmin) {
+        actionBtn = `<button class="mini-btn" onclick="moveToRest('${p.player_id}')">Istirahat</button>`;
       }
+      return `<div class="chip">${p.nama} ${guestBadge} <span class="tag tag-lvl">${p.level}</span> <span class="sub">#${p.play_count}</span>${actionBtn}</div>`;
+    }).join('');
+  }
 
-      // Render Lapangan
-      courtCountBadge.textContent = `${courts.length || 2} Lapangan`;
-      const playerMap = new Map(players.map(p => [Number(p.id), p]));
-      courtsGrid.innerHTML = courts.map(court => {
-        const cPlayers = (court.players || [])
-          .map(pid => playerMap.get(Number(pid)))
-          .filter(Boolean);
+  function renderState(s) {
+    renderCourt('court_1', s.court_1 || []);
+    renderCourt('court_2', s.court_2 || []);
+    renderChips('next_1', s.next_1 || [], 'next');
+    renderChips('next_2', s.next_2 || [], 'next');
+    renderChips('waiting', s.waiting || [], 'wait');
+    renderChips('resting', s.resting || [], 'rest');
+  }
 
-        if (cPlayers.length < 4) {
-          return `
-            <div class="court-box">
-              <div class="court-header">
-                <span class="court-name">${escapeHtml(court.name || 'Lapangan')}</span>
-                <span class="court-badge idle">Kosong</span>
-              </div>
-              <div class="court-empty">Menunggu rotasi pemain berikutnya</div>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="court-box active">
-            <div class="court-header">
-              <span class="court-name">${escapeHtml(court.name || 'Lapangan')}</span>
-              <span class="court-badge">Sedang Main</span>
-            </div>
-            <div class="match-vs">
-              <div class="team-pill">${escapeHtml(cPlayers[0].name)} &amp; ${escapeHtml(cPlayers[1].name)}</div>
-              <div class="vs-divider">VS</div>
-              <div class="team-pill">${escapeHtml(cPlayers[2].name)} &amp; ${escapeHtml(cPlayers[3].name)}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Render Antrean Menunggu (TANPA nomor urut list #1, #2 di kiri)
-      const waitingPlayers = players
-        .filter(p => p.status === 'WAITING')
-        .sort((a, b) => {
-          const playDiff = (Number(a.playCount) || 0) - (Number(b.playCount) || 0);
-          if (playDiff !== 0) return playDiff;
-          return (Number(a.arrivalOrder) || 999) - (Number(b.arrivalOrder) || 999);
-        });
-
-      waitingCountBadge.textContent = `${waitingPlayers.length} Menunggu`;
-
-      if (waitingPlayers.length === 0) {
-        queueList.innerHTML = `<div class="empty-state">Belum ada pemain di daftar tunggu. Silakan Check-In saat tiba di venue.</div>`;
-        return;
-      }
-
-      queueList.innerHTML = waitingPlayers.map(p => `
-        <div class="queue-item">
-          <div class="queue-main">
-            <span class="queue-name">${escapeHtml(p.name)}</span>
-            <span class="queue-meta">Urutan datang ke-${p.arrivalOrder || '-'} • Tiba ${escapeHtml(p.arrivedAt || '-')}</span>
-          </div>
-          <span class="play-count">${Number(p.playCount) || 0}x main</span>
-        </div>
-      `).join('');
+  async function postAction(payload, btn) {
+    if (btn) btn.disabled = true;
+    payload.pin = document.getElementById('adminPin').value;
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      toast(data.message || data.error || 'Selesai');
+      if (data.state) renderState(data.state);
+      else loadQueue(true);
+    } finally {
+      if (btn) btn.disabled = false;
     }
+  }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+  function finishCourt(courtNo, btn) {
+    postAction({ action: 'finishCourt', court_no: courtNo }, btn);
+  }
 
-    btnManualRefresh.addEventListener('click', () => pullCloudState(true));
+  function moveToRest(playerId) {
+    postAction({ action: 'moveToRest', player_id: playerId });
+  }
 
-    // Initial render + polling setiap 6 detik
-    renderAll();
-    pullCloudState(true);
-    setInterval(() => pullCloudState(false), 6000);
-  </script>
+  function backToWaiting(playerId) {
+    postAction({ action: 'backToWaiting', player_id: playerId });
+  }
+
+  function resetSession() {
+    if (!confirm('Reset seluruh antrean sesi hari ini?')) return;
+    postAction({ action: 'resetSession' });
+  }
+
+  async function onSearchInput() {
+    const q = document.getElementById('searchName').value.trim();
+    const box = document.getElementById('searchResults');
+    if (q.length < 2) { box.innerHTML = ''; return; }
+    const res = await fetch(`${API_URL}?action=searchMembers&q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    const items = data.items || [];
+    box.innerHTML = items.map(it => `
+      <button class="chip" style="cursor:pointer;" onclick="addMember(${JSON.stringify(it).replace(/"/g, '&quot;')})">
+        + ${it.nama} <span class="tag tag-lvl">${it.level}</span>
+      </button>`).join('');
+  }
+
+  function addMember(it) {
+    postAction({ action: 'addPlayer', player_id: it.player_id, nama: it.nama, tipe: 'MEMBER', level: it.level });
+    document.getElementById('searchName').value = '';
+    document.getElementById('searchResults').innerHTML = '';
+  }
+
+  function addGuest() {
+    const nama = document.getElementById('searchName').value.trim();
+    const level = document.getElementById('guestLevel').value;
+    if (!nama) return toast('Ketik nama tamu dulu.');
+    postAction({ action: 'addPlayer', nama, tipe: 'TAMU', level }, document.getElementById('btnAddGuest'));
+    document.getElementById('searchName').value = '';
+    document.getElementById('searchResults').innerHTML = '';
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') loadQueue(false);
+    }, 9000);
+  }
+  function stopPolling() { if (pollTimer) clearInterval(pollTimer); }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') loadQueue(true);
+  });
+
+  loadQueue(true);
+  startPolling();
+</script>
 </body>
 </html>
