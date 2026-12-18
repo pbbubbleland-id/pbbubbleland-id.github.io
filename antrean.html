@@ -3,342 +3,2447 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antrean Mabar — PB Bubble Land</title>
+  <title>PB Bubble Land — Antrean Mabar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f7f5;
-      --card: #ffffff;
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --surface-soft: #f7faf8;
+      --border: #dfe7e2;
       --text: #111827;
-      --muted: #4b5563;
-      --court-top: #1f8246;
-      --court-bot: #145c31;
-      --border: #d1fae5;
-      --accent: #0f766e;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
+      --text-muted: #475569;
+      --emerald: #0f766e;
+      --emerald-hover: #0d625b;
+      --court-top: #1d7f46;
+      --court-bot: #166838;
+      --live: #16a34a;
+      --live-bg: #dcfce7;
+      --ready: #d97706;
+      --ready-bg: #fef3c7;
+      --idle: #64748b;
+      --idle-bg: #e2e8f0;
+      --danger: #e11d48;
+      --mint-bg: #ecfdf5;
+      --mint-border: #6ee7b7;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 14px;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100%;
     }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 10px;
-      justify-content: space-between; align-items: center;
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+    }
+
+    /* Banner Pengaturan API (hanya muncul bila API_URL belum diganti) */
+    .setup-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: #fff7ed;
+      border: 1.5px solid #fb923c;
+      color: #9a3412;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .setup-banner.show { display: block; }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--court-top), var(--emerald));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(22, 104, 56, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .sync-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+    .sync-dot.ok { background: var(--live); }
+    .sync-dot.err { background: var(--danger); }
+    .sync-dot.loading { background: #f59e0b; animation: pulse 1s infinite; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #e8efe9;
+      color: #1e293b;
+      border: 1px solid var(--border);
+    }
+
+    .mode-indicator.admin {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    /* Nav Tabs */
+    .main-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 10px 18px;
+      min-height: 44px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--emerald);
+      color: #fff;
+      border-color: var(--emerald);
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
+    }
+
+    /* Admin Panel */
+    .admin-panel {
+      background: var(--surface);
+      border: 1.5px solid #99d5c9;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .admin-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #065f46;
+      background: #ecfdf5;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #a7f3d0;
+      font-weight: 600;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: stretch;
+      position: relative;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1 1 220px;
+      min-width: 190px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #cbd5e1;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .autocomplete-box {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      z-index: 30;
+      max-height: 220px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .autocomplete-box.show { display: block; }
+
+    .ac-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .ac-item:last-child { border-bottom: 0; }
+    .ac-item:hover { background: #f0fdf4; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary { background: var(--emerald); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--emerald-hover); }
+    .btn-soft { background: #e8f5ee; color: #14532d; border: 1px solid #bbf7d0; }
+    .btn-soft:hover:not(:disabled) { background: #d1fae5; }
+    .btn-amber { background: #f59e0b; color: #fff; }
+    .btn-amber:hover:not(:disabled) { background: #d97706; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #be123c; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid #cbd5e1; }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; border-radius: 9px; }
+
+    .icon-edit-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .icon-edit-btn:hover {
+      background: #ecfdf5;
+      color: var(--emerald);
+      border-color: #6ee7b7;
+    }
+
+    /* Admin Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .pill-l1 { background: #dbeafe; color: #1e40af; }
+    .pill-l2 { background: #dcfce7; color: #166534; }
+    .pill-l3 { background: #fef3c7; color: #92400e; }
+    .pill-l4 { background: #ffe4e6; color: #9f1239; }
+    .pill-guest { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .pill-play { background: #e2e8f0; color: #1e293b; }
+
+    /* Soft Warning Banner */
+    .soft-warning-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
       margin-bottom: 14px;
     }
-    h1 { margin: 0; font-size: 22px; }
-    .sub { font-size: 13px; color: var(--muted); }
-    .btn {
-      border: 0; border-radius: 10px; padding: 10px 14px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-finish {
-      width: 100%; margin-top: 12px; padding: 13px;
-      font-size: 16px; background: #fbbf24; color: #111827;
-    }
-    .btn-ghost { background: #e5e7eb; color: #111827; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .soft-warning-banner.show { display: flex; }
 
-    /* Visual Lapangan Badminton Hijau */
-    .court {
+    /* Courts Grid */
+    .courts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .courts-grid { grid-template-columns: 1fr; }
+    }
+
+    .court-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .court-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .court-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .court-name {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status-live { background: var(--live-bg); color: #166534; }
+    .status-ready { background: var(--ready-bg); color: #92400e; }
+    .status-idle { background: var(--idle-bg); color: #334155; }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--live);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .timer-badge {
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      background: #f1f5f9;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Realistic Green Badminton Court */
+    .badminton-court {
       position: relative;
-      background: linear-gradient(180deg, var(--court-top), var(--court-bot));
-      border: 3px solid #fff;
+      background: linear-gradient(180deg, var(--court-top) 0%, var(--court-bot) 100%);
+      border-radius: 14px;
+      padding: 18px 16px;
+      min-height: 214px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18), 0 6px 18px rgba(22, 104, 56, 0.22);
+    }
+
+    .court-lines-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .court-teams {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 420px) {
+      .badminton-court { padding: 14px 10px; min-height: 196px; }
+      .court-teams { gap: 12px; }
+    }
+
+    .team-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .player-tile {
+      width: 100%;
+      background: #ffffff;
+      color: var(--text);
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 62px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .player-tile.clickable { cursor: pointer; }
+    .player-tile.clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .player-tile.empty {
+      background: rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.94);
+      border: 2px dashed rgba(255, 255, 255, 0.65);
+      box-shadow: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .player-name {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    @media (max-width: 480px) {
+      .player-name { font-size: 17px; }
+      .player-tile { padding: 10px 8px; min-height: 54px; }
+    }
+
+    .player-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .court-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .court-actions .btn { flex: 1 1 130px; }
+
+    /* Sections */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Siap Masuk 1 & 2 */
+    .next-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .next-grid { grid-template-columns: 1fr; }
+    }
+
+    .next-card {
       border-radius: 16px;
       padding: 14px;
-      color: #fff;
-      overflow: hidden;
-      box-shadow: 0 6px 16px rgba(20, 92, 49, 0.18);
+      border: 1.5px solid var(--mint-border);
+      background: var(--mint-bg);
     }
-    .court::before {
-      content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
-      width: 2px; background: rgba(255,255,255,0.65); transform: translateX(-50%);
-    }
-    .court-title { position: relative; z-index: 1; font-weight: 800; font-size: 17px; margin-bottom: 10px; }
-    .pairs { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .pair-box { display: flex; flex-direction: column; gap: 8px; }
-    .player-tile {
-      background: #fff; color: #111827; border-radius: 10px;
-      padding: 9px 11px; font-size: 18px; font-weight: 700;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    }
-    .tag { font-size: 11px; padding: 2px 6px; border-radius: 999px; font-weight: 700; }
-    .tag-lvl { background: #e0f2fe; color: #075985; }
-    .tag-guest { background: var(--warn-bg); color: var(--warn-text); }
 
-    .section {
-      margin-top: 16px; background: var(--card); border-radius: 14px;
-      padding: 14px; border: 1px solid #e5e7eb;
+    .next-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
     }
-    .section h2 { margin: 0 0 10px; font-size: 17px; }
-    .next-card {
-      border: 2px solid #86efac; background: #f0fdf4;
-      border-radius: 12px; padding: 12px;
+
+    .next-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #064e3b;
     }
-    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
-      padding: 8px 12px; font-size: 16px; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 8px;
+
+    .mini-court {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
     }
-    .mini-btn {
-      font-size: 12px; padding: 4px 8px; border-radius: 6px;
-      border: 0; background: #fee2e2; color: #991b1b; cursor: pointer; font-weight: 700;
+
+    .mini-team {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .admin-panel {
-      display: none; margin-bottom: 14px; background: #fff;
-      border: 2px solid var(--accent); border-radius: 14px; padding: 14px;
+
+    .vs-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--emerald);
+      background: #ffffff;
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 4px 7px;
     }
-    .admin-panel.active { display: block; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    input, select {
-      padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px;
+
+    .mini-slot {
+      width: 100%;
+      border: 1.5px solid #d1fae5;
+      background: #ffffff;
+      border-radius: 11px;
+      padding: 11px 8px;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
     }
-    #toast {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: #111827; color: #fff; padding: 10px 16px; border-radius: 999px;
-      font-size: 14px; display: none; z-index: 99;
+
+    .mini-slot.clickable { cursor: pointer; }
+    .mini-slot.clickable:hover { border-color: var(--emerald); background: #f0fdf4; }
+
+    .mini-slot.empty {
+      background: rgba(255,255,255,0.65);
+      border-style: dashed;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 700;
     }
+
+    .mini-name {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .next-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    /* Waiting Grid & Resting */
+    .waiting-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .wait-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      min-height: 56px;
+    }
+
+    .wait-card.clickable { cursor: pointer; }
+    .wait-card.clickable:hover { border-color: var(--emerald); background: #ecfdf5; }
+
+    .wait-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .wait-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .rest-list, .unarrived-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .rest-chip {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rest-chip.clickable { cursor: pointer; }
+    .rest-chip.clickable:hover { border-color: var(--emerald); color: var(--text); }
+
+    .unarrived-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 6px 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* History list */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-match {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .history-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 18px 8px 4px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 { margin: 0 0 6px; font-size: 19px; font-weight: 800; }
+    .modal p { margin: 0 0 14px; font-size: 14px; color: var(--text-muted); line-height: 1.45; }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .wa-textarea {
+      width: 100%;
+      min-height: 130px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .wa-preview-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .wa-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .candidate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .swap-search-wrap {
+      position: relative;
+      margin-top: 8px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+    }
+
+    .swap-search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swap-search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 38px 9px 38px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #cbd5e1;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .swap-search-input:focus {
+      background: #ffffff;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .swap-search-clear {
+      position: absolute;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swap-search-clear:hover {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+
+    .swap-search-clear.show { display: inline-flex; }
+
+    .swap-search-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      min-height: 16px;
+    }
+
+    .swap-empty-state {
+      text-align: center;
+      padding: 18px 12px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .candidate-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .candidate-btn:hover { border-color: var(--emerald); background: #ecfdf5; }
+
+    .level-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 90;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-text {
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>Antrean Mabar PB Bubble Land</h1>
-      <div class="sub" id="syncInfo">Memuat data...</div>
+  <div class="app">
+    <!-- Notice jika API_URL belum dipasang -->
+    <div class="setup-banner" id="setupBanner">
+      URL Web App Google Apps Script belum dipasang. Buka file <code>antrean.html</code>, lalu ganti nilai <code>API_URL</code> dengan URL deployment Web App dari <code>Code.gs</code>.
     </div>
-    <div class="row">
-      <button class="btn btn-ghost" onclick="loadQueue(true)">Refresh</button>
-      <button class="btn btn-primary" onclick="toggleAdmin()">Mode Admin</button>
-    </div>
-  </header>
 
-  <div class="admin-panel" id="adminPanel">
-    <div class="row" style="margin-bottom:10px;">
-      <input type="password" id="adminPin" placeholder="PIN Admin" style="width:130px;" />
-      <input type="text" id="searchName" placeholder="Cari nama member atau ketik nama tamu..." oninput="onSearchInput()" style="flex:1; min-width:220px;" />
-      <select id="guestLevel">
-        <option value="L1">L1</option>
-        <option value="L2" selected>L2</option>
-        <option value="L3">L3</option>
-        <option value="L4">L4</option>
-      </select>
-      <button class="btn btn-primary" id="btnAddGuest" onclick="addGuest()">+ Masuk Tamu</button>
-      <button class="btn btn-ghost" onclick="resetSession()">Reset Sesi</button>
-    </div>
-    <div id="searchResults" class="chip-list"></div>
-  </div>
-
-  <!-- Lapangan 1 & 2 -->
-  <div class="grid-2">
-    <div class="court">
-      <div class="court-title">LAPANGAN 1 — Sedang Main</div>
-      <div class="pairs" id="court_1"></div>
-      <button class="btn btn-finish admin-only" style="display:none;" onclick="finishCourt(1, this)">Selesai & Panggil Berikutnya (Lap. 1)</button>
-    </div>
-    <div class="court">
-      <div class="court-title">LAPANGAN 2 — Sedang Main</div>
-      <div class="pairs" id="court_2"></div>
-      <button class="btn btn-finish admin-only" style="display:none;" onclick="finishCourt(2, this)">Selesai & Panggil Berikutnya (Lap. 2)</button>
-    </div>
-  </div>
-
-  <!-- Siap Masuk 1 & 2 -->
-  <div class="section">
-    <h2>Daftar Siap Masuk (Otomatis Naik Saat Lapangan Kosong)</h2>
-    <div class="grid-2">
-      <div class="next-card">
-        <div style="font-weight:800; margin-bottom:8px;">SIAP MASUK 1 (Prioritas Utama — 4 Orang)</div>
-        <div class="chip-list" id="next_1"></div>
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="12" y1="5" x2="12" y2="19" stroke-dasharray="2 2"></line>
+            <line x1="7" y1="5" x2="7" y2="19"></line>
+            <line x1="17" y1="5" x2="17" y2="19"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>PB Bubble Land — Antrean Mabar</h1>
+          <div class="sync-row">
+            <span class="sync-dot loading" id="syncDot"></span>
+            <span id="syncText">Menghubungkan ke server...</span>
+          </div>
+        </div>
       </div>
-      <div class="next-card" style="background:#f8fafc; border-color:#cbd5e1;">
-        <div style="font-weight:800; margin-bottom:8px;">SIAP MASUK 2 (Cadangan Berikutnya — 4 Orang)</div>
-        <div class="chip-list" id="next_2"></div>
+
+      <div class="topbar-right">
+        <span class="mode-indicator" id="modeIndicator">Tampilan Peserta</span>
+        <button type="button" class="btn btn-outline btn-sm" id="btnRefresh" onclick="manualRefresh()">Refresh</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnToggleAdmin" onclick="handleAdminButton()">Mode Admin</button>
+      </div>
+    </header>
+
+    <!-- Nav Tabs -->
+    <nav class="main-nav" aria-label="Menu Utama">
+      <button type="button" class="nav-tab active" id="navBoard" onclick="setActiveTab('board')">Papan Antrean</button>
+      <button type="button" class="nav-tab" id="navHistory" onclick="setActiveTab('history')">Riwayat Main</button>
+    </nav>
+
+    <!-- Soft Warning Banner (Admin) -->
+    <div class="soft-warning-banner" id="softWarningBanner">
+      <span id="softWarningText"></span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="dismissSoftWarning()">Tutup</button>
+    </div>
+
+    <!-- Admin Control Panel -->
+    <section class="admin-panel hidden" id="adminPanel">
+      <div class="admin-note">
+        <span>Level (L1–L4), label Tamu, jumlah main, dan waktu tunggu hanya tampil di Mode Admin.</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="openWaModal()">Tempel List WA</button>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:#fecdd3;" onclick="openModal('resetModal')">Reset Sesi</button>
+        </div>
+      </div>
+
+      <!-- Input 1 Baris Member Autocomplete / Tamu Cukup Nama -->
+      <div class="add-row">
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="quickNameInput"
+            class="text-input"
+            placeholder="Ketik nama panggilan member atau tamu..."
+            autocomplete="off"
+            oninput="renderAutocomplete()"
+            onkeydown="handleQuickInputKey(event)"
+          />
+          <div class="autocomplete-box" id="autocompleteBox"></div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnQuickAdd" onclick="handleQuickAddGuest()">+ Tambah Tamu</button>
+      </div>
+    </section>
+
+    <!-- Board View -->
+    <main id="boardView">
+      <!-- 2 Lapangan Badminton Hijau -->
+      <section class="courts-grid">
+        <div class="court-wrapper" id="court1Card"></div>
+        <div class="court-wrapper" id="court2Card"></div>
+      </section>
+
+      <!-- Siap Masuk 1 & Siap Masuk 2 -->
+      <section class="section-card">
+        <div class="next-grid">
+          <div class="next-card" id="next1Card"></div>
+          <div class="next-card" id="next2Card"></div>
+        </div>
+      </section>
+
+      <!-- Antrean Tunggu -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2 class="section-title">Antrean Tunggu <span id="waitingCountLabel" style="font-size:14px;color:var(--text-muted);font-weight:700;"></span></h2>
+        </div>
+        <div class="waiting-grid" id="waitingGrid"></div>
+      </section>
+
+      <!-- Istirahat -->
+      <section class="section-card">
+        <div class="section-head">
+          <h2 class="section-title">Istirahat</h2>
+          <button
+            type="button"
+            class="btn btn-soft btn-sm hidden"
+            id="btnAddRest"
+            title="Tambah pemain ke Istirahat"
+            aria-label="Tambah pemain ke Istirahat"
+            onclick="openAddRestModal()"
+            style="min-width:40px;min-height:40px;padding:6px 12px;font-size:20px;font-weight:800;line-height:1;"
+          >+</button>
+        </div>
+        <div class="rest-list" id="restingList"></div>
+      </section>
+
+      <!-- Belum Datang (Khusus Admin) -->
+      <section class="section-card hidden" id="unarrivedSection">
+        <div class="section-head">
+          <h2 class="section-title">Belum Datang</h2>
+        </div>
+        <div class="unarrived-list" id="unarrivedList"></div>
+      </section>
+    </main>
+
+    <!-- History View -->
+    <section class="section-card hidden" id="historyView">
+      <div class="section-head">
+        <h2 class="section-title">Riwayat Main</h2>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <footer class="app-footer">
+      PB Bubble Land • Papan antrean terhubung langsung ke Google Sheets.
+    </footer>
+  </div>
+
+  <!-- Modal PIN Admin -->
+  <div class="modal-backdrop" id="pinModal" onclick="if(event.target===this) closeModal('pinModal')">
+    <div class="modal">
+      <h3>Masuk Mode Admin</h3>
+      <p>Masukkan PIN untuk mengelola lapangan, mengubah nama lapangan, menambah tamu, atau menempel list WA.</p>
+      <input
+        type="password"
+        id="pinInput"
+        class="text-input"
+        placeholder="Masukkan PIN Admin"
+        inputmode="numeric"
+        onkeydown="if(event.key==='Enter') confirmAdminPin()"
+      />
+      <div id="pinError" style="color:var(--danger);font-size:13px;font-weight:700;margin-top:6px;display:none;">PIN salah. Silakan coba lagi.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('pinModal')">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnPinSubmit" onclick="confirmAdminPin()">Masuk Admin</button>
       </div>
     </div>
   </div>
 
-  <!-- Antrean Tunggu & Istirahat -->
-  <div class="section">
-    <h2>Antrean Tunggu</h2>
-    <div class="chip-list" id="waiting"></div>
+  <!-- Modal Edit Nama Lapangan -->
+  <div class="modal-backdrop" id="renameCourtModal" onclick="if(event.target===this) closeModal('renameCourtModal')">
+    <div class="modal">
+      <h3 id="renameCourtTitle">Ubah Nama Lapangan</h3>
+      <p>Perubahan nama langsung tampil di Tampilan Peserta, Mode Admin, tombol aksi, dan Riwayat Main.</p>
+      <input
+        type="text"
+        id="renameCourtInput"
+        class="text-input"
+        placeholder="Contoh: Lap. A (Dekat Pintu)"
+        onkeydown="if(event.key==='Enter') confirmRenameCourt(); if(event.key==='Escape') closeModal('renameCourtModal');"
+      />
+      <div id="renameCourtError" style="color:var(--danger);font-size:13px;font-weight:700;margin-top:6px;display:none;">Nama lapangan tidak boleh kosong.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('renameCourtModal')">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnRenameSave" onclick="confirmRenameCourt()">Simpan Nama</button>
+      </div>
+    </div>
   </div>
 
-  <div class="section">
-    <h2>Istirahat</h2>
-    <div class="chip-list" id="resting"></div>
+  <!-- Modal Konfirmasi Reset Sesi -->
+  <div class="modal-backdrop" id="resetModal" onclick="if(event.target===this) closeModal('resetModal')">
+    <div class="modal">
+      <h3>Reset Sesi Antrean?</h3>
+      <p>Semua pemain di sesi hari ini (<code>Session_Queue</code>) akan dikosongkan. Data member di <code>DB_Members</code> dan riwayat di <code>Match_Logs</code> tetap aman.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('resetModal')">Batal</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmReset" onclick="confirmResetSession()">Ya, Reset Sesi</button>
+      </div>
+    </div>
   </div>
-</div>
 
-<div id="toast"></div>
+  <!-- Modal Tempel List WA -->
+  <div class="modal-backdrop" id="waModal" onclick="if(event.target===this) closeModal('waModal')">
+    <div class="modal">
+      <h3>Tempel List WhatsApp</h3>
+      <p>Tempel daftar absen bernomor dari WA. Baris kosong dan catatan dalam kurung dibersihkan otomatis.</p>
+      <textarea
+        id="waTextarea"
+        class="wa-textarea"
+        placeholder="1. Rina&#10;2. Bu Sari&#10;3. Maya (telat)"
+        oninput="parseWaPreview()"
+      ></textarea>
+      <div class="wa-preview-list" id="waPreviewList"></div>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('waModal')">Batal</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft" id="btnWaUnarrived" onclick="importWaList(false)">Belum Datang</button>
+          <button type="button" class="btn btn-primary" id="btnWaArrived" onclick="importWaList(true)">Sudah Datang</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxuMcHEZfbi-wnG91O97dp0egWH2Cxi3IkaZ0J-UdgKQXGjkhx8XMPvFn5VVAq1XtQ8/exec';
-  let isAdmin = false;
-  let pollTimer = null;
+  <!-- Modal Aksi Cepat Pemain (Admin) -->
+  <div class="modal-backdrop" id="playerModal" onclick="if(event.target===this) closeModal('playerModal')">
+    <div class="modal" id="playerModalBody"></div>
+  </div>
 
-  function toast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.style.display = 'block';
-    clearTimeout(window._t);
-    window._t = setTimeout(() => el.style.display = 'none', 2600);
-  }
+  <!-- Modal Tambah Pemain ke Istirahat (Admin) -->
+  <div class="modal-backdrop" id="addRestModal" onclick="if(event.target===this) closeModal('addRestModal')">
+    <div class="modal">
+      <h3>Tambah ke Istirahat</h3>
+      <p>Pilih pemain aktif yang ingin dijeda sementara. Waktu tunggu berhenti sampai pemain kembali ke Antrean Tunggu.</p>
+      <div class="swap-search-wrap">
+        <span class="swap-search-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="addRestSearchInput"
+          class="swap-search-input"
+          placeholder="Cari nama pemain atau posisi..."
+          autocomplete="off"
+          oninput="onAddRestSearchInput(this.value)"
+          onkeydown="if(event.key==='Escape') closeModal('addRestModal')"
+        />
+        <button
+          type="button"
+          id="addRestSearchClearBtn"
+          class="swap-search-clear"
+          title="Hapus pencarian"
+          aria-label="Hapus pencarian"
+          onclick="clearAddRestSearch()"
+        >×</button>
+      </div>
+      <div class="swap-search-meta" id="addRestSearchMeta"></div>
+      <div class="candidate-list" id="addRestCandidateList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('addRestModal')">Tutup</button>
+      </div>
+    </div>
+  </div>
 
-  function toggleAdmin() {
-    if (!isAdmin) {
-      const pin = prompt('Masukkan PIN Admin:');
-      if (!pin) return;
-      document.getElementById('adminPin').value = pin;
-      isAdmin = true;
-    } else {
-      isAdmin = false;
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================
+    // 1. KONFIGURASI — WAJIB GANTI DENGAN URL WEB APP APPS SCRIPT
+    // =========================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxuMcHEZfbi-wnG91O97dp0egWH2Cxi3IkaZ0J-UdgKQXGjkhx8XMPvFn5VVAq1XtQ8/exec';
+
+    const SESSION_PIN_KEY = 'pb_bubble_land_admin_pin_v3';
+    const POLL_INTERVAL_MS = 8000;
+
+    let state = emptyStateShape();
+    let dbMembers = []; // Hanya diisi saat Mode Admin terverifikasi oleh server
+    let isAdmin = false;
+    let adminPin = '';
+    let activeTab = 'board';
+    let waCandidates = [];
+    let autocompleteMatches = [];
+    let renameTargetCourtId = null;
+    let activeSwapPlayerId = null;
+    let swapSearchQuery = '';
+    let addRestSearchQuery = '';
+    let isMutating = false;
+    let pollTimer = null;
+    let serverOffsetMs = 0; // Selisih jam server - jam HP agar timer akurat
+
+    function emptyStateShape() {
+      return {
+        players: [],
+        courts: [
+          { id: 1, name: 'Lapangan 1', status: 'empty', slots: [null, null, null, null], startedAt: null },
+          { id: 2, name: 'Lapangan 2', status: 'empty', slots: [null, null, null, null], startedAt: null }
+        ],
+        next1: [null, null, null, null],
+        next2: [null, null, null, null],
+        history: []
+      };
     }
-    document.getElementById('adminPanel').classList.toggle('active', isAdmin);
-    document.querySelectorAll('.admin-only').forEach(el => {
-      el.style.display = isAdmin ? 'block' : 'none';
-    });
-    loadQueue(false);
-  }
 
-  async function loadQueue(force) {
-    try {
-      const res = await fetch(`${API_URL}?action=getQueue&_=${force ? Date.now() : ''}`);
-      const data = await res.json();
-      if (!data.ok) return toast(data.error || 'Gagal memuat');
-      renderState(data.state);
-      document.getElementById('syncInfo').textContent = 'Update: ' + new Date(data.updated_at).toLocaleTimeString('id-ID');
-    } catch (e) {
-      document.getElementById('syncInfo').textContent = 'Koneksi terputus, mencoba lagi...';
+    function isApiConfigured() {
+      return API_URL && API_URL.indexOf('https://script.google.com/') === 0;
     }
-  }
 
-  function renderCourt(elId, list) {
-    const el = document.getElementById(elId);
-    const a = list.filter(p => p.team_pair === 'A');
-    const b = list.filter(p => p.team_pair === 'B');
-    const tile = p => `
-      <div class="player-tile">
-        <span>${p.nama}${p.tipe === 'TAMU' ? ' <span class="tag tag-guest">Tamu</span>' : ''}</span>
-        <span class="tag tag-lvl">${p.level}</span>
-      </div>`;
-    el.innerHTML = `
-      <div class="pair-box">${a.map(tile).join('') || '<div class="player-tile">Kosong</div>'}</div>
-      <div class="pair-box">${b.map(tile).join('') || '<div class="player-tile">Kosong</div>'}</div>`;
-  }
-
-  function renderChips(elId, list, mode) {
-    const el = document.getElementById(elId);
-    if (!list.length) {
-      el.innerHTML = '<span class="sub">Kosong</span>';
-      return;
+    function serverNowMs() {
+      return Date.now() + serverOffsetMs;
     }
-    el.innerHTML = list.map(p => {
-      const guestBadge = p.tipe === 'TAMU' ? '<span class="tag tag-guest">Tamu</span>' : '';
-      let actionBtn = '';
-      if (isAdmin && mode === 'rest') {
-        actionBtn = `<button class="mini-btn" style="background:#dcfce7;color:#166534;" onclick="backToWaiting('${p.player_id}')">Main Lagi</button>`;
-      } else if (isAdmin) {
-        actionBtn = `<button class="mini-btn" onclick="moveToRest('${p.player_id}')">Istirahat</button>`;
+
+    function makeReqId() {
+      return 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    // =========================================================
+    // 2. KOMUNIKASI API (GET PUBLIK & POST ADMIN)
+    // =========================================================
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      if (dot) dot.className = 'sync-dot ' + mode;
+      if (label) label.textContent = text;
+    }
+
+    function applyServerPayload(payload) {
+      if (!payload || !payload.state) return;
+      if (typeof payload.serverNow === 'number') {
+        serverOffsetMs = payload.serverNow - Date.now();
       }
-      return `<div class="chip">${p.nama} ${guestBadge} <span class="tag tag-lvl">${p.level}</span> <span class="sub">#${p.play_count}</span>${actionBtn}</div>`;
-    }).join('');
-  }
-
-  function renderState(s) {
-    renderCourt('court_1', s.court_1 || []);
-    renderCourt('court_2', s.court_2 || []);
-    renderChips('next_1', s.next_1 || [], 'next');
-    renderChips('next_2', s.next_2 || [], 'next');
-    renderChips('waiting', s.waiting || [], 'wait');
-    renderChips('resting', s.resting || [], 'rest');
-  }
-
-  async function postAction(payload, btn) {
-    if (btn) btn.disabled = true;
-    payload.pin = document.getElementById('adminPin').value;
-    try {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      toast(data.message || data.error || 'Selesai');
-      if (data.state) renderState(data.state);
-      else loadQueue(true);
-    } finally {
-      if (btn) btn.disabled = false;
+      state = payload.state;
+      renderAll();
+      const t = payload.updated_at
+        ? new Date(payload.updated_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        : new Date().toLocaleTimeString('id-ID');
+      setSyncStatus('ok', 'Live • ' + t);
     }
-  }
 
-  function finishCourt(courtNo, btn) {
-    postAction({ action: 'finishCourt', court_no: courtNo }, btn);
-  }
+    async function fetchQueue(isManual) {
+      if (!isApiConfigured()) {
+        setSyncStatus('err', 'URL API belum dipasang');
+        return;
+      }
+      if (isMutating && !isManual) return;
 
-  function moveToRest(playerId) {
-    postAction({ action: 'moveToRest', player_id: playerId });
-  }
+      if (isManual) setSyncStatus('loading', 'Memperbarui...');
 
-  function backToWaiting(playerId) {
-    postAction({ action: 'backToWaiting', player_id: playerId });
-  }
+      try {
+        let data;
+        if (isAdmin && adminPin) {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'getQueueAdmin', pin: adminPin })
+          });
+          data = await res.json();
+          if (data && data.authError) {
+            forceExitAdmin('Sesi Admin berakhir. Silakan masuk ulang.');
+            await fetchPublicQueue();
+            return;
+          }
+        } else {
+          const res = await fetch(`${API_URL}?action=getQueue&_=${Date.now()}`);
+          data = await res.json();
+        }
 
-  function resetSession() {
-    if (!confirm('Reset seluruh antrean sesi hari ini?')) return;
-    postAction({ action: 'resetSession' });
-  }
+        if (data && data.ok) {
+          applyServerPayload(data);
+        } else {
+          setSyncStatus('err', (data && data.error) || 'Gagal memuat data');
+          if (isManual && data && data.error) showToast(data.error);
+        }
+      } catch (err) {
+        setSyncStatus('err', 'Koneksi terputus, mencoba lagi...');
+        if (isManual) showToast('Tidak bisa terhubung ke server.');
+      }
+    }
 
-  async function onSearchInput() {
-    const q = document.getElementById('searchName').value.trim();
-    const box = document.getElementById('searchResults');
-    if (q.length < 2) { box.innerHTML = ''; return; }
-    const res = await fetch(`${API_URL}?action=searchMembers&q=${encodeURIComponent(q)}`);
-    const data = await res.json();
-    const items = data.items || [];
-    box.innerHTML = items.map(it => `
-      <button class="chip" style="cursor:pointer;" onclick="addMember(${JSON.stringify(it).replace(/"/g, '&quot;')})">
-        + ${it.nama} <span class="tag tag-lvl">${it.level}</span>
-      </button>`).join('');
-  }
+    async function fetchPublicQueue() {
+      const res = await fetch(`${API_URL}?action=getQueue&_=${Date.now()}`);
+      const data = await res.json();
+      if (data && data.ok) applyServerPayload(data);
+    }
 
-  function addMember(it) {
-    postAction({ action: 'addPlayer', player_id: it.player_id, nama: it.nama, tipe: 'MEMBER', level: it.level });
-    document.getElementById('searchName').value = '';
-    document.getElementById('searchResults').innerHTML = '';
-  }
+    async function postAdminAction(payload, triggerBtn) {
+      if (!isApiConfigured()) {
+        showToast('URL Web App Apps Script belum dipasang.');
+        return null;
+      }
+      if (!isAdmin || !adminPin) {
+        showToast('Silakan masuk Mode Admin terlebih dahulu.');
+        return null;
+      }
+      if (isMutating) return null;
 
-  function addGuest() {
-    const nama = document.getElementById('searchName').value.trim();
-    const level = document.getElementById('guestLevel').value;
-    if (!nama) return toast('Ketik nama tamu dulu.');
-    postAction({ action: 'addPlayer', nama, tipe: 'TAMU', level }, document.getElementById('btnAddGuest'));
-    document.getElementById('searchName').value = '';
-    document.getElementById('searchResults').innerHTML = '';
-  }
+      isMutating = true;
+      const oldText = triggerBtn ? triggerBtn.textContent : '';
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = 'Menyimpan...';
+      }
+      showToast('Menyimpan...');
 
-  function startPolling() {
-    stopPolling();
-    pollTimer = setInterval(() => {
-      if (document.visibilityState === 'visible') loadQueue(false);
-    }, 9000);
-  }
-  function stopPolling() { if (pollTimer) clearInterval(pollTimer); }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') loadQueue(true);
-  });
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({}, payload, {
+            pin: adminPin,
+            request_id: makeReqId()
+          }))
+        });
+        const data = await res.json();
 
-  loadQueue(true);
-  startPolling();
-</script>
+        if (data && data.authError) {
+          forceExitAdmin('Sesi Admin berakhir. Silakan masuk ulang.');
+          await fetchPublicQueue();
+          return null;
+        }
+
+        if (data && data.state) {
+          applyServerPayload(data);
+        }
+
+        if (data && data.warning) {
+          showSoftWarning(data.warning);
+        }
+
+        if (data && data.ok) {
+          showToast(data.message || 'Tersimpan.');
+        } else {
+          showToast((data && data.error) || 'Gagal menyimpan perubahan.');
+        }
+        return data;
+      } catch (err) {
+        showToast('Koneksi gagal. Periksa internet lalu coba lagi.');
+        return null;
+      } finally {
+        isMutating = false;
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = oldText;
+        }
+      }
+    }
+
+    async function manualRefresh() {
+      await fetchQueue(true);
+    }
+
+    // =========================================================
+    // 3. HELPERS UI & DATA
+    // =========================================================
+    function getPlayer(id) {
+      return state.players.find(p => p.id === id) || null;
+    }
+
+    function getCourt(id) {
+      return state.courts.find(c => c.id === id) || null;
+    }
+
+    function levelPillClass(lvl) {
+      if (lvl === 'L1') return 'pill-l1';
+      if (lvl === 'L2') return 'pill-l2';
+      if (lvl === 'L3') return 'pill-l3';
+      if (lvl === 'L4') return 'pill-l4';
+      return 'pill-l2';
+    }
+
+    function formatTimer(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function waitMinutes(p) {
+      if (!p || !p.waitingSince) return 0;
+      return Math.max(0, Math.floor((serverNowMs() - p.waitingSince) / 60000));
+    }
+
+    function getWaitingSorted() {
+      const arr = state.players.filter(p => p.status === 'waiting');
+      if (!isAdmin) return arr;
+      return arr.sort((a, b) => {
+        const pa = Number(a.playCount || 0);
+        const pb = Number(b.playCount || 0);
+        if (pa !== pb) return pa - pb;
+        return (a.waitingSince || 0) - (b.waitingSince || 0);
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function showSoftWarning(msg) {
+      document.getElementById('softWarningText').textContent = msg;
+      document.getElementById('softWarningBanner').classList.add('show');
+    }
+
+    function dismissSoftWarning() {
+      document.getElementById('softWarningBanner').classList.remove('show');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // =========================================================
+    // 4. LOGIN ADMIN, NAV TAB & RESET
+    // =========================================================
+    function handleAdminButton() {
+      if (isAdmin) {
+        forceExitAdmin('Keluar dari Mode Admin');
+        fetchQueue(true);
+      } else {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinError').style.display = 'none';
+        openModal('pinModal');
+        setTimeout(() => document.getElementById('pinInput').focus(), 80);
+      }
+    }
+
+    function forceExitAdmin(toastMsg) {
+      isAdmin = false;
+      adminPin = '';
+      dbMembers = [];
+      try { sessionStorage.removeItem(SESSION_PIN_KEY); } catch (e) {}
+      dismissSoftWarning();
+      syncAdminUi();
+      state.players = state.players
+        .filter(p => p.status !== 'unarrived')
+        .map(p => ({ id: p.id, name: p.name, status: p.status }));
+      renderAll();
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    async function confirmAdminPin() {
+      if (!isApiConfigured()) {
+        showToast('URL Web App Apps Script belum dipasang.');
+        return;
+      }
+      const val = document.getElementById('pinInput').value.trim();
+      const errEl = document.getElementById('pinError');
+      const btn = document.getElementById('btnPinSubmit');
+      if (!val) {
+        errEl.style.display = 'block';
+        return;
+      }
+
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'verifyPin', pin: val })
+        });
+        const data = await res.json();
+
+        if (data && data.ok && data.isAdmin) {
+          isAdmin = true;
+          adminPin = val;
+          dbMembers = Array.isArray(data.members) ? data.members : [];
+          try { sessionStorage.setItem(SESSION_PIN_KEY, val); } catch (e) {}
+          closeModal('pinModal');
+          syncAdminUi();
+          applyServerPayload(data);
+          showToast('Mode Admin aktif');
+        } else {
+          errEl.textContent = (data && data.error) || 'PIN salah. Silakan coba lagi.';
+          errEl.style.display = 'block';
+        }
+      } catch (err) {
+        errEl.textContent = 'Gagal terhubung ke server.';
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk Admin';
+      }
+    }
+
+    function syncAdminUi() {
+      const indicator = document.getElementById('modeIndicator');
+      const btn = document.getElementById('btnToggleAdmin');
+      const panel = document.getElementById('adminPanel');
+      const unarrivedSec = document.getElementById('unarrivedSection');
+      const btnAddRest = document.getElementById('btnAddRest');
+
+      if (isAdmin) {
+        indicator.textContent = 'Mode Admin aktif';
+        indicator.classList.add('admin');
+        btn.textContent = 'Keluar Admin';
+        btn.className = 'btn btn-outline btn-sm';
+        panel.classList.remove('hidden');
+        unarrivedSec.classList.remove('hidden');
+        btnAddRest.classList.remove('hidden');
+      } else {
+        indicator.textContent = 'Tampilan Peserta';
+        indicator.classList.remove('admin');
+        btn.textContent = 'Mode Admin';
+        btn.className = 'btn btn-primary btn-sm';
+        panel.classList.add('hidden');
+        unarrivedSec.classList.add('hidden');
+        btnAddRest.classList.add('hidden');
+      }
+    }
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      document.getElementById('navBoard').classList.toggle('active', tab === 'board');
+      document.getElementById('navHistory').classList.toggle('active', tab === 'history');
+      document.getElementById('boardView').classList.toggle('hidden', tab !== 'board');
+      document.getElementById('historyView').classList.toggle('hidden', tab !== 'history');
+      renderHistory();
+    }
+
+    async function confirmResetSession() {
+      const btn = document.getElementById('btnConfirmReset');
+      const res = await postAdminAction({ action: 'resetSession' }, btn);
+      if (res && res.ok) {
+        dismissSoftWarning();
+        closeModal('resetModal');
+      }
+    }
+
+    // =========================================================
+    // 5. EDIT NAMA LAPANGAN (VIA IKON PENSIL)
+    // =========================================================
+    function openRenameCourtModal(courtId) {
+      const court = getCourt(courtId);
+      if (!court) return;
+      renameTargetCourtId = courtId;
+      document.getElementById('renameCourtTitle').textContent = `Ubah Nama Lapangan ${courtId}`;
+      document.getElementById('renameCourtInput').value = court.name;
+      document.getElementById('renameCourtError').style.display = 'none';
+      openModal('renameCourtModal');
+      setTimeout(() => document.getElementById('renameCourtInput').focus(), 80);
+    }
+
+    async function confirmRenameCourt() {
+      const val = document.getElementById('renameCourtInput').value.trim();
+      if (!val) {
+        document.getElementById('renameCourtError').style.display = 'block';
+        return;
+      }
+      const btn = document.getElementById('btnRenameSave');
+      const res = await postAdminAction({ action: 'renameCourt', court_id: renameTargetCourtId, name: val }, btn);
+      if (res && res.ok) {
+        closeModal('renameCourtModal');
+      }
+    }
+
+    // =========================================================
+    // 6. RENDERING
+    // =========================================================
+    function renderAll() {
+      renderCourtCard(state.courts[0], 'court1Card');
+      renderCourtCard(state.courts[1], 'court2Card');
+      renderNextCard(1, 'next1Card');
+      renderNextCard(2, 'next2Card');
+      renderWaiting();
+      renderResting();
+      renderUnarrived();
+      renderHistory();
+    }
+
+    function courtSvgMarkup() {
+      return `
+        <svg class="court-lines-svg" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="10" y="10" width="380" height="200" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="3" />
+          <line x1="10" y1="28" x2="390" y2="28" stroke="rgba(255,255,255,0.8)" stroke-width="2" />
+          <line x1="10" y1="192" x2="390" y2="192" stroke="rgba(255,255,255,0.8)" stroke-width="2" />
+          <line x1="34" y1="10" x2="34" y2="210" stroke="rgba(255,255,255,0.8)" stroke-width="2" />
+          <line x1="366" y1="10" x2="366" y2="210" stroke="rgba(255,255,255,0.8)" stroke-width="2" />
+          <line x1="140" y1="10" x2="140" y2="210" stroke="rgba(255,255,255,0.85)" stroke-width="2" />
+          <line x1="260" y1="10" x2="260" y2="210" stroke="rgba(255,255,255,0.85)" stroke-width="2" />
+          <line x1="10" y1="110" x2="140" y2="110" stroke="rgba(255,255,255,0.8)" stroke-width="2" />
+          <line x1="260" y1="110" x2="390" y2="110" stroke="rgba(255,255,255,0.8)" stroke-width="2" />
+          <line x1="200" y1="4" x2="200" y2="216" stroke="rgba(255,255,255,0.96)" stroke-width="3.5" stroke-dasharray="7 5" />
+        </svg>
+      `;
+    }
+
+    function adminMetaHtml(p) {
+      if (!isAdmin || !p || !p.level) return '';
+      const lvl = `<span class="pill ${levelPillClass(p.level)}">${escapeHtml(p.level)}</span>`;
+      const guest = p.isGuest ? `<span class="pill pill-guest">Tamu</span>` : '';
+      const count = `<span class="pill pill-play">#${Number(p.playCount || 0)}</span>`;
+      return `<div class="player-meta">${lvl}${guest}${count}</div>`;
+    }
+
+    function editPencilSvg() {
+      return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path></svg>`;
+    }
+
+    function renderCourtCard(court, elId) {
+      const el = document.getElementById(elId);
+      if (!el || !court) return;
+
+      let badgeHtml = `<span class="status-badge status-idle">Kosong</span>`;
+      if (court.status === 'playing') {
+        badgeHtml = `<span class="status-badge status-live"><span class="pulse-dot"></span>Sedang Main</span>`;
+      } else if (court.status === 'ready') {
+        badgeHtml = `<span class="status-badge status-ready">Siap Dimulai</span>`;
+      }
+
+      const elapsedSec = court.status === 'playing' && court.startedAt ? (serverNowMs() - court.startedAt) / 1000 : 0;
+      const timerHtml = court.status === 'playing'
+        ? `<span class="timer-badge" id="timer_court_${court.id}">${formatTimer(elapsedSec)}</span>`
+        : '';
+
+      const editBtnHtml = isAdmin
+        ? `<button type="button" class="icon-edit-btn" title="Edit nama lapangan" aria-label="Edit nama lapangan" onclick="openRenameCourtModal(${court.id})">${editPencilSvg()}</button>`
+        : '';
+
+      const slotHtml = (idx) => {
+        const pid = court.slots[idx];
+        const p = pid ? getPlayer(pid) : null;
+        if (!p) return `<div class="player-tile empty">Kosong</div>`;
+        if (isAdmin) {
+          return `
+            <button type="button" class="player-tile clickable" data-pid="${escapeHtml(p.id)}" onclick="openPlayerModal(this.dataset.pid)">
+              <span class="player-name">${escapeHtml(p.name)}</span>
+              ${adminMetaHtml(p)}
+            </button>
+          `;
+        }
+        return `<div class="player-tile"><span class="player-name">${escapeHtml(p.name)}</span></div>`;
+      };
+
+      let actionsHtml = '';
+      if (isAdmin) {
+        if (court.status === 'empty') {
+          const hasNext1 = state.next1.some(Boolean);
+          actionsHtml = `
+            <div class="court-actions">
+              <button type="button" class="btn btn-soft" onclick="postAdminAction({ action: 'autoFillCourt', court_id: ${court.id} }, this)">Pilihkan</button>
+              <button type="button" class="btn btn-primary" ${!hasNext1 ? 'disabled' : ''} onclick="postAdminAction({ action: 'loadNext1ToCourt', court_id: ${court.id} }, this)">Tarik Siap Masuk 1</button>
+            </div>
+          `;
+        } else if (court.status === 'ready') {
+          actionsHtml = `
+            <div class="court-actions">
+              <button type="button" class="btn btn-primary" onclick="postAdminAction({ action: 'startCourt', court_id: ${court.id} }, this)">Mulai Main</button>
+              <button type="button" class="btn btn-outline" onclick="postAdminAction({ action: 'clearCourtToWaiting', court_id: ${court.id} }, this)">Kembalikan</button>
+            </div>
+          `;
+        } else {
+          actionsHtml = `
+            <div class="court-actions">
+              <button type="button" class="btn btn-amber" onclick="postAdminAction({ action: 'finishCourt', court_id: ${court.id} }, this)">Selesai</button>
+            </div>
+          `;
+        }
+      }
+
+      el.innerHTML = `
+        <div class="court-head">
+          <div class="court-name-row">
+            <h2 class="court-name">${escapeHtml(court.name)}</h2>
+            ${editBtnHtml}
+            ${badgeHtml}
+          </div>
+          ${timerHtml}
+        </div>
+        <div class="badminton-court">
+          ${courtSvgMarkup()}
+          <div class="court-teams">
+            <div class="team-col">
+              ${slotHtml(0)}
+              ${slotHtml(1)}
+            </div>
+            <div class="team-col">
+              ${slotHtml(2)}
+              ${slotHtml(3)}
+            </div>
+          </div>
+        </div>
+        ${actionsHtml}
+      `;
+    }
+
+    function renderNextCard(num, elId) {
+      const el = document.getElementById(elId);
+      const arr = num === 1 ? state.next1 : state.next2;
+      const title = num === 1 ? 'Siap Masuk 1' : 'Siap Masuk 2';
+      const hasAny = arr.some(Boolean);
+
+      const slotHtml = (idx) => {
+        const pid = arr[idx];
+        const p = pid ? getPlayer(pid) : null;
+        if (!p) return `<div class="mini-slot empty">Kosong</div>`;
+        if (isAdmin) {
+          return `
+            <button type="button" class="mini-slot clickable" data-pid="${escapeHtml(p.id)}" onclick="openPlayerModal(this.dataset.pid)">
+              <span class="mini-name">${escapeHtml(p.name)}</span>
+              ${adminMetaHtml(p)}
+            </button>
+          `;
+        }
+        return `<div class="mini-slot"><span class="mini-name">${escapeHtml(p.name)}</span></div>`;
+      };
+
+      let actionsHtml = '';
+      if (isAdmin) {
+        if (num === 1) {
+          const c1Empty = state.courts[0].status === 'empty';
+          const c2Empty = state.courts[1].status === 'empty';
+          actionsHtml = `
+            <div class="next-actions">
+              <button type="button" class="btn btn-soft btn-sm" onclick="postAdminAction({ action: 'autoFillNext', next_num: 1 }, this)">Pilihkan</button>
+              <button type="button" class="btn btn-primary btn-sm" ${!(hasAny && c1Empty) ? 'disabled' : ''} onclick="postAdminAction({ action: 'loadNext1ToCourt', court_id: 1 }, this)">Masuk ke ${escapeHtml(state.courts[0].name)}</button>
+              <button type="button" class="btn btn-primary btn-sm" ${!(hasAny && c2Empty) ? 'disabled' : ''} onclick="postAdminAction({ action: 'loadNext1ToCourt', court_id: 2 }, this)">Masuk ke ${escapeHtml(state.courts[1].name)}</button>
+            </div>
+          `;
+        } else {
+          const next1Empty = !state.next1.some(Boolean);
+          actionsHtml = `
+            <div class="next-actions">
+              <button type="button" class="btn btn-soft btn-sm" onclick="postAdminAction({ action: 'autoFillNext', next_num: 2 }, this)">Pilihkan</button>
+              <button type="button" class="btn btn-primary btn-sm" ${!(hasAny && next1Empty) ? 'disabled' : ''} onclick="postAdminAction({ action: 'promoteNext2To1' }, this)">Naikkan ke Siap Masuk 1</button>
+            </div>
+          `;
+        }
+      }
+
+      el.innerHTML = `
+        <div class="next-head">
+          <div class="next-title">${title}</div>
+        </div>
+        <div class="mini-court">
+          <div class="mini-team">
+            ${slotHtml(0)}
+            ${slotHtml(1)}
+          </div>
+          <div class="vs-pill">VS</div>
+          <div class="mini-team">
+            ${slotHtml(2)}
+            ${slotHtml(3)}
+          </div>
+        </div>
+        ${actionsHtml}
+      `;
+    }
+
+    function renderWaiting() {
+      const grid = document.getElementById('waitingGrid');
+      const waiting = getWaitingSorted();
+      document.getElementById('waitingCountLabel').textContent = waiting.length ? `(${waiting.length})` : '';
+
+      if (!waiting.length) {
+        grid.innerHTML = `<div class="empty-text">Tidak ada pemain di Antrean Tunggu.</div>`;
+        return;
+      }
+
+      grid.innerHTML = waiting.map(p => {
+        if (isAdmin) {
+          const wMin = waitMinutes(p);
+          return `
+            <button type="button" class="wait-card clickable" data-pid="${escapeHtml(p.id)}" onclick="openPlayerModal(this.dataset.pid)">
+              <span class="wait-name">${escapeHtml(p.name)}</span>
+              <div class="wait-meta">
+                <span class="pill ${levelPillClass(p.level)}">${escapeHtml(p.level || 'L2')}</span>
+                ${p.isGuest ? '<span class="pill pill-guest">Tamu</span>' : ''}
+                <span class="pill pill-play">#${Number(p.playCount || 0)}</span>
+                <span>${wMin} mnt</span>
+              </div>
+            </button>
+          `;
+        }
+        return `<div class="wait-card"><span class="wait-name">${escapeHtml(p.name)}</span></div>`;
+      }).join('');
+    }
+
+    function renderResting() {
+      const listEl = document.getElementById('restingList');
+      const resting = state.players.filter(p => p.status === 'resting');
+      if (!resting.length) {
+        listEl.innerHTML = `<div class="empty-text">Tidak ada pemain yang sedang istirahat.</div>`;
+        return;
+      }
+      listEl.innerHTML = resting.map(p => {
+        if (isAdmin) {
+          return `
+            <button type="button" class="rest-chip clickable" data-pid="${escapeHtml(p.id)}" onclick="openPlayerModal(this.dataset.pid)">
+              <span>${escapeHtml(p.name)}</span>
+              <span class="pill ${levelPillClass(p.level)}">${escapeHtml(p.level || 'L2')}</span>
+              ${p.isGuest ? '<span class="pill pill-guest">Tamu</span>' : ''}
+            </button>
+          `;
+        }
+        return `<div class="rest-chip"><span>${escapeHtml(p.name)}</span></div>`;
+      }).join('');
+    }
+
+    function renderUnarrived() {
+      const listEl = document.getElementById('unarrivedList');
+      if (!isAdmin) {
+        listEl.innerHTML = '';
+        return;
+      }
+      const unarrived = state.players.filter(p => p.status === 'unarrived');
+      if (!unarrived.length) {
+        listEl.innerHTML = `<div class="empty-text">Semua pemain sudah datang.</div>`;
+        return;
+      }
+      listEl.innerHTML = unarrived.map(p => `
+        <div class="unarrived-chip">
+          <span>${escapeHtml(p.name)}</span>
+          <span class="pill ${levelPillClass(p.level)}">${escapeHtml(p.level || 'L2')}</span>
+          ${p.isGuest ? '<span class="pill pill-guest">Tamu</span>' : ''}
+          <button type="button" class="btn btn-primary btn-sm" style="min-height:30px;padding:4px 11px;border-radius:999px;" data-pid="${escapeHtml(p.id)}" onclick="postAdminAction({ action: 'markArrived', player_id: this.dataset.pid }, this)">Datang</button>
+        </div>
+      `).join('');
+    }
+
+    function renderHistory() {
+      const el = document.getElementById('historyList');
+      const history = state.history || [];
+      if (!history.length) {
+        el.innerHTML = `<div class="empty-text">Belum ada riwayat pertandingan selesai.</div>`;
+        return;
+      }
+      el.innerHTML = history.map(h => `
+        <div class="history-item">
+          <div>
+            <div class="history-match">${escapeHtml((h.teamA || ['-']).join(' & '))} <span style="color:var(--text-muted);font-weight:600;">vs</span> ${escapeHtml((h.teamB || ['-']).join(' & '))}</div>
+            <div class="history-meta">${escapeHtml(h.courtName || 'Lapangan')} • Durasi ${formatTimer(h.durationSec || 0)}</div>
+          </div>
+          <div class="history-meta">Selesai ${escapeHtml(h.finishedAt || '-')}</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // 7. TAMBAH MEMBER (AUTOCOMPLETE DB_MEMBERS) / TAMU CUKUP NAMA
+    // =========================================================
+    function renderAutocomplete() {
+      const input = document.getElementById('quickNameInput');
+      const box = document.getElementById('autocompleteBox');
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        box.classList.remove('show');
+        autocompleteMatches = [];
+        return;
+      }
+
+      const existingNames = new Set(state.players.map(p => p.name.toLowerCase()));
+      autocompleteMatches = dbMembers
+        .filter(m => m.name.toLowerCase().includes(q) && !existingNames.has(m.name.toLowerCase()))
+        .slice(0, 8);
+
+      if (!autocompleteMatches.length) {
+        box.innerHTML = `<button type="button" class="ac-item" onclick="handleQuickAddGuest()"><span>+ Tambah "${escapeHtml(input.value.trim())}" sebagai Tamu</span><span class="pill pill-guest">Tamu</span></button>`;
+        box.classList.add('show');
+        return;
+      }
+
+      box.innerHTML = autocompleteMatches.map((m, idx) => `
+        <button type="button" class="ac-item" onclick="addMemberByIndex(${idx})">
+          <span>${escapeHtml(m.name)}</span>
+          <span class="pill ${levelPillClass(m.level)}">${escapeHtml(m.level)}</span>
+        </button>
+      `).join('');
+      box.classList.add('show');
+    }
+
+    function handleQuickInputKey(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleQuickAddGuest();
+      }
+    }
+
+    async function addMemberByIndex(idx) {
+      const m = autocompleteMatches[idx];
+      if (!m) return;
+      document.getElementById('quickNameInput').value = '';
+      document.getElementById('autocompleteBox').classList.remove('show');
+      await postAdminAction({ action: 'addPlayer', name: m.name, level: m.level });
+    }
+
+    async function handleQuickAddGuest() {
+      const input = document.getElementById('quickNameInput');
+      const raw = input.value.trim();
+      if (!raw) return;
+      const btn = document.getElementById('btnQuickAdd');
+      document.getElementById('autocompleteBox').classList.remove('show');
+      const res = await postAdminAction({ action: 'addPlayer', name: raw }, btn);
+      if (res && res.ok) input.value = '';
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.input-wrap')) {
+        const box = document.getElementById('autocompleteBox');
+        if (box) box.classList.remove('show');
+      }
+    });
+
+    // =========================================================
+    // 8. TEMPEL LIST WA (DENGAN MATCHING KE DB_MEMBERS)
+    // =========================================================
+    async function openWaModal() {
+      document.getElementById('waTextarea').value = '';
+      document.getElementById('waPreviewList').innerHTML = '';
+      waCandidates = [];
+      openModal('waModal');
+
+      if (isAdmin && !dbMembers.length) {
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'getMembers', pin: adminPin })
+          });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.members)) {
+            dbMembers = data.members;
+          }
+        } catch (ignore) {}
+      }
+    }
+
+    function parseWaPreview() {
+      const text = document.getElementById('waTextarea').value;
+      const lines = text.split('\n');
+      const existingNames = new Set(state.players.map(p => p.name.toLowerCase()));
+      const seen = new Set();
+      waCandidates = [];
+
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        const m = trimmed.match(/^(?:\d+\s*[.)\-:]|[-•*])\s*(.+)$/);
+        if (!m) return;
+        let clean = m[1].replace(/\(.*?\)|\[.*?\]/g, '').trim();
+        clean = clean.replace(/^(bu|mbak|kak|ibu)\s+/i, '').trim().split(/\s+/)[0];
+        if (!clean || clean.length < 2) return;
+        const key = clean.toLowerCase();
+        if (seen.has(key) || existingNames.has(key)) return;
+        seen.add(key);
+
+        const dbMatch = dbMembers.find(x => x.name.toLowerCase() === key);
+        waCandidates.push({
+          checked: true,
+          name: dbMatch ? dbMatch.name : clean,
+          isGuest: !dbMatch,
+          level: dbMatch ? dbMatch.level : 'L2'
+        });
+      });
+
+      const listEl = document.getElementById('waPreviewList');
+      if (!waCandidates.length) {
+        listEl.innerHTML = `<div class="empty-text" style="padding:6px 0;">Belum ada nama baru bernomor yang terdeteksi.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = waCandidates.map((c, idx) => `
+        <label class="wa-item">
+          <span style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" ${c.checked ? 'checked' : ''} onchange="waCandidates[${idx}].checked = this.checked" />
+            <span>${escapeHtml(c.name)}</span>
+          </span>
+          <span>
+            ${c.isGuest ? '<span class="pill pill-guest">Tamu</span>' : `<span class="pill ${levelPillClass(c.level)}">${escapeHtml(c.level)}</span>`}
+          </span>
+        </label>
+      `).join('');
+    }
+
+    async function importWaList(asArrived) {
+      const selected = waCandidates.filter(c => c.checked).map(c => ({ name: c.name }));
+      if (!selected.length) {
+        showToast('Tidak ada nama baru yang dipilih.');
+        return;
+      }
+      const btn = document.getElementById(asArrived ? 'btnWaArrived' : 'btnWaUnarrived');
+      const res = await postAdminAction({
+        action: 'addBatch',
+        items: selected,
+        as_arrived: asArrived
+      }, btn);
+      if (res && res.ok) {
+        closeModal('waModal');
+      }
+    }
+
+    // =========================================================
+    // 9. MODAL AKSI PEMAIN (TUKAR + PENCARIAN, ISTIRAHAT, LEVEL, HAPUS)
+    // =========================================================
+    function findPlayerLocation(pid) {
+      for (const c of state.courts) {
+        const idx = c.slots.indexOf(pid);
+        if (idx !== -1) return { type: 'court', courtId: c.id, slotIdx: idx, label: c.name };
+      }
+      let idx = state.next1.indexOf(pid);
+      if (idx !== -1) return { type: 'next', nextNum: 1, slotIdx: idx, label: 'Siap Masuk 1' };
+      idx = state.next2.indexOf(pid);
+      if (idx !== -1) return { type: 'next', nextNum: 2, slotIdx: idx, label: 'Siap Masuk 2' };
+      const p = getPlayer(pid);
+      if (p && p.status === 'resting') return { type: 'resting', label: 'Istirahat' };
+      return { type: 'waiting', label: 'Antrean Tunggu' };
+    }
+
+    function openPlayerModal(pid) {
+      const p = getPlayer(pid);
+      if (!p || !isAdmin) return;
+      activeSwapPlayerId = pid;
+      swapSearchQuery = '';
+      const loc = findPlayerLocation(pid);
+
+      const levelBtns = ['L1', 'L2', 'L3', 'L4'].map(lvl => `
+        <button type="button" class="btn btn-sm ${p.level === lvl ? 'btn-primary' : 'btn-outline'}" data-pid="${escapeHtml(pid)}" data-lvl="${lvl}" onclick="updatePlayerLevel(this.dataset.pid, this.dataset.lvl, this)">${lvl}</button>
+      `).join('');
+
+      document.getElementById('playerModalBody').innerHTML = `
+        <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>${escapeHtml(p.name)}</span>
+          <span class="pill ${levelPillClass(p.level)}">${escapeHtml(p.level || 'L2')}</span>
+          ${p.isGuest ? '<span class="pill pill-guest">Tamu</span>' : ''}
+          <span class="pill pill-play">#${Number(p.playCount || 0)}</span>
+        </h3>
+        <p>Posisi saat ini: <strong>${escapeHtml(loc.label)}</strong></p>
+
+        <div style="font-size:13px;font-weight:800;margin-bottom:4px;">Ubah Level (Khusus Admin)</div>
+        <div class="level-picker">${levelBtns}</div>
+
+        <div style="font-size:13px;font-weight:800;margin-top:14px;">Tukar Posisi dengan Pemain Lain</div>
+        <div class="swap-search-wrap">
+          <span class="swap-search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="swapSearchInput"
+            class="swap-search-input"
+            placeholder="Cari nama pemain atau posisi..."
+            autocomplete="off"
+            oninput="onSwapSearchInput(this.value)"
+          />
+          <button type="button" id="swapSearchClearBtn" class="swap-search-clear" title="Hapus pencarian" aria-label="Hapus pencarian" onclick="clearSwapSearch()">×</button>
+        </div>
+        <div class="swap-search-meta" id="swapSearchMeta"></div>
+        <div class="candidate-list" id="swapCandidateList"></div>
+
+        <div class="modal-actions" style="justify-content:space-between;margin-top:18px;">
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:#fecdd3;" data-pid="${escapeHtml(pid)}" onclick="removePlayerAction(this.dataset.pid, this)">Hapus dari Sesi</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${p.status === 'resting'
+              ? `<button type="button" class="btn btn-primary btn-sm" data-pid="${escapeHtml(pid)}" onclick="toggleRestAction(this.dataset.pid, false, this)">Kembali ke Antrean Tunggu</button>`
+              : `<button type="button" class="btn btn-soft btn-sm" data-pid="${escapeHtml(pid)}" onclick="toggleRestAction(this.dataset.pid, true, this)">Istirahat</button>`
+            }
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('playerModal')">Tutup</button>
+          </div>
+        </div>
+      `;
+      renderSwapCandidates();
+      openModal('playerModal');
+    }
+
+    function onSwapSearchInput(val) {
+      swapSearchQuery = String(val || '');
+      const clearBtn = document.getElementById('swapSearchClearBtn');
+      if (clearBtn) clearBtn.classList.toggle('show', swapSearchQuery.trim().length > 0);
+      renderSwapCandidates();
+    }
+
+    function clearSwapSearch() {
+      swapSearchQuery = '';
+      const input = document.getElementById('swapSearchInput');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      const clearBtn = document.getElementById('swapSearchClearBtn');
+      if (clearBtn) clearBtn.classList.remove('show');
+      renderSwapCandidates();
+    }
+
+    function renderSwapCandidates() {
+      const listEl = document.getElementById('swapCandidateList');
+      const metaEl = document.getElementById('swapSearchMeta');
+      if (!listEl || !activeSwapPlayerId) return;
+
+      const q = swapSearchQuery.trim().toLowerCase();
+      const others = state.players.filter(x => x.id !== activeSwapPlayerId && x.status !== 'unarrived');
+      const filtered = others.filter(o => {
+        if (!q) return true;
+        const oLoc = findPlayerLocation(o.id);
+        return (
+          o.name.toLowerCase().includes(q) ||
+          oLoc.label.toLowerCase().includes(q) ||
+          String(o.level || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (metaEl) {
+        metaEl.textContent = q ? `Menampilkan ${filtered.length} dari ${others.length} pemain` : '';
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="swap-empty-state">
+            <div>Tidak ada pemain yang cocok dengan "<strong>${escapeHtml(swapSearchQuery.trim())}</strong>"</div>
+            <button type="button" class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="clearSwapSearch()">Hapus pencarian</button>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(o => {
+        const oLoc = findPlayerLocation(o.id);
+        return `
+          <button type="button" class="candidate-btn" data-pida="${escapeHtml(activeSwapPlayerId)}" data-pidb="${escapeHtml(o.id)}" onclick="swapPlayersAction(this.dataset.pida, this.dataset.pidb, this)">
+            <span>${escapeHtml(o.name)} <small style="color:var(--text-muted);font-weight:600;">(${escapeHtml(oLoc.label)})</small></span>
+            <span style="display:flex;gap:4px;">
+              <span class="pill ${levelPillClass(o.level)}">${escapeHtml(o.level || 'L2')}</span>
+              ${o.isGuest ? '<span class="pill pill-guest">Tamu</span>' : ''}
+              <span class="pill pill-play">#${Number(o.playCount || 0)}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function swapPlayersAction(pidA, pidB, btn) {
+      const res = await postAdminAction({ action: 'swapPlayers', pid_a: pidA, pid_b: pidB }, btn);
+      if (res && res.ok) closeModal('playerModal');
+    }
+
+    async function toggleRestAction(pid, toRest, btn) {
+      const res = await postAdminAction({ action: 'toggleRest', player_id: pid, to_rest: toRest }, btn);
+      if (res && res.ok) closeModal('playerModal');
+    }
+
+    async function updatePlayerLevel(pid, lvl, btn) {
+      const res = await postAdminAction({ action: 'updateLevel', player_id: pid, level: lvl }, btn);
+      if (res && res.ok) openPlayerModal(pid);
+    }
+
+    async function removePlayerAction(pid, btn) {
+      const res = await postAdminAction({ action: 'removePlayer', player_id: pid }, btn);
+      if (res && res.ok) closeModal('playerModal');
+    }
+
+    // Modal pilih langsung pemain aktif untuk dipindahkan ke Istirahat (+)
+    function openAddRestModal() {
+      if (!isAdmin) return;
+      addRestSearchQuery = '';
+      const input = document.getElementById('addRestSearchInput');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('addRestSearchClearBtn');
+      if (clearBtn) clearBtn.classList.remove('show');
+      renderAddRestCandidates();
+      openModal('addRestModal');
+    }
+
+    function onAddRestSearchInput(val) {
+      addRestSearchQuery = String(val || '');
+      const clearBtn = document.getElementById('addRestSearchClearBtn');
+      if (clearBtn) clearBtn.classList.toggle('show', addRestSearchQuery.trim().length > 0);
+      renderAddRestCandidates();
+    }
+
+    function clearAddRestSearch() {
+      addRestSearchQuery = '';
+      const input = document.getElementById('addRestSearchInput');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      const clearBtn = document.getElementById('addRestSearchClearBtn');
+      if (clearBtn) clearBtn.classList.remove('show');
+      renderAddRestCandidates();
+    }
+
+    function renderAddRestCandidates() {
+      const listEl = document.getElementById('addRestCandidateList');
+      const metaEl = document.getElementById('addRestSearchMeta');
+      if (!listEl) return;
+
+      const statusOrder = { waiting: 0, next2: 1, next1: 2, playing: 3 };
+      const q = addRestSearchQuery.trim().toLowerCase();
+      const eligible = state.players
+        .filter(p => p.status !== 'resting' && p.status !== 'unarrived')
+        .sort((a, b) => {
+          const oa = statusOrder[a.status] ?? 9;
+          const ob = statusOrder[b.status] ?? 9;
+          if (oa !== ob) return oa - ob;
+          return a.name.localeCompare(b.name, 'id');
+        });
+
+      const filtered = eligible.filter(p => {
+        if (!q) return true;
+        const loc = findPlayerLocation(p.id);
+        return (
+          p.name.toLowerCase().includes(q) ||
+          loc.label.toLowerCase().includes(q) ||
+          String(p.level || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (metaEl) {
+        metaEl.textContent = q ? `Menampilkan ${filtered.length} dari ${eligible.length} pemain` : '';
+      }
+
+      if (!eligible.length) {
+        listEl.innerHTML = `<div class="swap-empty-state">Semua pemain aktif sudah berada di Istirahat.</div>`;
+        return;
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="swap-empty-state">
+            <div>Tidak ada pemain yang cocok dengan "<strong>${escapeHtml(addRestSearchQuery.trim())}</strong>"</div>
+            <button type="button" class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="clearAddRestSearch()">Hapus pencarian</button>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => {
+        const loc = findPlayerLocation(p.id);
+        return `
+          <button type="button" class="candidate-btn" data-pid="${escapeHtml(p.id)}" onclick="addPlayerToRest(this.dataset.pid, this)">
+            <span>${escapeHtml(p.name)} <small style="color:var(--text-muted);font-weight:600;">(${escapeHtml(loc.label)})</small></span>
+            <span style="display:flex;gap:4px;">
+              <span class="pill ${levelPillClass(p.level)}">${escapeHtml(p.level || 'L2')}</span>
+              ${p.isGuest ? '<span class="pill pill-guest">Tamu</span>' : ''}
+              <span class="pill pill-play">#${Number(p.playCount || 0)}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function addPlayerToRest(pid, btn) {
+      const res = await postAdminAction({ action: 'toggleRest', player_id: pid, to_rest: true }, btn);
+      if (res && res.ok) closeModal('addRestModal');
+    }
+
+    // =========================================================
+    // 10. ADAPTIVE POLLING, LIVE TIMER & BOOT
+    // =========================================================
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          fetchQueue(false);
+        }
+      }, POLL_INTERVAL_MS);
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        fetchQueue(false);
+      }
+    });
+
+    async function initApp() {
+      syncAdminUi();
+      renderAll();
+
+      if (!isApiConfigured()) {
+        document.getElementById('setupBanner').classList.add('show');
+        setSyncStatus('err', 'URL API belum dipasang');
+        return;
+      }
+
+      let savedPin = '';
+      try { savedPin = sessionStorage.getItem(SESSION_PIN_KEY) || ''; } catch (e) {}
+
+      if (savedPin) {
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'verifyPin', pin: savedPin })
+          });
+          const data = await res.json();
+          if (data && data.ok && data.isAdmin) {
+            isAdmin = true;
+            adminPin = savedPin;
+            dbMembers = Array.isArray(data.members) ? data.members : [];
+            syncAdminUi();
+            applyServerPayload(data);
+          } else {
+            try { sessionStorage.removeItem(SESSION_PIN_KEY); } catch (e) {}
+            await fetchQueue(false);
+          }
+        } catch (err) {
+          await fetchQueue(false);
+        }
+      } else {
+        await fetchQueue(false);
+      }
+
+      startPolling();
+
+      setInterval(() => {
+        if (!state || !Array.isArray(state.courts)) return;
+        state.courts.forEach(c => {
+          if (c && c.status === 'playing' && c.startedAt) {
+            const el = document.getElementById(`timer_court_${c.id}`);
+            if (el) el.textContent = formatTimer((serverNowMs() - c.startedAt) / 1000);
+          }
+        });
+      }, 1000);
+    }
+
+    initApp();
+  </script>
 </body>
 </html>
