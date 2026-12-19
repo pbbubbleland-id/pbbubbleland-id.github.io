@@ -1,15 +1,32 @@
-const CACHE_NAME = 'pb-bubble-land-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './logo.jpg'];
+// Naikkan versi setiap kali file app berubah.
+const CACHE = 'bubble-land-v2-6';
+const FILE = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/config.js', 'js/app.js', 'js/admin.js', 'js/rotasi.js',
+  'icons/icon-192.png', 'icons/icon-512.png'];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x))))
+      .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.url.includes('script.google.com')) return;
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+// Utamakan versi terbaru dari internet, pakai simpanan hanya saat offline.
+// Data dari Apps Script tidak pernah disimpan di sini.
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(e.request).then((r) => {
+      if (r.ok) {
+        const salinan = r.clone();
+        e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, salinan)));
+      }
+      return r;
+    }).catch(() => caches.match(e.request).then((r) => r || (e.request.mode === 'navigate' ? caches.match('./') : Response.error())))
   );
 });
