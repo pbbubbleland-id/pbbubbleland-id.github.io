@@ -150,7 +150,7 @@ function gambar() {
 }
 
 async function ke(hal) {
-  if (hal === 'rotasi' && S.hal !== 'rotasi') S.dari = ['tiket', 'profil'].includes(S.hal) ? S.hal : 'jadwal';
+  if (hal === 'rotasi' && S.hal !== 'rotasi') S.dari = ['tiket', 'profil', 'admin'].includes(S.hal) ? S.hal : 'jadwal';
   S.hal = hal;
   gambar();
   window.scrollTo(0, 0);
@@ -322,6 +322,7 @@ const KLIK = {
       const i = urutan.indexOf(S.langkah);
       return i > 0 ? KLIK.langkah({ dataset: { id: urutan[i - 1] } }) : ke('jadwal');
     }
+    if (S.hal === 'rotasi' && S.dari === 'admin' && tokenAdmin) return KLIK.adminBuka();
     return ke(S.hal === 'rotasi' ? S.dari || 'jadwal' : 'jadwal');
   },
   async keKirim() {

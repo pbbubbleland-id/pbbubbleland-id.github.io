@@ -66,11 +66,13 @@ function kotakPemain(p, tempat, posisi, menit) {
     : `<div class="orang${cocokCari(p.nama)}" data-nama="${h(kunciNama(p.nama))}">${fotoMini(p)}${h(p.nama)}${p.level ? `<span class="ket">${lencanaLevel(p.level, p.cek)}</span>` : ''}</div>`;
 }// Kiri = Tim A (posisi 1-2), kanan = Tim B (posisi 3-4).
 const empatKotak = (slot, tempat) => [0, 2, 1, 3].map((i) => kotakPemain(slot[i], tempat, i + 1)).join('');
-const tombolRot = (nama, label, data = '', kelas = 'polos', mati = false) => `<button class="btn kecil ${kelas}" data-a="rotPerintah" data-id="${nama}" ${data} ${mati ? 'disabled' : ''}>${label}</button>`;
+const tombolRot = (nama, label, data = '', kelas = 'polos', mati = false) => `<button class="btn kecil ${kelas || 'utama'}" data-a="rotPerintah" data-id="${nama}" ${data} ${mati ? 'disabled' : ''}>${label}</button>`;
 
 function halRotasi() {
   const d = R.data, pic = !!tokenAdmin, jadwal = S.publik?.jadwal;
-  const kepala = pic ? `<div class="judul baris"><h1>Antrean &amp; Rotasi Lapangan</h1><button class="btn polos kecil" data-a="ke" data-id="rotasi">Muat ulang</button></div>` : '';
+  // PIC selalu punya jalan balik ke Panel Admin, baik datang dari Panel Admin maupun dari halaman member.
+  const kepala = pic ? `<button class="btn garis penuh kembali-admin" data-a="adminBuka">← Kembali ke Panel Admin</button>
+    <div class="kop-admin"><div><h1>Antrean &amp; Rotasi Lapangan</h1><small>Atur giliran main tiap lapangan</small></div><div class="aksi"><button class="btn garis kecil" data-a="ke" data-id="rotasi">↻ Muat ulang</button></div></div>` : '';
   if (!jadwal) return kepala + memuat();
   if (!jadwal.length) return kepala + kosong('Belum ada jadwal aktif.');
   return `${kepala}${jadwal.length === 1 ? '' : `<label>Jadwal<select data-c="rotSesi">${opsi(jadwal.map((s) => [s.id, `${tglPendek(s.tanggal)} · ${s.judul}`]), R.sesi)}</select></label>`}
@@ -114,7 +116,7 @@ function papanPeserta(d) {
 function papanAntrean(d, pic) {
   if (!pic) return papanPeserta(d);
   const ada1 = d.siap1.some(Boolean), ada2 = d.siap2.some(Boolean);
-  return `${pic ? `<div class="aksi" style="margin:0 0 12px"><button class="btn kecil" data-a="rotTambah">+ Peserta</button><button class="btn polos kecil" data-a="rotWa">Tempel List WA</button>${tombolRot('tambahLapangan', '+ Lapangan')}</div>` : ''}
+  return `${pic ? `<div class="alat-pic"><button class="btn garis kecil" data-a="rotTambah">+ Peserta</button><button class="btn garis kecil" data-a="rotWa">📋 List WA</button>${tombolRot('tambahLapangan', '+ Lapangan', '', 'garis')}</div>` : ''}
     ${ketLevel()}<div class="dua">${d.lapangan.map((c, i) => kartuLapangan(c, pic, ada1, i > 0 && i === d.lapangan.length - 1)).join('')}</div>
     <div class="dua">
       <section class="kartu"><h3>Siap Masuk 1</h3><div class="siap">${empatKotak(d.siap1, 'SIAP_1')}</div>
