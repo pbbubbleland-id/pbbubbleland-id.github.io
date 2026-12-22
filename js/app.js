@@ -432,8 +432,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 
 // Link khusus admin (/admin) membuka halaman PIN. Member tidak pernah melihat tombolnya.
 window.addEventListener('DOMContentLoaded', () => {
-  if (new URLSearchParams(location.search).has('admin')) {
+  const q = new URLSearchParams(location.search);
+  if (q.has('admin')) {
     history.replaceState(null, '', location.pathname);
     KLIK.adminBuka();
+  } else if (q.has('giliran')) { // link lama Antrean 2.0 (antrean.html) diarahkan ke sini
+    history.replaceState(null, '', location.pathname);
+    ke('rotasi');
   } else ke('jadwal');
 });
