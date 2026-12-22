@@ -93,7 +93,7 @@ const ISI_ADMIN = {
     const a = A.data.pengaturan;
     const isian = (k, label) => `<label>${label}<input name="${k}" value="${h(a[k])}" ${k === 'SALDO_AWAL' ? 'inputmode="numeric"' : ''}></label>`;
     return `<section class="kartu"><div class="baris"><h2>Lokasi</h2><button class="btn kecil" data-a="admLokasi">+ Lokasi</button></div><div class="daftar">${A.data.lokasi.map((l) => `<div class="baris"><div><strong>${h(l.nama)}</strong> ${l.aktif ? '' : '<span class="lencana">Nonaktif</span>'}<br><small>${h(l.alamat || 'Alamat belum diisi')}</small></div><button class="btn polos kecil" data-a="admLokasi" data-id="${h(l.id)}">Ubah</button></div>`).join('')}</div></section>
-      <form class="kartu" data-f="admAturan"><h2>Pembayaran</h2><br>${isian('BANK_NAMA', 'Nama bank')}${isian('BANK_REKENING', 'Nomor rekening')}${isian('BANK_ATAS_NAMA', 'Atas nama')}${isian('SALDO_AWAL', 'Saldo kas awal (Rp)')}${isian('KEBIJAKAN', 'Kebijakan pembatalan')}
+      <form class="kartu" data-f="admAturan"><h2>Pembayaran</h2><br>${isian('BANK_NAMA', 'Nama bank')}${isian('BANK_REKENING', 'Nomor rekening')}${isian('BANK_ATAS_NAMA', 'Atas nama')}${isian('SALDO_AWAL', 'Saldo kas awal (Rp)')}${isian('KEBIJAKAN', 'Teks kotak centang sebelum kirim')}${isian('WA_ADMIN', 'Nomor WA admin (tombol Hubungi Admin & Lupa PIN)')}
       <button class="btn utama penuh">Simpan pengaturan</button></form>`;
   },
 };
@@ -187,7 +187,13 @@ Object.assign(KLIK, {
     const m = A.data.member.find((x) => x.id === b.dataset.id);
     bukaDialog(`<form data-f="admSkill" data-id="${h(m.id)}"><h2>${h(m.nama)}</h2><p class="redup">${h(m.lengkap)} · ${h(m.wa)}</p><label>Level terverifikasi<select name="level">${opsi(LEVEL_MAIN, m.level)}</select></label>
       <label>Prioritas sparing<select name="sparing">${opsi(denganNilai([['', 'Belum ditentukan'], 'Tim Inti Sparing', 'Cadangan'], m.sparing), m.sparing)}</select></label>
-      <label>Catatan gaya main<textarea name="gaya" rows="3" maxlength="300">${h(m.gaya)}</textarea></label><button class="btn utama penuh">Simpan verifikasi</button></form>`);
+      <label>Catatan gaya main<textarea name="gaya" rows="3" maxlength="300">${h(m.gaya)}</textarea></label><button class="btn utama penuh">Simpan verifikasi</button></form>
+      <div class="pin-member"><strong>PIN profil member</strong><p class="redup">${m.adaPin ? 'Sudah punya PIN. Kalau dia lupa PIN, reset di sini lalu minta dia membuat PIN baru di menu Profil.' : 'Belum punya PIN. Member membuatnya sendiri saat pertama buka Profil.'}</p>
+      ${m.adaPin ? `<button type="button" class="btn merah penuh" data-a="admResetPin" data-id="${h(m.id)}">Reset PIN</button>` : ''}</div>`);
+  },
+  admResetPin(b) {
+    const m = A.data.member.find((x) => x.id === b.dataset.id);
+    if (confirm(`Reset PIN profil ${m.nama}? Dia perlu membuat PIN baru saat buka Profil.`)) return kerjakan(b, () => ubahAdmin('adminResetPin', { memberId: m.id }, 'PIN sudah di-reset.'));
   },
 });
 

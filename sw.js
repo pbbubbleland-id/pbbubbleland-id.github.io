@@ -1,6 +1,6 @@
 // Naikkan versi setiap kali file app berubah.
-const CACHE = 'bubble-land-v2-7';
-const FILE = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/config.js', 'js/app.js', 'js/admin.js', 'js/rotasi.js',
+const CACHE = 'bubble-land-v2-16';
+const FILE = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/config.js', 'js/app.js', 'js/admin.js', 'js/rotasi.js', 'js/profil.js',
   'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

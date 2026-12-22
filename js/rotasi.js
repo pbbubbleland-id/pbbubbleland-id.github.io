@@ -1,6 +1,6 @@
 'use strict';
 // Halaman Rotasi Lapangan, konsepnya mengikuti Antrean 2.0.
-// Peserta hanya melihat nama. PIC yang sudah memasukkan PIN melihat level dan jumlah main, serta bisa mengatur.
+// Peserta melihat nama dan kode level yang sudah diverifikasi. PIC yang sudah memasukkan PIN juga melihat jumlah main dan lama tunggu, serta bisa mengatur.
 
 const R = { sesi: '', data: null, tab: 'papan', selisih: 0, versi: 0, peringatan: '', wa: [] };
 
@@ -42,13 +42,22 @@ async function perintah(nama, data = {}) {
 const duaAngka = (n) => String(n).padStart(2, '0');
 const durasi = (detik) => { const d = Math.max(0, Math.floor(detik)); return `${duaAngka(Math.floor(d / 60))}:${duaAngka(d % 60)}`; };
 const berjalan = (mulai) => durasi((Date.now() + R.selisih - mulai) / 1000);
-const lencanaLevel = (n) => `<span class="lencana ${['', '', 'hijau', 'kuning', 'merah'][n]}">L${n}</span>`;
-const ketPemain = (p, menit) => `<span class="ket">${lencanaLevel(p.level)}<span>${p.main}x main</span>${menit && p.sejak ? `<span>${Math.max(0, Math.floor((Date.now() + R.selisih - p.sejak) / 60000))} mnt</span>` : ''}</span>`;
+/** Kode level hanya tampil kalau sudah diverifikasi admin, untuk peserta maupun PIC. Yang belum diverifikasi cukup nama. */
+const lencanaLevel = (n, cek = true) => (n && cek ? `<span class="lencana ${['', '', 'hijau', 'kuning', 'merah'][n]}" title="Level sudah diverifikasi admin">L${n}</span>` : '');
+const ketLevel = () => '<p class="redup ket-level">Kode <span class="lencana">L1</span> sampai <span class="lencana">L4</span> = level yang sudah diverifikasi admin</p>';
+
+/** Lapangan ganda tampak atas, ukuran asli 13,4 x 6,1 m: garis luar, garis samping tunggal, servis pendek, servis panjang ganda, dan garis tengah. */
+const GARIS_LAPANGAN = `<svg class="garis" viewBox="0 0 13.4 6.1" preserveAspectRatio="none" aria-hidden="true"><g>
+  <rect x="0" y="0" width="13.4" height="6.1"/><line x1="0" y1="0.46" x2="13.4" y2="0.46"/><line x1="0" y1="5.64" x2="13.4" y2="5.64"/>
+  <line x1="0.76" y1="0" x2="0.76" y2="6.1"/><line x1="12.64" y1="0" x2="12.64" y2="6.1"/>
+  <line x1="4.72" y1="0" x2="4.72" y2="6.1"/><line x1="8.68" y1="0" x2="8.68" y2="6.1"/>
+  <line x1="0" y1="3.05" x2="4.72" y2="3.05"/><line x1="8.68" y1="3.05" x2="13.4" y2="3.05"/></g></svg>`;
+const ketPemain = (p, menit) => `<span class="ket">${lencanaLevel(p.level, p.cek)}<span>${p.main}x main</span>${menit && p.sejak ? `<span>${Math.max(0, Math.floor((Date.now() + R.selisih - p.sejak) / 60000))} mnt</span>` : ''}</span>`;
 
 /** Satu kotak pemain. tempat + posisi hanya dipakai untuk kotak kosong yang bisa diisi PIC. */
 function kotakPemain(p, tempat, posisi, menit) {
   if (!p) return tokenAdmin ? `<button class="orang hampa" data-a="rotIsi" data-id="${h(tempat)}" data-v="${posisi}">+ Isi</button>` : '<div class="orang hampa">Kosong</div>';
-  return tokenAdmin ? `<button class="orang" data-a="rotPemain" data-id="${h(p.id)}">${h(p.nama)}${ketPemain(p, menit)}</button>` : `<div class="orang">${h(p.nama)}</div>`;
+  return tokenAdmin ? `<button class="orang" data-a="rotPemain" data-id="${h(p.id)}">${h(p.nama)}${ketPemain(p, menit)}</button>` : `<div class="orang">${h(p.nama)}${p.level ? `<span class="ket">${lencanaLevel(p.level, p.cek)}</span>` : ''}</div>`;
 }
 // Kiri = Tim A (posisi 1-2), kanan = Tim B (posisi 3-4).
 const empatKotak = (slot, tempat) => [0, 2, 1, 3].map((i) => kotakPemain(slot[i], tempat, i + 1)).join('');
@@ -70,7 +79,7 @@ function halRotasi() {
 function papanPeserta(d) {
   const grup = (judul, ket, slot, tempat) => (slot.some(Boolean) ? `<section class="kartu"><h2>${judul}</h2><p class="redup">${ket}</p><div class="siap">${empatKotak(slot, tempat)}</div></section>` : '');
   const daftar = (judul, ket, orang) => (orang.length ? `<section class="kartu"><h2>${judul} (${orang.length})</h2><p class="redup">${ket}</p><div class="antre">${orang.map((p) => kotakPemain(p)).join('')}</div></section>` : '');
-  return `<div class="dua">${d.lapangan.map((c) => kartuLapangan(c, false)).join('')}</div>
+  return `${ketLevel()}<div class="dua">${d.lapangan.map((c) => kartuLapangan(c, false)).join('')}</div>
     ${grup('Main berikutnya', 'Siap-siap ya, kalian main setelah ini.', d.siap1, 'SIAP_1')}
     ${grup('Setelah itu', 'Giliran kalian sesudah grup di atas.', d.siap2, 'SIAP_2')}
     ${daftar('Masih menunggu', 'Belum dipilih. Tunggu dipanggil PIC.', d.tunggu)}${daftar('Istirahat', 'Bilang ke PIC kalau sudah siap main lagi.', d.istirahat)}`;
@@ -80,7 +89,7 @@ function papanAntrean(d, pic) {
   if (!pic) return papanPeserta(d);
   const ada1 = d.siap1.some(Boolean), ada2 = d.siap2.some(Boolean);
   return `${pic ? `<div class="aksi" style="margin:0 0 12px"><button class="btn kecil" data-a="rotTambah">+ Peserta</button><button class="btn polos kecil" data-a="rotWa">Tempel List WA</button>${tombolRot('tambahLapangan', '+ Lapangan')}</div>` : ''}
-    <div class="dua">${d.lapangan.map((c, i) => kartuLapangan(c, pic, ada1, i > 0 && i === d.lapangan.length - 1)).join('')}</div>
+    ${ketLevel()}<div class="dua">${d.lapangan.map((c, i) => kartuLapangan(c, pic, ada1, i > 0 && i === d.lapangan.length - 1)).join('')}</div>
     <div class="dua">
       <section class="kartu"><h3>Siap Masuk 1</h3><div class="siap">${empatKotak(d.siap1, 'SIAP_1')}</div>
         ${pic ? `<div class="aksi">${tombolRot('pilihkanSiap', 'Pilihkan', 'data-v="1"')}${d.lapangan.filter((c) => !c.slot.some(Boolean)).map((c) => tombolRot('tarikSiap1', `Masuk ke ${h(c.nama)}`, `data-lap="${c.no}"`, '', !ada1)).join('')}</div>` : ''}</section>
@@ -90,19 +99,21 @@ function papanAntrean(d, pic) {
     <section class="kartu"><h3>Antrean Tunggu${d.tunggu.length ? ` (${d.tunggu.length})` : ''}</h3>
       ${d.tunggu.length ? `<div class="antre">${d.tunggu.map((p) => kotakPemain(p, '', 0, true)).join('')}</div>` : '<p class="redup">Tidak ada pemain di Antrean Tunggu.</p>'}</section>
     <section class="kartu"><h3>Istirahat</h3>${d.istirahat.length ? `<div class="antre">${d.istirahat.map((p) => kotakPemain(p)).join('')}</div>` : '<p class="redup">Tidak ada pemain yang sedang istirahat.</p>'}</section>
-    ${pic ? `<section class="kartu"><h3>Belum Datang${d.belum.length ? ` (${d.belum.length})` : ''}</h3><div class="daftar">${d.belum.map((p) => `<div class="baris"><div><strong>${h(p.nama)}</strong> ${lencanaLevel(p.level)} ${p.lunas ? '' : '<span class="lencana kuning">Belum bayar</span>'}</div>
+    ${pic ? `<section class="kartu"><h3>Belum Datang${d.belum.length ? ` (${d.belum.length})` : ''}</h3><div class="daftar">${d.belum.map((p) => `<div class="baris"><div><strong>${h(p.nama)}</strong> ${lencanaLevel(p.level, p.cek)} ${p.lunas ? '' : '<span class="lencana kuning">Belum bayar</span>'}</div>
       ${p.lunas ? tombolRot('datang', 'Datang', `data-pemain="${h(p.id)}"`, 'hijau') : `<button class="btn kecil polos" data-a="rotCash" data-id="${h(p.id)}">Bayar cash &amp; datang</button>`}</div>`).join('') || '<p class="redup">Semua peserta sudah datang.</p>'}</div></section>` : ''}`;
 }
 
 function kartuLapangan(c, pic, adaSiap1, bisaHapus) {
   const isi = c.slot.some(Boolean), lap = `data-lap="${c.no}"`;
-  const status = !isi ? '<span class="lencana">Kosong</span>' : c.mulai ? '<span class="lencana hijau">Sedang Main</span>' : '<span class="lencana kuning">Siap Dimulai</span>';
+  const status = !isi ? '<span class="lencana">Kosong</span>' : c.mulai ? '<span class="lencana hijau main"><i class="denyut" aria-hidden="true"></i>Sedang Main</span>' : '<span class="lencana kuning">Siap Dimulai</span>';
   const tombol = !isi ? tombolRot('pilihkanLapangan', 'Pilihkan', lap) + tombolRot('tarikSiap1', 'Tarik Siap Masuk 1', lap, '', !adaSiap1)
     : c.mulai ? tombolRot('selesai', '✓ Selesai', lap, 'hijau')
       : tombolRot('mulai', 'Mulai Main', lap, 'hijau') + tombolRot('kembalikan', 'Kembalikan', lap);
-  return `<section class="kartu"><div class="baris"><div class="kop"><h3>${h(c.nama)}</h3>${status}</div>${c.mulai ? `<span class="waktu" data-mulai="${c.mulai}">${berjalan(c.mulai)}</span>` : ''}</div>
-    <div class="lapangan">${empatKotak(c.slot, c.no)}</div>
-    ${pic ? `<div class="aksi">${tombol}<button class="btn kecil polos" data-a="rotNama" data-id="${c.no}">Ubah nama</button>${bisaHapus && !isi ? tombolRot('hapusLapangan', 'Hapus', '', 'merah') : ''}</div>` : ''}</section>`;
+  const pensil = pic ? `<button class="pensil" data-a="rotNama" data-id="${c.no}" aria-label="Ubah nama ${h(c.nama)}" title="Ubah nama lapangan">✏️</button>` : '';
+  return `<section class="kartu"><div class="baris"><div class="kop"><h3>${h(c.nama)}</h3>${pensil}${status}</div>${c.mulai ? `<span class="waktu" data-mulai="${c.mulai}">${berjalan(c.mulai)}</span>` : ''}</div>
+    <div class="lapangan"><div class="matras"><div class="bidang">${GARIS_LAPANGAN}<div class="net" aria-hidden="true"></div>
+      ${c.slot.map((p, i) => `<div class="titik t${i}">${kotakPemain(p, c.no, i + 1)}</div>`).join('')}</div></div></div>
+    ${pic ? `<div class="aksi">${tombol}${bisaHapus && !isi ? tombolRot('hapusLapangan', 'Hapus lapangan', '', 'merah') : ''}</div>` : ''}</section>`;
 }
 
 const riwayatMain = (d) => `<section class="kartu daftar">${d.riwayat.map((g) => `<div class="baris"><div><strong>${h(g.a)}</strong> vs <strong>${h(g.b)}</strong><br><small>${h(g.lapangan)} · ${durasi(g.detik)}</small></div><small>${h(g.selesai)}</small></div>`).join('') || '<p class="kosong">Belum ada game yang selesai.</p>'}</section>`;
@@ -116,7 +127,7 @@ function letakPemain() {
 function daftarTukar(id, cari = '') {
   const q = cari.trim().toLowerCase();
   return letakPemain().filter((p) => p.id !== id && (!q || `${p.nama} ${p.letak} L${p.level}`.toLowerCase().includes(q)))
-    .map((p) => `<button type="button" class="baris" data-a="rotPerintah" data-id="tukar" data-pa="${h(id)}" data-pb="${h(p.id)}"><span>${h(p.nama)} <small>${h(p.letak)}</small></span><span class="ket">${lencanaLevel(p.level)}<span>${p.main}x</span></span></button>`).join('') || '<p class="redup">Tidak ada pemain yang cocok.</p>';
+    .map((p) => `<button type="button" class="baris" data-a="rotPerintah" data-id="tukar" data-pa="${h(id)}" data-pb="${h(p.id)}"><span>${h(p.nama)} <small>${h(p.letak)}</small></span><span class="ket">${lencanaLevel(p.level, p.cek)}<span>${p.main}x</span></span></button>`).join('') || '<p class="redup">Tidak ada pemain yang cocok.</p>';
 }
 
 /** Membaca daftar bernomor dari WA. Catatan dalam kurung dan sapaan dibuang, sama seperti Antrean 2.0. */
