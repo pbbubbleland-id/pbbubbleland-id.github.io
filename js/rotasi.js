@@ -63,7 +63,7 @@ function halRotasi() {
     <div class="pil">${[['papan', pic ? 'Papan Antrean' : 'Sekarang'], ['riwayat', pic ? 'Riwayat Main' : 'Sudah main']].map(([id, n]) => `<button data-a="rotTab" data-id="${id}" ${R.tab === id ? 'aria-current="true"' : ''}>${n}</button>`).join('')}</div>
     ${R.peringatan ? `<div class="info baris"><span>${h(R.peringatan)}</span><button class="btn polos kecil" data-a="rotTutupInfo">Tutup</button></div>` : ''}
     ${!d ? memuat() : R.tab === 'riwayat' ? riwayatMain(d) : papanAntrean(d, pic)}
-    ${pic ? '<button class="btn polos penuh" data-a="admKeluar">Keluar dari mode PIC</button>' : '<p style="text-align:center"><button class="tautan" data-a="rotMasuk">Khusus PIC: atur antrean</button></p>'}`;
+    ${pic ? '<button class="btn polos penuh" data-a="admKeluar">Keluar dari mode PIC</button>' : hpPic() ? '<p style="text-align:center"><button class="tautan" data-a="rotMasuk">Khusus PIC: atur antrean</button></p>' : ''}`;
 }
 
 /** Untuk peserta: hanya yang mereka cari, yaitu siapa main sekarang, siapa berikutnya, siapa masih menunggu. */

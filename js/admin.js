@@ -9,7 +9,7 @@ const LEVEL_MAIN = ['Newbie', 'Beginner', 'Intermediate', 'Advance'];
 const PAKAI_SLOT = ['Menunggu Verifikasi', 'Lunas', 'Menunggu Pembayaran'];
 
 const apiAdmin = (aksi, data) => api(aksi, data, tokenAdmin);
-function adminKeluar() { tokenAdmin = ''; sessionStorage.removeItem('pbbl_admin'); A.data = null; lupakanData(); tutupDialog(); if (S.hal === 'admin') gambar(); if (S.hal === 'rotasi') ke('rotasi'); }
+function adminKeluar() { tokenAdmin = ''; sessionStorage.removeItem('pbbl_admin'); localStorage.removeItem('pbbl_pic'); A.data = null; lupakanData(); tutupDialog(); if (S.hal === 'admin') gambar(); if (S.hal === 'rotasi') ke('rotasi'); }
 
 async function muatAdmin() {
   A.data = await apiAdmin('adminData');
@@ -197,6 +197,7 @@ Object.assign(KIRIM, {
     tokenAdmin = r.token;
     lupakanData();
     sessionStorage.setItem('pbbl_admin', tokenAdmin);
+    simpanan.set('pic', true);
     if (A.kembali) { await ke(A.kembali); return; }
     await muatAdmin();
     gambar();

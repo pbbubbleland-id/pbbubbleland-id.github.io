@@ -14,6 +14,8 @@ const simpanan = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem('pbbl_' + k)) ?? d; } catch { return d; } },
   set: (k, v) => localStorage.setItem('pbbl_' + k, JSON.stringify(v)),
 };
+/** HP yang pernah login PIC dengan PIN benar: tombol PIC tampil di sini saja. */
+const hpPic = () => simpanan.get('pic', false);
 
 // S = seluruh keadaan app di satu tempat.
 const S = { hal: 'jadwal', publik: null, pilih: null, orang: null, wa: simpanan.get('wa', ''), tiket: null, bukti: '' };
@@ -159,7 +161,7 @@ const HAL = {
         return `<button class="kartu tiket" data-a="pilih" data-id="${h(s.id)}">${kartuTanggal(s)}<div class="isi"><h3>${h(s.judul)}</h3>${rincianSesi(s)}
           <div class="baris"><span class="harga">${rp(s.htm)}</span>${sisa > 0 ? `<span class="lencana ${sisa <= 5 ? 'kuning' : ''}">Sisa ${sisa} slot</span>` : '<span class="lencana ungu">Penuh</span>'}</div><span class="ajak">${sisa > 0 ? 'Daftar' : 'Masuk waiting list'}</span></div></button>`;
       }).join('')) + `<button class="btn penuh besar susun" data-a="ke" data-id="rotasi">Lihat Giliran Main<small>Siapa yang main sekarang dan berikutnya</small></button>
-      <p class="redup" style="text-align:center"><button class="tautan" data-a="adminBuka">Khusus admin / PIC</button></p>`;
+      ${hpPic() ? '<p class="redup" style="text-align:center"><button class="tautan" data-a="adminBuka">Khusus admin / PIC</button></p>' : ''}`;
   },
 
   daftar() {
@@ -299,4 +301,10 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prom
 if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) $('#tombolInstall').hidden = false;
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 
-window.addEventListener('DOMContentLoaded', () => ke('jadwal'));
+// Link khusus admin (/admin) membuka halaman PIN. Member tidak pernah melihat tombolnya.
+window.addEventListener('DOMContentLoaded', () => {
+  if (new URLSearchParams(location.search).has('admin')) {
+    history.replaceState(null, '', location.pathname);
+    KLIK.adminBuka();
+  } else ke('jadwal');
+});
