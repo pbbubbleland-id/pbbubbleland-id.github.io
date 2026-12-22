@@ -22,8 +22,9 @@ const PAKAI_SLOT = ['Menunggu Verifikasi', 'Lunas', 'Menunggu Pembayaran'];
 const apiAdmin = (aksi, data) => api(aksi, data, tokenAdmin);
 function adminKeluar() { tokenAdmin = ''; sessionStorage.removeItem('pbbl_admin'); localStorage.removeItem('pbbl_pic'); A.data = null; lupakanData(); tutupDialog(); if (S.hal === 'admin') gambar(); if (S.hal === 'rotasi') ke('rotasi'); }
 
-async function muatAdmin() {
-  A.data = await apiAdmin('adminData');
+async function muatAdmin() { pakaiDataAdmin(await apiAdmin('adminData')); }
+function pakaiDataAdmin(data) {
+  A.data = data;
   if (!A.data.jadwal.some((j) => j.id === A.sesi)) {
     // Utamakan jadwal terdekat yang belum selesai.
     const aktif = A.data.jadwal.filter((j) => j.status !== 'Selesai');
@@ -246,13 +247,14 @@ Object.assign(KLIK, {
 
 Object.assign(KIRIM, {
   async adminMasuk(f) {
-    const r = await api('adminLogin', { pin: f.pin });
+    // Data Panel Admin ikut dikirim bersama login (sekali jalan ke server), kecuali PIC masuk dari halaman Antrean.
+    const r = await api('adminLogin', { pin: f.pin, data: !A.kembali });
     tokenAdmin = r.token;
     lupakanData();
     sessionStorage.setItem('pbbl_admin', tokenAdmin);
     simpanan.set('pic', true);
     if (A.kembali) { await ke(A.kembali); return; }
-    await muatAdmin();
+    if (r.data) pakaiDataAdmin(r.data); else await muatAdmin();
     gambar();
   },
   admTolak: (f, el) => ubahAdmin('adminStatus', { tiketId: el.dataset.id, status: el.dataset.v, catatan: f.catatan }, 'Status sudah diperbarui.'),
