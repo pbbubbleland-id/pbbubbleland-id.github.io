@@ -54,37 +54,63 @@ const GARIS_LAPANGAN = `<svg class="garis" viewBox="0 0 13.4 6.1" preserveAspect
   <line x1="0" y1="3.05" x2="4.72" y2="3.05"/><line x1="8.68" y1="3.05" x2="13.4" y2="3.05"/></g></svg>`;
 const ketPemain = (p, menit) => `<span class="ket">${lencanaLevel(p.level, p.cek)}<span>${p.main}x main</span>${menit && p.sejak ? `<span>${Math.max(0, Math.floor((Date.now() + R.selisih - p.sejak) / 60000))} mnt</span>` : ''}</span>`;
 
-/** Satu kotak pemain. tempat + posisi hanya dipakai untuk kotak kosong yang bisa diisi PIC. */
+/** Satu kotak pemain. tempat + posisi hanya dipakai untuk kotak kosong yang bisa diisi PIC. data-nama dipakai kotak "Cari namamu". */
+const kunciNama = (n) => String(n || '').trim().toLowerCase();
+const cocokCari = (n) => (R.cari && kunciNama(n).includes(kunciNama(R.cari)) ? ' cocok' : '');
+/** Foto profil kecil di samping nama, hanya kalau member sudah memasang foto sendiri. */
+const fotoMini = (p) => /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(p.foto || '') ? `<img class="foto-mini" src="${h(p.foto)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+
 function kotakPemain(p, tempat, posisi, menit) {
   if (!p) return tokenAdmin ? `<button class="orang hampa" data-a="rotIsi" data-id="${h(tempat)}" data-v="${posisi}">+ Isi</button>` : '<div class="orang hampa">Kosong</div>';
-  return tokenAdmin ? `<button class="orang" data-a="rotPemain" data-id="${h(p.id)}">${h(p.nama)}${ketPemain(p, menit)}</button>` : `<div class="orang">${h(p.nama)}${p.level ? `<span class="ket">${lencanaLevel(p.level, p.cek)}</span>` : ''}</div>`;
-}
-// Kiri = Tim A (posisi 1-2), kanan = Tim B (posisi 3-4).
+  return tokenAdmin ? `<button class="orang" data-a="rotPemain" data-id="${h(p.id)}">${fotoMini(p)}${h(p.nama)}${ketPemain(p, menit)}</button>`
+    : `<div class="orang${cocokCari(p.nama)}" data-nama="${h(kunciNama(p.nama))}">${fotoMini(p)}${h(p.nama)}${p.level ? `<span class="ket">${lencanaLevel(p.level, p.cek)}</span>` : ''}</div>`;
+}// Kiri = Tim A (posisi 1-2), kanan = Tim B (posisi 3-4).
 const empatKotak = (slot, tempat) => [0, 2, 1, 3].map((i) => kotakPemain(slot[i], tempat, i + 1)).join('');
 const tombolRot = (nama, label, data = '', kelas = 'polos', mati = false) => `<button class="btn kecil ${kelas}" data-a="rotPerintah" data-id="${nama}" ${data} ${mati ? 'disabled' : ''}>${label}</button>`;
 
 function halRotasi() {
   const d = R.data, pic = !!tokenAdmin, jadwal = S.publik?.jadwal;
-  const kepala = `<div class="judul baris"><h1>${pic ? 'Antrean &amp; Rotasi Lapangan' : 'Giliran Main'}</h1><button class="btn polos kecil" data-a="ke" data-id="rotasi">Muat ulang</button></div>`;
+  const kepala = pic ? `<div class="judul baris"><h1>Antrean &amp; Rotasi Lapangan</h1><button class="btn polos kecil" data-a="ke" data-id="rotasi">Muat ulang</button></div>` : '';
   if (!jadwal) return kepala + memuat();
   if (!jadwal.length) return kepala + kosong('Belum ada jadwal aktif.');
   return `${kepala}${jadwal.length === 1 ? '' : `<label>Jadwal<select data-c="rotSesi">${opsi(jadwal.map((s) => [s.id, `${tglPendek(s.tanggal)} · ${s.judul}`]), R.sesi)}</select></label>`}
-    <div class="pil">${[['papan', pic ? 'Papan Antrean' : 'Sekarang'], ['riwayat', pic ? 'Riwayat Main' : 'Sudah main']].map(([id, n]) => `<button data-a="rotTab" data-id="${id}" ${R.tab === id ? 'aria-current="true"' : ''}>${n}</button>`).join('')}</div>
+    ${pic ? `<div class="pil">${[['papan', 'Papan Antrean'], ['riwayat', 'Riwayat Main']].map(([id, n]) => `<button data-a="rotTab" data-id="${id}" ${R.tab === id ? 'aria-current="true"' : ''}>${n}</button>`).join('')}</div>` : ''}
     ${R.peringatan ? `<div class="info baris"><span>${h(R.peringatan)}</span><button class="btn polos kecil" data-a="rotTutupInfo">Tutup</button></div>` : ''}
-    ${!d ? memuat() : R.tab === 'riwayat' ? riwayatMain(d) : papanAntrean(d, pic)}
+    ${!d ? memuat() : pic && R.tab === 'riwayat' ? riwayatMain(d) : papanAntrean(d, pic)}
     ${pic ? '<button class="btn polos penuh" data-a="admKeluar">Keluar dari mode PIC</button>' : hpPic() ? '<p style="text-align:center"><button class="tautan" data-a="rotMasuk">Khusus PIC: atur antrean</button></p>' : ''}`;
 }
 
-/** Untuk peserta: hanya yang mereka cari, yaitu siapa main sekarang, siapa berikutnya, siapa masih menunggu. */
-function papanPeserta(d) {
-  const grup = (judul, ket, slot, tempat) => (slot.some(Boolean) ? `<section class="kartu"><h2>${judul}</h2><p class="redup">${ket}</p><div class="siap">${empatKotak(slot, tempat)}</div></section>` : '');
-  const daftar = (judul, ket, orang) => (orang.length ? `<section class="kartu"><h2>${judul} (${orang.length})</h2><p class="redup">${ket}</p><div class="antre">${orang.map((p) => kotakPemain(p)).join('')}</div></section>` : '');
-  return `${ketLevel()}<div class="dua">${d.lapangan.map((c) => kartuLapangan(c, false)).join('')}</div>
-    ${grup('Main berikutnya', 'Siap-siap ya, kalian main setelah ini.', d.siap1, 'SIAP_1')}
-    ${grup('Setelah itu', 'Giliran kalian sesudah grup di atas.', d.siap2, 'SIAP_2')}
-    ${daftar('Masih menunggu', 'Belum dipilih. Tunggu dipanggil PIC.', d.tunggu)}${daftar('Istirahat', 'Bilang ke PIC kalau sudah siap main lagi.', d.istirahat)}`;
+/** Posisi pemilik HP ini di papan, dicari dari nama panggilan yang tersimpan saat daftar atau buka Profil. Hanya kalau namanya unik. */
+function statusSaya(d) {
+  const nama = kunciNama(simpanan.get('nama', ''));
+  if (!nama || R.tutupStatus === nama) return '';
+  const letak = [];
+  d.lapangan.forEach((c) => c.slot.forEach((p) => p && kunciNama(p.nama) === nama && letak.push(c.mulai ? `Sedang Main di ${h(c.nama)}!` : `Bersiap di ${h(c.nama)}, sebentar lagi mulai!`)));
+  d.siap1.forEach((p) => p && kunciNama(p.nama) === nama && letak.push('Siap Masuk, giliran berikutnya!'));
+  d.siap2.forEach((p) => p && kunciNama(p.nama) === nama && letak.push('Siap Masuk urutan 2, siap-siap ya!'));
+  d.tunggu.forEach((p, i) => kunciNama(p.nama) === nama && letak.push(`Di Antrean Tunggu, urutan ${i + 1}.`));
+  d.istirahat.forEach((p) => kunciNama(p.nama) === nama && letak.push('Sedang istirahat. Bilang ke PIC kalau sudah siap main lagi.'));
+  if (letak.length !== 1) return '';
+  return `<div class="banner-status" role="status"><span aria-hidden="true">📌</span><p><strong>Status Kak ${h(simpanan.get('nama', ''))}:</strong> ${letak[0]} ✨</p><button class="tutup-x" data-a="rotTutupStatus" aria-label="Tutup">×</button></div>`;
 }
 
+/** Daftar nama dipisah koma, seperti mockup. */
+const daftarNama = (orang) => orang.filter(Boolean).map((p) => `<span class="nm${cocokCari(p.nama)}" data-nama="${h(kunciNama(p.nama))}">Kak ${h(p.nama)}</span>`).join(', ');
+const kartuDaftar = (kelas, ikon, judul, pil, orang, ket) => `<section class="kartu kelompok ${kelas}"><div class="baris"><h3>${ikon} ${judul}</h3><span class="pil-kecil">${pil}</span></div>
+  ${orang.some(Boolean) ? `<p class="nama-daftar">${daftarNama(orang)}</p>` : `<p class="redup">${ket}</p>`}</section>`;
+/** Untuk peserta: status diri, cari nama, lapangan, siapa berikutnya, antrean, dan istirahat. */
+function papanPeserta(d) {
+  return `${statusSaya(d)}
+    <div class="cari-nama"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="cariNama" placeholder="Cari namamu di sini..." value="${h(R.cari || '')}" aria-label="Cari namamu"></div>
+    <div class="dua">${d.lapangan.map((c) => kartuLapangan(c, false)).join('')}</div>
+    ${d.siap1.some(Boolean) ? kartuDaftar('kuning', '🔔', 'SIAP MASUK', 'Urutan 1', d.siap1) : ''}
+    ${d.siap2.some(Boolean) ? kartuDaftar('kuning', '🔔', 'SIAP MASUK', 'Urutan 2', d.siap2) : ''}
+    ${kartuDaftar('teal', '⏳', 'ANTREAN TUNGGU', `${d.tunggu.length} Pemain`, d.tunggu, 'Belum ada yang menunggu.')}
+    <details class="kartu lipat ungu" data-lipat="istirahat" ${R.buka?.istirahat ? 'open' : ''}><summary><h3>💤 ISTIRAHAT</h3><span class="pil-kecil">${d.istirahat.length} Pemain</span><svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      ${d.istirahat.length ? `<p class="nama-daftar">${daftarNama(d.istirahat)}</p><p class="redup">Bilang ke PIC kalau sudah siap main lagi.</p>` : '<p class="redup">Tidak ada yang sedang istirahat.</p>'}</details>
+    <details class="kartu lipat" data-lipat="riwayat" ${R.buka?.riwayat ? 'open' : ''}><summary><h3>✅ SUDAH MAIN</h3><span class="pil-kecil">${d.riwayat.length} Game</span><svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>${riwayatMain(d, true)}</details>
+    ${ketLevel()}`;
+}
 function papanAntrean(d, pic) {
   if (!pic) return papanPeserta(d);
   const ada1 = d.siap1.some(Boolean), ada2 = d.siap2.some(Boolean);
@@ -105,18 +131,18 @@ function papanAntrean(d, pic) {
 
 function kartuLapangan(c, pic, adaSiap1, bisaHapus) {
   const isi = c.slot.some(Boolean), lap = `data-lap="${c.no}"`;
-  const status = !isi ? '<span class="lencana">Kosong</span>' : c.mulai ? '<span class="lencana hijau main"><i class="denyut" aria-hidden="true"></i>Sedang Main</span>' : '<span class="lencana kuning">Siap Dimulai</span>';
+  const status = !isi ? '' : c.mulai ? '<span class="status-live"><i class="denyut" aria-hidden="true"></i>Sedang Main</span>' : '<span class="status-siap">Siap Dimulai</span>';
   const tombol = !isi ? tombolRot('pilihkanLapangan', 'Pilihkan', lap) + tombolRot('tarikSiap1', 'Tarik Siap Masuk 1', lap, '', !adaSiap1)
     : c.mulai ? tombolRot('selesai', '✓ Selesai', lap, 'hijau')
       : tombolRot('mulai', 'Mulai Main', lap, 'hijau') + tombolRot('kembalikan', 'Kembalikan', lap);
   const pensil = pic ? `<button class="pensil" data-a="rotNama" data-id="${c.no}" aria-label="Ubah nama ${h(c.nama)}" title="Ubah nama lapangan">✏️</button>` : '';
-  return `<section class="kartu"><div class="baris"><div class="kop"><h3>${h(c.nama)}</h3>${pensil}${status}</div>${c.mulai ? `<span class="waktu" data-mulai="${c.mulai}">${berjalan(c.mulai)}</span>` : ''}</div>
+  return `<section class="kartu lap ${isi ? '' : 'sepi'}"><div class="lap-kop"><span class="kop"><span aria-hidden="true">🏸</span><h3>${h(c.nama)}</h3>${pensil}${status ? `${pic ? '' : '<span class="titik-pisah" aria-hidden="true">•</span>'}${status}` : !isi ? '<span class="redup">Kosong</span>' : ''}</span>
+      ${c.mulai ? `<span class="waktu" data-mulai="${c.mulai}">${berjalan(c.mulai)}</span>` : ''}</div>
     <div class="lapangan"><div class="matras"><div class="bidang">${GARIS_LAPANGAN}<div class="net" aria-hidden="true"></div>
       ${c.slot.map((p, i) => `<div class="titik t${i}">${kotakPemain(p, c.no, i + 1)}</div>`).join('')}</div></div></div>
     ${pic ? `<div class="aksi">${tombol}${bisaHapus && !isi ? tombolRot('hapusLapangan', 'Hapus lapangan', '', 'merah') : ''}</div>` : ''}</section>`;
 }
-
-const riwayatMain = (d) => `<section class="kartu daftar">${d.riwayat.map((g) => `<div class="baris"><div><strong>${h(g.a)}</strong> vs <strong>${h(g.b)}</strong><br><small>${h(g.lapangan)} · ${durasi(g.detik)}</small></div><small>${h(g.selesai)}</small></div>`).join('') || '<p class="kosong">Belum ada game yang selesai.</p>'}</section>`;
+const riwayatMain = (d, polos) => `<section class="${polos ? '' : 'kartu '}daftar">${d.riwayat.map((g) => `<div class="baris"><div><strong>${h(g.a)}</strong> vs <strong>${h(g.b)}</strong><br><small>${h(g.lapangan)} · ${durasi(g.detik)}</small></div><small>${h(g.selesai)}</small></div>`).join('') || '<p class="kosong">Belum ada game yang selesai.</p>'}</section>`;
 
 // ---------- Dialog PIC ----------
 /** Semua pemain yang sudah datang, beserta letaknya. */
@@ -160,6 +186,7 @@ Object.assign(KLIK, {
   rotMasuk() { A.kembali = 'rotasi'; S.hal = 'admin'; gambar(); window.scrollTo(0, 0); },
   rotTab(b) { R.tab = b.dataset.id; gambar(); },
   rotTutupInfo() { R.peringatan = ''; gambar(); },
+  rotTutupStatus() { R.tutupStatus = kunciNama(simpanan.get('nama', '')); gambar(); },
   rotPerintah(b) {
     const d = b.dataset;
     if (d.id === 'hapus' && !confirm('Hapus pemain ini dari antrean? Pembayarannya tetap tercatat.')) return undefined;
@@ -213,14 +240,22 @@ Object.assign(UBAH, {
 });
 
 document.addEventListener('input', (e) => {
+  if (e.target.id === 'cariNama') {
+    R.cari = e.target.value;
+    const q = kunciNama(R.cari);
+    document.querySelectorAll('[data-nama]').forEach((el) => el.classList.toggle('cocok', !!q && el.dataset.nama.includes(q)));
+  }
   if (e.target.id === 'cariTukar') $('#daftarTukar').innerHTML = daftarTukar(e.target.dataset.id, e.target.value);
   if (e.target.id === 'listWa') { R.wa = bacaListWa(e.target.value); $('#pratinjauWa').innerHTML = pratinjauWa(); }
 });
 
+// Bagian yang bisa dibuka-tutup tetap terbuka walau papan disegarkan.
+document.addEventListener('toggle', (e) => { const k = e.target.dataset?.lipat; if (k) { R.buka = R.buka || {}; R.buka[k] = e.target.open; } }, true);
+
 // Timer berjalan tiap detik, data disegarkan tiap 10 detik selama halaman ini dibuka.
 setInterval(() => document.querySelectorAll('[data-mulai]').forEach((el) => { el.textContent = berjalan(Number(el.dataset.mulai)); }), 1000);
 setInterval(async () => {
-  if (S.hal !== 'rotasi' || document.hidden || !R.data || document.activeElement?.tagName === 'SELECT') return;
+  if (S.hal !== 'rotasi' || document.hidden || !R.data || ['SELECT', 'INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
   const versi = R.versi;
   try { await muatRotasi(true); if (S.hal === 'rotasi' && versi === R.versi) gambar(); } catch { /* dicoba lagi pada putaran berikutnya */ }
 }, 10000);

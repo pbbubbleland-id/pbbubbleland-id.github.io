@@ -115,18 +115,42 @@ async function muatTiket() { S.tiket = S.wa ? await api('tiketSaya', { wa: S.wa 
 function ingatNomor(wa) { S.wa = wa; simpanan.set('wa', wa); }
 
 // ---------- Navigasi ----------
-const MENU = [['jadwal', '🏸', 'Jadwal'], ['tiket', '🎟️', 'Tiketku'], ['profil', '👤', 'Profil']];
+// Ikon garis untuk menu bawah (tanpa file gambar).
+const IKON = {
+  jadwal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/>',
+  tiket: '<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h14a1.5 1.5 0 0 1 1.5 1.5V10a2 2 0 0 0 0 4v2.5A1.5 1.5 0 0 1 19 18H5a1.5 1.5 0 0 1-1.5-1.5V14a2 2 0 0 0 0-4z"/><path d="M14.5 6.5v11" stroke-dasharray="1.6 1.8"/>',
+  profil: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.4a6.6 6.6 0 0 1 11.6 0"/>',
+};
+const MENU = [['jadwal', 'Jadwal'], ['tiket', 'Tiketku'], ['profil', 'Profil']];
+
+/** Judul dan subjudul di header teal, berbeda per halaman seperti mockup. */
+function kopHalaman() {
+  const merek = 'PB Bubble Land';
+  if (S.hal === 'rotasi') {
+    if (tokenAdmin) return [merek, '🙋 Antrean &amp; Rotasi Lapangan (PIC)'];
+    const main = R.data?.lapangan?.some((c) => c.mulai);
+    return ['Live Antrean PB Bubble Land', main ? '<i class="titik-live" aria-hidden="true"></i> Sedang Main Sekarang' : 'Siapa main sekarang &amp; berikutnya'];
+  }
+  return [merek, {
+    daftar: S.langkah === 'nomor' ? '💬 Pendaftaran Mabar' : '💬 Pembayaran &amp; Upload Bukti', berhasil: '💬 Pendaftaran Mabar',
+    tiket: '🎟️ Tiketku', profil: '👤 Profil Member', admin: '🔐 Admin / PIC',
+  }[S.hal] || 'Your Happy Bubble, No Trouble'];
+}
 
 function gambar() {
   const admin = S.hal === 'admin';
   document.body.classList.toggle('admin', admin || (S.hal === 'rotasi' && !!tokenAdmin));
+  const [judul, sub] = kopHalaman();
+  $('#judulAtas').innerHTML = `<strong class="merek">${judul}</strong><small>${sub}</small>`;
+  $('#kembali').hidden = !['daftar', 'berhasil', 'rotasi'].includes(S.hal);
   $('#nav').hidden = admin;
-  $('#nav').innerHTML = MENU.map(([id, ikon, nama]) =>
-    `<button data-a="ke" data-id="${id}" ${S.hal === id || (S.hal === 'daftar' && id === 'jadwal') ? 'aria-current="page"' : ''}><span aria-hidden="true">${ikon}</span>${nama}</button>`).join('');
+  $('#nav').innerHTML = MENU.map(([id, nama]) =>
+    `<button data-a="ke" data-id="${id}" ${S.hal === id || (S.hal === 'daftar' && id === 'jadwal') ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[id]}</svg>${nama}</button>`).join('');
   $('#layar').innerHTML = (HAL[S.hal] || HAL.jadwal)();
 }
 
 async function ke(hal) {
+  if (hal === 'rotasi' && S.hal !== 'rotasi') S.dari = ['tiket', 'profil'].includes(S.hal) ? S.hal : 'jadwal';
   S.hal = hal;
   gambar();
   window.scrollTo(0, 0);
@@ -152,7 +176,7 @@ const pilihLevel = (nilai) => `<fieldset class="level"><legend>Level main kamu</
   ${LEVEL_INFO.map(([v, judul, ikon, ket]) => `<label class="opsi-level"><input type="radio" name="level" value="${v}" required ${v === nilai ? 'checked' : ''}>
     <span class="ikon" aria-hidden="true">${ikon}</span><span><strong>${judul}</strong><small>${ket}</small></span></label>`).join('')}
   <p class="redup">Nggak usah bingung Kak, pilih yang paling mendekati aja.</p></fieldset>`;
-const NAMA_LANGKAH = { jadwal: 'Jadwal', nomor: 'Nomor WA', bayar: 'Bayar', kirim: 'Kirim' };
+const NAMA_LANGKAH = { jadwal: 'Pilih Jadwal', nomor: 'Nomor WhatsApp', bayar: 'Pembayaran', kirim: 'Cek & Kirim' };
 
 function kartuTanggal(s) {
   const d = tglObj(s.tanggal);
@@ -161,22 +185,27 @@ function kartuTanggal(s) {
 function rincianSesi(s) {
   return `<p>⏰ ${jam(s)}</p><p>📍 ${h(s.lokasi)}</p>`;
 }
+/** Kartu jadwal gaya mockup: hari & jam tebal, lokasi, lalu pil HTM + sisa slot. */
+function isiJadwal(s) {
+  const sisa = s.kuota - s.terisi, hari = tglObj(s.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
+  return `<p class="jk-kop">🏸 <strong>${h(hari.toUpperCase())} • ${jam(s)}</strong></p>
+    <p class="jk-judul">${h(s.judul)}</p><p class="jk-lokasi">📍 @ ${h(s.lokasi)}</p>
+    <span class="pil-htm">HTM: ${rp(s.htm)} ${sisa > 0 ? `(Sisa ${sisa} Slot)` : '· Penuh'}</span>`;
+}
+const judulLangkah = (n, nama) => `<h1 class="judul-langkah">Langkah ${n}: ${nama}</h1>`;
 
 const HAL = {
   jadwal() {
     const j = S.publik?.jadwal.filter((s) => s.status === 'Buka');
-    return `<div class="judul"><h1>Pilih jadwal mabar</h1><p>Daftar cukup pakai nomor HP.</p></div>` + (!API_URL ? kosong('App belum tersambung ke backend. Ikuti langkah di README.md.')
+    return `${judulLangkah(1, 'Pilih Jadwal')}<p class="sub-langkah">Ketuk jadwal yang mau diikuti. Daftar cukup pakai nomor WhatsApp.</p>` + (!API_URL ? kosong('App belum tersambung ke backend. Ikuti langkah di README.md.')
       : !j ? memuat()
       : !j.length ? kosong('Belum ada jadwal yang dibuka. Pantau terus ya!')
-      : j.map((s) => {
-        const sisa = s.kuota - s.terisi;
-        return `<button class="kartu tiket" data-a="pilih" data-id="${h(s.id)}">${kartuTanggal(s)}<div class="isi"><h3>${h(s.judul)}</h3>${rincianSesi(s)}
-          <div class="baris"><span class="harga">${rp(s.htm)}</span>${sisa > 0 ? `<span class="lencana ${sisa <= 5 ? 'kuning' : ''}">Sisa ${sisa} slot</span>` : '<span class="lencana ungu">Penuh</span>'}</div><span class="ajak">${sisa > 0 ? 'Daftar' : 'Masuk waiting list'}</span></div></button>`;
-      }).join('')) + `<button class="btn penuh besar susun" data-a="ke" data-id="rotasi">Cek Giliran Main<small>Siapa yang main sekarang dan berikutnya</small></button>
+      : j.map((s) => `<button class="jadwal-kartu" data-a="pilih" data-id="${h(s.id)}">${isiJadwal(s)}<span class="ajak">${s.kuota - s.terisi > 0 ? 'Daftar →' : 'Masuk waiting list →'}</span></button>`).join(''))
+      + `<button class="btn penuh besar susun" data-a="ke" data-id="rotasi">Cek Giliran Main<small>Siapa yang main sekarang dan berikutnya</small></button>
       ${hpPic() ? '<p class="redup" style="text-align:center"><button class="tautan" data-a="adminBuka">Khusus admin / PIC</button></p>' : ''}`;
   },
 
-  /** Pendaftaran dibuat berurutan, satu fokus per layar: Nomor WA, Bayar, lalu Kirim. Langkah 1 (pilih jadwal) ada di halaman Jadwal. */
+  /** Pendaftaran berurutan, satu fokus per layar: Nomor WA, Bayar, lalu Kirim. Langkah 1 (pilih jadwal) ada di halaman Jadwal. */
   daftar() {
     const s = S.publik?.jadwal.find((x) => x.id === S.pilih);
     if (!s) return kosong('Jadwal ini sudah tidak tersedia.');
@@ -184,45 +213,44 @@ const HAL = {
     const nama = o?.nama || S.baru?.nama;
     const urutan = penuh ? ['jadwal', 'nomor', 'kirim'] : ['jadwal', 'nomor', 'bayar', 'kirim'];
     const kini = Math.max(1, urutan.indexOf(S.langkah));
-    const jejak = `<ol class="jejak" aria-label="Langkah ${kini + 1} dari ${urutan.length}">${urutan.map((k, i) =>
-      `<li class="${i < kini ? 'beres' : ''}" ${i === kini ? 'aria-current="step"' : ''}><b>${i < kini ? '✓' : i + 1}</b>${NAMA_LANGKAH[k]}</li>`).join('')}</ol>`;
-    const kembali = (id, teks) => `<button class="tautan" data-a="${id === 'jadwal' ? 'ke' : 'langkah'}" data-id="${id}">← ${teks}</button>`;
+    const kepala = judulLangkah(kini + 1, NAMA_LANGKAH[urutan[kini]]) + `<ol class="jejak" aria-label="Langkah ${kini + 1} dari ${urutan.length}">${urutan.map((k, i) =>
+      `<li class="${i < kini ? 'beres' : ''}" ${i === kini ? 'aria-current="step"' : ''}><span>${NAMA_LANGKAH[k]}</span></li>`).join('')}</ol>`;
     const ringkas = (baris) => `<div class="daftar ringkas">${baris.filter(Boolean).map(([k, v]) => `<div class="baris"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>`;
+    const lanjut = penuh ? 'Lanjut →' : 'Lanjut ke Pembayaran →';
+    const catatanRefund = `<p class="catatan-peringatan">⚠️ ${h(a.KEBIJAKAN)}</p>`;
 
     if (urutan[kini] === 'nomor') {
-      return `${kembali('jadwal', 'Semua jadwal')}${jejak}
-        <section class="kartu"><h2>${h(s.judul)}</h2><p><strong>${tglPanjang(s.tanggal)}</strong></p>${rincianSesi(s)}
-          ${s.alamat ? `<p class="redup">${h(s.alamat)}</p>` : ''}${s.pic ? `<p>🙋 PIC: ${h(s.pic)}</p>` : ''}${s.catatan ? `<p>📝 ${h(s.catatan)}</p>` : ''}
-          <div class="baris"><span class="harga">${rp(s.htm)}</span>${penuh ? '<span class="lencana ungu">Penuh</span>' : `<span class="lencana">Sisa ${s.kuota - s.terisi} slot</span>`}</div>
-          ${amanUrl(s.maps) ? `<div class="aksi"><a class="btn polos kecil" href="${amanUrl(s.maps)}" target="_blank" rel="noopener">Buka petunjuk arah</a></div>` : ''}</section>
-        ${!o ? `<form class="kartu" data-f="nomor"><h2>Nomor WhatsApp kamu</h2><p class="redup">Kalau sudah pernah ikut, namamu langsung muncul.</p>
-            <label>Nomor WhatsApp<input name="wa" type="tel" inputmode="tel" required placeholder="08xxxxxxxxxx" autocomplete="tel" value="${h(S.wa)}"></label>
-            <button class="btn utama penuh besar">Lanjut / Cek Nomor</button></form>`
-        : o.nama ? `<section class="kartu sapa"><h2>Halo Kak ${h(o.nama)}! 👋</h2><p>Data kamu ditemukan.</p><small>${h(o.wa)}</small>
-            <button class="btn utama penuh besar" data-a="langkah" data-id="${urutan[2]}">Lanjut</button>
-            <p style="text-align:center"><button class="tautan" data-a="gantiNomor">Bukan kamu? Ganti nomor</button></p></section>`
-        : `<form class="kartu" data-f="kenalan"><h2>Kenalan dulu yuk</h2><p class="redup">Nomor ${h(o.wa)} belum terdaftar. Isi sekali saja, nanti kamu otomatis jadi member.</p>
-            <label>Nama panggilan<input name="nama" required maxlength="40" autocomplete="nickname" value="${h(S.baru?.nama || '')}"></label>
+      return `${kepala}
+        <section class="jadwal-kartu terpilih">${isiJadwal(s)}
+          ${s.alamat ? `<p class="redup">${h(s.alamat)}</p>` : ''}${s.pic ? `<p class="redup">🙋 PIC: ${h(s.pic)}</p>` : ''}${s.catatan ? `<p class="redup">📝 ${h(s.catatan)}</p>` : ''}
+          ${amanUrl(s.maps) ? `<a class="tautan" href="${amanUrl(s.maps)}" target="_blank" rel="noopener">Buka petunjuk arah</a>` : ''}</section>
+        <form data-f="nomor" class="blok"><label for="waDaftar">Masukkan No. WhatsApp:</label>
+          <div class="gabung"><input id="waDaftar" name="wa" type="tel" inputmode="tel" required placeholder="08xxxxxxxxxx" autocomplete="tel" value="${h(o?.wa || S.wa)}"><button class="btn utama">Cek Nomor</button></div>
+          ${o ? '' : '<p class="redup">Kalau sudah pernah ikut, namamu langsung muncul.</p>'}</form>
+        ${!o ? ''
+        : o.nama ? `<section class="sapa"><p class="alert hijau"><span class="bulat" aria-hidden="true">✓</span><span>Halo Kak ${h(o.nama)}! Data kamu terdaftar sebagai Member.</span></p>
+            ${catatanRefund}<button class="btn utama penuh besar" data-a="langkah" data-id="${urutan[2]}">${lanjut}</button></section>`
+        : `<p class="alert biru"><span aria-hidden="true">👋</span><span>Nomor ini belum terdaftar. Kenalan dulu yuk, nanti kamu otomatis jadi member.</span></p>
+          <form class="kartu" data-f="kenalan"><h2 class="kecil">Data diri</h2><p class="redup">Isi sekali saja.</p>
+            <label>Nama Panggilan:<input name="nama" required maxlength="40" autocomplete="nickname" value="${h(S.baru?.nama || '')}"></label>
             ${pilihLevel(S.baru?.level)}
-            <button class="btn utama penuh besar">Lanjut</button>
-            <p style="text-align:center"><button type="button" class="tautan" data-a="gantiNomor">Ganti nomor</button></p></form>`}`;
+            ${catatanRefund}<button class="btn utama penuh besar">${lanjut}</button></form>`}`;
     }
 
     if (urutan[kini] === 'bayar') {
-      return `${kembali('nomor', 'Kembali')}${jejak}
-        <section class="kartu"><h2>Bayar HTM</h2><p class="redup">Transfer dulu, lalu upload foto atau screenshot buktinya.</p>
-          <div class="total baris"><span>Total HTM</span><span class="harga">${rp(s.htm)}</span></div>
-          ${kotakRekening(a)}${kotakUnggah()}
-          <button class="btn utama penuh besar" data-a="keKirim">Lanjut</button></section>`;
+      return `${kepala}
+        <section class="kartu bayar"><p>Halo Kak ${h(nama)}!</p><p>Silakan transfer <strong>${rp(s.htm)}</strong> ke:</p>${kotakRekening(a)}</section>
+        <section class="kartu"><h2 class="kecil">📷 Lampirkan Bukti Transfer</h2><p class="redup">(Foto / Screenshot)</p>${kotakUnggah()}</section>
+        <button class="btn utama penuh besar" data-a="keKirim">Lanjut →</button>`;
     }
 
-    return `${kembali(penuh ? 'nomor' : 'bayar', 'Kembali')}${jejak}
+    return `${kepala}
       <form class="kartu" data-f="daftar"><h2>${penuh ? 'Masuk waiting list' : 'Cek lagi sebelum kirim'}</h2>
         ${ringkas([['Nama', h(nama)], ['Jadwal', `${h(s.judul)}<br>${tglPanjang(s.tanggal)}`], ['Jam', jam(s)], !penuh && ['HTM', rp(s.htm)]])}
         ${penuh ? '<div class="info">Slot sudah penuh. Masuk waiting list gratis, transfer hanya setelah admin mengabari ada slot.</div>'
-          : `<div class="mini"><img src="${S.bukti}" alt="Bukti transfer yang akan dikirim"></div>`}
+          : `<div class="file-bukti"><img src="${S.bukti}" alt="Bukti transfer yang akan dikirim"><span><strong>${h(S.buktiNama || 'Bukti transfer')}</strong><small class="ok">✅ Berhasil diunggah</small></span></div>`}
         <label class="cek"><input type="checkbox" required><span>${h(a.KEBIJAKAN)}</span></label>
-        <button class="btn utama penuh besar">${penuh ? 'Setuju, Masuk Waiting List' : 'Setuju, Kirim &amp; Ambil Slot'}</button>
+        <button class="btn utama penuh besar">${penuh ? 'Setuju, Masuk Waiting List' : 'Setuju, Kirim &amp; Ambil Slot ✅'}</button>
         ${penuh ? '' : '<p class="catatan-kirim">Slot resmi diamankan setelah bukti transfer dicek admin; kalau batal main, boleh oper slot ke pengganti.</p>'}</form>`;
   },
 
@@ -237,13 +265,14 @@ const HAL = {
       <div class="daftar ringkas"><div class="baris"><span>Nomor tiket</span><strong>${h(t.id)}</strong></div>
         ${s ? `<div class="baris"><span>Jadwal</span><strong>${h(s.judul)}<br>${tglPanjang(s.tanggal)}</strong></div>` : ''}
         <div class="baris"><span>Status</span>${lencana(t.status)}</div></div>
+      ${ajakProfil(t)}
       <button class="btn utama penuh besar" data-a="ke" data-id="rotasi">Lihat Giliran Main</button>
       <button class="btn polos penuh besar" data-a="ke" data-id="tiket">Lihat Tiketku</button></section>`;
   },
 
   tiket() {
-    return `<div class="judul"><h1>Tiketku</h1></div>
-      <form class="kartu" data-f="cekTiket"><label>Nomor WhatsApp<input name="wa" type="tel" inputmode="tel" required placeholder="08xxxxxxxxxx" autocomplete="tel" value="${h(S.wa)}"></label><button class="btn ${S.tiket ? 'polos' : 'utama'} penuh">Cek tiket</button></form>
+    return `<h1 class="judul-langkah">Tiketku</h1>
+      <form data-f="cekTiket" class="blok"><label for="waTiket">Masukkan No. WhatsApp:</label><div class="gabung"><input id="waTiket" name="wa" type="tel" inputmode="tel" required placeholder="08xxxxxxxxxx" autocomplete="tel" value="${h(S.wa)}"><button class="btn utama">Cek Tiket</button></div></form>
       ${S.tiket ? S.tiket.map(kartuTiket).join('') || kosong('Belum ada tiket untuk nomor ini.') : S.wa ? memuat() : ''}
       <button class="btn penuh besar susun" data-a="ke" data-id="rotasi">Cek Giliran Main<small>Siapa yang main sekarang dan berikutnya</small></button>`;
   },
@@ -252,12 +281,22 @@ const HAL = {
   admin: () => halAdmin(),
 };
 
-const denganNilai = (d, v) => (!v || d.includes(v) ? d : [v, ...d]);
-const kotakRekening = (a) => `<div class="rek"><div><small>Transfer ke ${h(a.BANK_NAMA)}</small><br><strong>${h(a.BANK_REKENING)}</strong><br><small>a.n. ${h(a.BANK_ATAS_NAMA)}</small></div><button type="button" class="btn polos kecil" data-a="salin" data-id="${h((a.BANK_REKENING || '').replace(/\D/g, ''))}">Salin No. Rekening</button></div>`;
-const isiUnggah = () => (S.bukti ? `<img src="${S.bukti}" alt="Bukti transfer">Ketuk untuk ganti foto`
-  : '<span class="ikon" aria-hidden="true">📷</span><strong>Upload Bukti Transfer</strong><small>Ambil foto atau pilih dari galeri</small>');
-const kotakUnggah = () => `<label class="unggah"><input type="file" accept="image/*" data-c="bukti"><span class="pratinjau">${isiUnggah()}</span></label>`;
+/** Ajakan ke Profil sesudah daftar. Tidak wajib, pendaftaran sudah selesai. */
+function ajakProfil(t) {
+  const m = t.member || {}, nama = h(t.nama);
+  const [judul, isi, tombol] = m.baru ? [`Selamat, Kak ${nama} sekarang resmi member! 🎉`, 'Yuk buat PIN dan lengkapi profilmu, cuma sekitar 2 menit.', 'Buat PIN &amp; Lengkapi Profil']
+    : !m.adaPin ? ['Atur PIN profilmu yuk 🔐', 'Dengan PIN kamu bisa buka profil, lihat riwayat mabar, dan melengkapi data member.', 'Atur PIN Sekarang']
+      : ['Profil member kamu', 'Cek riwayat mabar dan pastikan data profilmu sudah lengkap.', 'Lihat Profil'];
+  return `<div class="ajak-profil"><img src="icons/avatar-member.jpg" alt="" width="64" height="64"><div><strong>${judul}</strong><p>${isi}</p></div>
+    <button class="btn garis penuh" data-a="keProfil">${tombol} →</button></div>`;
+}
 
+const denganNilai = (d, v) => (!v || d.includes(v) ? d : [v, ...d]);
+const kotakRekening = (a) => `<div class="rek"><p class="rek-no">🏦 <strong>${h(a.BANK_NAMA)}: ${h(a.BANK_REKENING)}</strong></p><p>a.n. ${h(a.BANK_ATAS_NAMA)}</p>
+  <button type="button" class="btn garis penuh" data-a="salin" data-id="${h((a.BANK_REKENING || '').replace(/\D/g, ''))}">Salin No. Rekening <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg></button></div>`;
+const isiUnggah = () => (S.bukti ? `<span class="file-bukti"><img src="${S.bukti}" alt="Bukti transfer"><span><strong>${h(S.buktiNama || 'Bukti transfer')}</strong><small class="ok">✅ Berhasil diunggah</small><small>Ketuk untuk ganti foto</small></span></span>`
+  : '<span class="kosong-unggah"><span class="ikon" aria-hidden="true">📷</span><strong>Upload Bukti Transfer</strong><small>Ambil foto atau pilih dari galeri</small></span>');
+const kotakUnggah = () => `<label class="unggah ${S.bukti ? 'terisi' : ''}"><input type="file" accept="image/*" data-c="bukti"><span class="pratinjau">${isiUnggah()}</span></label>`;
 function kartuTiket(t) {
   const s = t.sesi;
   const pesan = { 'Menunggu Verifikasi': 'Bukti sudah diterima. Admin akan mengecek transfermu.', 'Waiting List': 'Belum perlu transfer. Tunggu kabar dari admin ya.',
@@ -275,6 +314,15 @@ const KLIK = {
   gantiNomor() { S.orang = null; S.baru = null; S.langkah = 'nomor'; gambar(); $('input[name=wa]')?.focus(); },
   pilih(b) { S.pilih = b.dataset.id; S.bukti = ''; S.orang = null; S.baru = null; S.langkah = 'nomor'; S.hal = 'daftar'; gambar(); window.scrollTo(0, 0); },
   langkah(b) { S.langkah = b.dataset.id; gambar(); window.scrollTo(0, 0); },
+  /** Tombol kembali di header: mundur satu langkah pendaftaran, atau ke halaman sebelumnya. */
+  kembali() {
+    if (S.hal === 'daftar') {
+      const s = S.publik?.jadwal.find((x) => x.id === S.pilih), urutan = s && s.terisi >= s.kuota ? ['nomor', 'kirim'] : ['nomor', 'bayar', 'kirim'];
+      const i = urutan.indexOf(S.langkah);
+      return i > 0 ? KLIK.langkah({ dataset: { id: urutan[i - 1] } }) : ke('jadwal');
+    }
+    return ke(S.hal === 'rotasi' ? S.dari || 'jadwal' : 'jadwal');
+  },
   async keKirim() {
     await prosesFoto;
     if (!S.bukti) throw new Error('Upload foto bukti transfer dulu ya.');
@@ -301,12 +349,14 @@ const KIRIM = {
     await (S.muat || muatPublik()); // harga dan rekening yang ditampilkan harus yang terbaru
     S.orang = orang;
     ingatNomor(S.orang.wa);
+    if (orang.nama) simpanan.set('nama', orang.nama);
     gambar();
     $('input[name=nama]')?.focus();
   },
   /** Nomor baru: nama dan level disimpan dulu di HP, baru masuk DB_Members saat bukti dikirim di langkah terakhir. */
   kenalan(f) {
     S.baru = { nama: f.nama.trim(), level: f.level };
+    simpanan.set('nama', S.baru.nama);
     const s = S.publik.jadwal.find((x) => x.id === S.pilih);
     KLIK.langkah({ dataset: { id: s.terisi >= s.kuota ? 'kirim' : 'bayar' } });
   },
@@ -348,6 +398,8 @@ const UBAH = {
   async bukti(el) {
     if (!el.files[0]) return;
     S.bukti = await kecilkan(el.files[0], 1400);
+    S.buktiNama = el.files[0].name;
+    el.closest('.unggah').classList.add('terisi');
     $('.pratinjau', el.parentElement).innerHTML = isiUnggah();
   },
 };
