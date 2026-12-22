@@ -1,5 +1,5 @@
 // Naikkan versi setiap kali file app berubah.
-const CACHE = 'bubble-land-v2-28';
+const CACHE = 'bubble-land-v2-29';
 const FILE = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/config.js', 'js/app.js', 'js/admin.js', 'js/rotasi.js', 'js/profil.js', 'icons/avatar-member.jpg', 'icons/jersey-member.jpg', 'icons/jersey-masker.png',
   'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -17,11 +17,13 @@ self.addEventListener('activate', (e) => {
 });
 
 // Utamakan versi terbaru dari internet, pakai simpanan hanya saat offline.
-// Data dari Apps Script tidak pernah disimpan di sini.
+// cache: 'no-cache' = selalu tanya ulang ke situs (tidak memakai simpanan browser 10 menit dari GitHub Pages),
+// supaya update langsung terlihat begitu app dibuka lagi. Data dari Apps Script tidak pernah disimpan di sini.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const segar = e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache' }) : new Request(e.request, { cache: 'no-cache' });
   e.respondWith(
-    fetch(e.request).then((r) => {
+    fetch(segar).then((r) => {
       if (r.ok) {
         const salinan = r.clone();
         e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, salinan)));
