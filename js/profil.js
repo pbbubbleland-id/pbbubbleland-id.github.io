@@ -3,7 +3,10 @@
 // HP hanya menyimpan tanda masuk (token) dari server, tidak pernah menyimpan PIN.
 
 const MINAT_PILIHAN = ['Mabar Rutin', 'Coaching / Latihan Teknik', 'Strength Training / Latihan Fisik', 'Sparing Eksternal', 'Turnamen Internal'];
+// Data profil terakhir disimpan di HP pemiliknya (yang sudah masuk PIN) supaya Profil langsung tampil, lalu diperbarui dari server.
 const P = { token: simpanan.get('profil', ''), cek: null, data: null };
+P.data = P.token ? simpanan.get('profilData', null) : null;
+function pakaiProfil(d) { P.data = d; simpanan.set('profilData', d); }
 
 /** Link WhatsApp ke admin dengan pesan yang sudah terisi. Kosong kalau admin belum mengisi nomornya. */
 function linkWaAdmin(pesan) {
@@ -18,7 +21,7 @@ const tombolWaAdmin = (teks, pesan, kelas = 'polos') => {
 
 function keluarProfil() {
   P.token = ''; P.data = null; P.atur = ''; P.fotoLokal = '';
-  localStorage.removeItem('pbbl_profil');
+  localStorage.removeItem('pbbl_profil'); localStorage.removeItem('pbbl_profilData');
 }
 
 async function apiProfil(aksi, data = {}) {
@@ -30,7 +33,7 @@ async function apiProfil(aksi, data = {}) {
 
 async function muatProfil() {
   if (!S.publik) await (S.muat || muatPublik()).catch(() => {});
-  if (P.token) P.data = await apiProfil('memberProfil');
+  if (P.token) pakaiProfil(await apiProfil('memberProfil'));
 }
 
 const isianPin = (nama, label, auto) => `<label>${label}<input name="${nama}" class="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" required autocomplete="${auto}" placeholder="••••••"></label>`;
@@ -214,7 +217,7 @@ Object.assign(KLIK, {
   profilPilihFoto() { $('#inputFoto')?.click(); },
   async profilFotoBawaan() {
     if (!confirm('Kembali ke foto bawaan PB Bubble Land?')) return;
-    P.data = await apiProfil('memberFoto', { foto: '' }); P.fotoLokal = '';
+    pakaiProfil(await apiProfil('memberFoto', { foto: '' })); P.fotoLokal = '';
     gambar(); toast('Foto bawaan dipakai lagi.');
   },  profilGanti() { P.cek = null; gambar(); $('input[name=wa]')?.focus(); },
   profilKeluar() {
@@ -230,7 +233,7 @@ Object.assign(UBAH, {
     try {
       toast('Menyimpan foto...');
       const foto = await fotoPersegi(file);
-      P.data = await apiProfil('memberFoto', { foto });
+      pakaiProfil(await apiProfil('memberFoto', { foto }));
       P.fotoLokal = foto;
       gambar(); toast('Foto profil tersimpan ✓');
     } catch (e) { toast(e.message); }
@@ -240,7 +243,7 @@ Object.assign(UBAH, {
 });
 
 function masukProfil(r) {
-  P.token = r.token; P.data = r.profil; P.cek = null;
+  P.token = r.token; pakaiProfil(r.profil); P.cek = null;
   simpanan.set('profil', r.token);
   ingatNomor(r.profil.wa);
   simpanan.set('nama', r.profil.nama);
@@ -278,14 +281,14 @@ Object.assign(KIRIM, {
     if (!/^\d{6}$/.test(f.pin)) throw new Error('PIN baru harus 6 angka.');
     if (f.pin !== f.ulang) throw new Error('Ketik ulang PIN baru belum sama. Coba lagi ya.');
     const r = await apiProfil('memberGantiPin', { lama: f.lama, baru: f.pin });
-    P.token = r.token; P.data = r.profil; P.atur = '';
+    P.token = r.token; pakaiProfil(r.profil); P.atur = '';
     simpanan.set('profil', r.token);
     gambar(); window.scrollTo(0, 0);
     toast('PIN baru tersimpan ✓');
   },
   async profilSimpan(f, form) {
     const daftar = (n) => [...form.querySelectorAll(`input[name=${n}]:checked`)].map((x) => x.value);
-    P.data = await apiProfil('memberSimpan', { ...f, kategori: daftar('kategori'), minat: daftar('minat'), jadwal: daftar('jadwal') });
+    pakaiProfil(await apiProfil('memberSimpan', { ...f, kategori: daftar('kategori'), minat: daftar('minat'), jadwal: daftar('jadwal') }));
     P.atur = '';
     simpanan.set('nama', P.data.nama);
     gambar();

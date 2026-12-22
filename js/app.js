@@ -160,7 +160,8 @@ async function ke(hal) {
     if (hal === 'rotasi') await muatRotasi();
     if (hal === 'profil') await muatProfil();
   } catch (e) { toast(e.message); }
-  if (S.hal === hal) gambar();
+  // Jangan menggambar ulang formulir yang mungkin sedang diisi (Edit Profil / Ganti PIN).
+  if (S.hal === hal && !(hal === 'profil' && ['edit', 'pin'].includes(P.atur))) gambar();
 }
 
 // ---------- Halaman ----------
