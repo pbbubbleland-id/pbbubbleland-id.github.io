@@ -192,12 +192,24 @@ function isiJadwal(s) {
     <p class="jk-judul">${h(s.judul)}</p><p class="jk-lokasi">📍 @ ${h(s.lokasi)}</p>
     <span class="pil-htm">HTM: ${rp(s.htm)} ${sisa > 0 ? `(Sisa ${sisa} Slot)` : '· Penuh'}</span>`;
 }
+/** Video tutorial ditampilkan seperti pesan WhatsApp dari admin, di atas daftar jadwal. */
+const DURASI_TUTORIAL = '2:48';
+const pesanTutorial = () => `<button type="button" class="pesan-tutorial" data-a="tutorial" aria-label="Tonton video tutorial cara pakai app, ${DURASI_TUTORIAL} menit">
+    <img class="pt-avatar" src="icons/icon-192.png" alt="">
+    <span class="pt-gelembung">
+      <span class="pt-kop"><b>Admin PB Bubble Land</b><small>Baru saja</small></span>
+      <span class="pt-isi">
+        <span class="pt-video"><img src="video/poster-tutorial.jpg" alt=""><i class="pt-putar" aria-hidden="true"></i><em>${DURASI_TUTORIAL}</em></span>
+        <span class="pt-teks">Baru pertama kali? Ketuk buat nonton panduan singkat ya Kak!
+          <span class="pt-bawah"><span class="pt-gelombang" aria-hidden="true">${[5, 9, 13, 8, 15, 11, 6, 12, 9, 5].map((t, i) => `<i style="height:${t}px" class="${i % 3 === 1 ? 'u' : ''}"></i>`).join('')}</span><small>Video • ${DURASI_TUTORIAL}</small></span></span>
+      </span>
+    </span></button>`;
 const judulLangkah = (n, nama) => `<h1 class="judul-langkah">Langkah ${n}: ${nama}</h1>`;
 
 const HAL = {
   jadwal() {
     const j = S.publik?.jadwal.filter((s) => s.status === 'Buka');
-    return `${judulLangkah(1, 'Pilih Jadwal')}<p class="sub-langkah">Ketuk jadwal yang mau diikuti. Daftar cukup pakai nomor WhatsApp.</p>` + (!API_URL ? kosong('App belum tersambung ke backend. Ikuti langkah di README.md.')
+    return `${pesanTutorial()}${judulLangkah(1, 'Pilih Jadwal')}<p class="sub-langkah">Ketuk jadwal yang mau diikuti. Daftar cukup pakai nomor WhatsApp.</p>` + (!API_URL ? kosong('App belum tersambung ke backend. Ikuti langkah di README.md.')
       : !j ? memuat()
       : !j.length ? kosong('Belum ada jadwal yang dibuka. Pantau terus ya!')
       : j.map((s) => `<button class="jadwal-kartu" data-a="pilih" data-id="${h(s.id)}">${isiJadwal(s)}<span class="ajak">${s.kuota - s.terisi > 0 ? 'Daftar →' : 'Masuk waiting list →'}</span></button>`).join(''))
@@ -311,6 +323,13 @@ function kartuTiket(t) {
 const KLIK = {
   ke: (b) => ke(b.dataset.id),
   tutup: tutupDialog,
+  tutorial() {
+    bukaDialog(`<h2>Cara Pakai App PB Bubble Land</h2>
+      <video class="video-tutorial" src="video/tutorial-member.mp4" poster="video/poster-tutorial.jpg" controls playsinline autoplay preload="metadata"></video>
+      <p class="redup kecil">Video sekitar 12 MB. Kalau kuota terbatas, tonton saat tersambung Wi-Fi ya Kak.</p>`);
+    // Video berhenti begitu dialog ditutup.
+    $('#dialog').addEventListener('close', () => $('#dialog').querySelectorAll('video').forEach((v) => v.pause()), { once: true });
+  },
   gantiNomor() { S.orang = null; S.baru = null; S.langkah = 'nomor'; gambar(); $('input[name=wa]')?.focus(); },
   pilih(b) { S.pilih = b.dataset.id; S.bukti = ''; S.orang = null; S.baru = null; S.langkah = 'nomor'; S.hal = 'daftar'; gambar(); window.scrollTo(0, 0); },
   langkah(b) { S.langkah = b.dataset.id; gambar(); window.scrollTo(0, 0); },
