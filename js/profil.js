@@ -107,7 +107,7 @@ function kartuMember(d) {
     <div class="kj-pita"><b>${h(lv.toUpperCase())}</b><small class="cap ${k.terverifikasi ? 'ya' : 'belum'}">${k.terverifikasi ? '✓ Terverifikasi' : 'Belum Terverifikasi'}</small></div>
   </div>
   <input type="file" accept="image/*" data-c="profilFoto" id="inputFoto" hidden>
-  <div class="foto-aksi"><button class="btn garis" data-a="profilPilihFoto">📷 Ganti Foto</button><button class="btn garis" data-a="profilBagikan">📤 Bagikan Profil</button>${d.foto ? '<button class="btn polos" data-a="profilFotoBawaan">Pakai foto bawaan</button>' : ''}</div>`;
+  <div class="foto-aksi"><button class="btn garis" data-a="profilPilihFoto">📷 Ganti Foto</button><button class="btn garis" data-a="profilBagikan">📤 Bagikan Profil</button>${d.foto ? '<button class="btn polos" data-a="profilFotoBawaan">🗑️ Hapus Foto</button>' : ''}</div>`;
 }
 function isiProfil(d) {
   if (P.atur === 'menu') return menuPengaturan();
@@ -311,9 +311,9 @@ Object.assign(KLIK, {
     toast('Gambar disimpan ✓ Cek galeri atau folder Download.');
   },
   async profilFotoBawaan() {
-    if (!confirm('Kembali ke foto bawaan PB Bubble Land?')) return;
+    if (!confirm('Hapus foto profil? Nanti otomatis kembali ke foto default PB Bubble Land.')) return;
     pakaiProfil(await apiProfil('memberFoto', { foto: '' })); P.fotoLokal = '';
-    gambar(); toast('Foto bawaan dipakai lagi.');
+    gambar(); toast('Foto dihapus. Sekarang pakai foto default.');
   },  profilGanti() { P.cek = null; gambar(); $('input[name=wa]')?.focus(); },
   profilKeluar() {
     if (!confirm('Keluar dari profil di HP ini? Nanti masuk lagi dengan nomor WhatsApp dan PIN.')) return;
