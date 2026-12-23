@@ -104,7 +104,7 @@ function kartuMember(d) {
     <div class="kj-nama" style="font-size:${Math.min(8.6, 60 / panjang).toFixed(1)}cqw">${h(d.nama)}</div>
     <div class="kj-garis"></div>
     <div class="kj-id">ID MEMBER: ${h(d.id)}</div>
-    <div class="kj-pita"><b>${h(lv.toUpperCase())}</b><span class="cap ${k.terverifikasi ? 'ya' : 'belum'}"><i aria-hidden="true">${k.terverifikasi ? '✓' : '!'}</i>${k.terverifikasi ? 'Terverifikasi' : 'Belum Terverifikasi'}</span></div>
+    <div class="kj-pita"><b>${h(lv.toUpperCase())}</b><small class="cap ${k.terverifikasi ? 'ya' : 'belum'}">${k.terverifikasi ? '✓ Terverifikasi' : 'Belum Terverifikasi'}</small></div>
   </div>
   <input type="file" accept="image/*" data-c="profilFoto" id="inputFoto" hidden>
   <div class="foto-aksi"><button class="btn garis" data-a="profilPilihFoto">📷 Ganti Foto</button>${d.foto ? '<button class="btn polos" data-a="profilFotoBawaan">Pakai foto bawaan</button>' : ''}</div>`;
