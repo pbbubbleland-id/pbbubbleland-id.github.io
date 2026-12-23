@@ -79,7 +79,7 @@ function halRotasi() {
     ${pic ? `<div class="pil">${[['papan', 'Papan Antrean'], ['riwayat', 'Riwayat Main']].map(([id, n]) => `<button data-a="rotTab" data-id="${id}" ${R.tab === id ? 'aria-current="true"' : ''}>${n}</button>`).join('')}</div>` : ''}
     ${R.peringatan ? `<div class="info baris"><span>${h(R.peringatan)}</span><button class="btn polos kecil" data-a="rotTutupInfo">Tutup</button></div>` : ''}
     ${!d ? memuat() : pic && R.tab === 'riwayat' ? riwayatMain(d) : papanAntrean(d, pic)}
-    ${pic ? '<button class="btn polos penuh" data-a="admKeluar">Keluar dari mode PIC</button>' : hpPic() ? '<p style="text-align:center"><button class="tautan" data-a="rotMasuk">Khusus PIC: atur antrean</button></p>' : ''}`;
+    ${pic ? '<button class="btn polos penuh" data-a="admKeluar">Keluar dari mode PIC</button>' : ''}`;
 }
 
 /** Posisi pemilik HP ini di papan, dicari dari nama panggilan yang tersimpan saat daftar atau buka Profil. Hanya kalau namanya unik. */

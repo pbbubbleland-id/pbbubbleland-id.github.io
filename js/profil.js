@@ -107,7 +107,7 @@ function kartuMember(d) {
     <div class="kj-pita"><b>${h(lv.toUpperCase())}</b><small class="cap ${k.terverifikasi ? 'ya' : 'belum'}">${k.terverifikasi ? '✓ Terverifikasi' : 'Belum Terverifikasi'}</small></div>
   </div>
   <input type="file" accept="image/*" data-c="profilFoto" id="inputFoto" hidden>
-  <div class="foto-aksi"><button class="btn garis" data-a="profilPilihFoto">📷 Ganti Foto</button>${d.foto ? '<button class="btn polos" data-a="profilFotoBawaan">Pakai foto bawaan</button>' : ''}</div>`;
+  <div class="foto-aksi"><button class="btn garis" data-a="profilPilihFoto">📷 Ganti Foto</button><button class="btn garis" data-a="profilBagikan">📤 Bagikan Profil</button>${d.foto ? '<button class="btn polos" data-a="profilFotoBawaan">Pakai foto bawaan</button>' : ''}</div>`;
 }
 function isiProfil(d) {
   if (P.atur === 'menu') return menuPengaturan();
@@ -160,9 +160,8 @@ function aturProfil(d) {
       <label>Kontak Darurat ${wajib}<input name="darurat" required maxlength="100" placeholder="Nama & nomor, contoh: Suami - 0812xxxx" value="${h(d.darurat)}"></label></section>
     <section class="kartu"><h2>Main badminton</h2>
       <fieldset class="minat"><legend>Kategori Bermain</legend>${centang('kategori', PILIH.kategori, d.kategori)}</fieldset>
-      <fieldset class="level"><legend>Level Kemampuan (penilaian diri)</legend>${LEVEL_INFO.map(([, judul, ikon, ket], i) => `<label class="opsi-level"><input type="radio" name="level" value="${i + 1}" ${d.level === i + 1 ? 'checked' : ''}>
-        <span class="ikon" aria-hidden="true">${ikon}</span><span><strong>${judul}</strong><small>${ket}</small></span></label>`).join('')}
-        <p class="redup">Nggak usah bingung Kak, pilih yang paling mendekati aja.</p></fieldset>
+      <fieldset class="level"><legend>Level Kemampuan (Penilaian Diri)</legend><p class="redup petunjuk-level">Nggak usah bingung Kak, pilih yang paling mendekati aja.</p>${LEVEL_INFO.map(([, judul, ikon, ket], i) => `<label class="opsi-level"><input type="radio" name="level" value="${i + 1}" ${d.level === i + 1 ? 'checked' : ''}>
+        <span class="ikon" aria-hidden="true">${ikon}</span><span><strong>${judul}</strong><small>${ket}</small></span></label>`).join('')}</fieldset>
       <fieldset class="minat"><legend>Tangan Dominan</legend><div class="sejajar">${radio('tangan', PILIH.tangan, d.tangan)}</div></fieldset>
       <fieldset class="minat"><legend>Minat Kegiatan</legend>${centang('minat', MINAT_PILIHAN, d.minat)}</fieldset>
       <fieldset class="minat"><legend>Preferensi Hari &amp; Jam Main</legend>${centang('jadwal', PILIH.jadwal, d.jadwal)}</fieldset></section>
@@ -204,6 +203,74 @@ function pasangTema(id) {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', t[4]);
 }
 pasangTema(simpanan.get('tema', ''));
+// ===== Bagikan Profil: kartu jersey digambar ulang jadi gambar story 1080x1920 (untuk Story IG, Status WA, TikTok, atau galeri) =====
+const muatGambar = (src) => new Promise((ok, gagal) => {
+  const i = new Image();
+  if (/^https?:/.test(src)) i.crossOrigin = 'anonymous';
+  i.onload = () => ok(i); i.onerror = () => gagal(new Error('Gambar tidak termuat.')); i.src = src;
+});
+/** Foto Drive tidak bisa langsung digambar di kanvas, jadi diambil sebagai data gambar dari server sekali saja. */
+async function fotoUntukGambar(d) {
+  if (P.fotoLokal) return P.fotoLokal;
+  if (!d.foto) return FOTO_BAWAAN;
+  try { const r = await apiProfil('memberFotoData'); if (r.foto) { P.fotoLokal = r.foto; return r.foto; } } catch (e) { /* pakai foto bawaan */ }
+  return FOTO_BAWAAN;
+}
+const kotakBulat = (x, a, b, w, t, r) => { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, t, r); else x.rect(a, b, w, t); };
+
+async function gambarKartuMember(d) {
+  const k = d.kartu || { level: d.level, terverifikasi: false };
+  const lv = LEVEL_INFO[(k.level || 1) - 1][0].toUpperCase();
+  if (document.fonts) await Promise.all(['700', '800', '900'].map((w) => document.fonts.load(`${w} 40px Figtree`).catch(() => {})));
+  const [jersey, masker, foto] = await Promise.all([muatGambar('icons/jersey-member.jpg'), muatGambar('icons/jersey-masker.png'),
+    fotoUntukGambar(d).then(muatGambar).catch(() => muatGambar(FOTO_BAWAAN))]);
+  const L = 1080, T = 1920, c = document.createElement('canvas');
+  c.width = L; c.height = T;
+  const x = c.getContext('2d'), F = (w, px) => `${w} ${px}px Figtree, system-ui, sans-serif`;
+  // Latar lembut dengan gelembung, warna asli PB Bubble Land (tidak ikut tema).
+  const g = x.createLinearGradient(0, 0, L, T);
+  g.addColorStop(0, '#E2F5F7'); g.addColorStop(0.55, '#F6F1E8'); g.addColorStop(1, '#EEE1FA');
+  x.fillStyle = g; x.fillRect(0, 0, L, T);
+  [[130, 170, 90, '#BFE8EE'], [960, 300, 64, '#E3D0F6'], [70, 1700, 80, '#E3D0F6'], [1000, 1800, 120, '#BFE8EE'], [880, 110, 34, '#D7B4F5'], [190, 1480, 30, '#BFE8EE']]
+    .forEach(([cx, cy, r, w]) => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = w; x.globalAlpha = 0.6; x.fill(); x.globalAlpha = 1; });
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#177F8B'; x.font = F(900, 80); x.fillText('PB Bubble Land', L / 2, 250);
+  x.fillStyle = '#6E3FA3'; x.font = F(700, 42); x.fillText('Your Happy Bubble, No Trouble', L / 2, 322);
+  // Jersey tanpa latar (dipotong masker), sama seperti di halaman Profil.
+  const W = 960, H = W * 888 / 760, X0 = (L - W) / 2, Y0 = 400, u = W / 100;
+  const off = document.createElement('canvas'); off.width = 760; off.height = 888;
+  const o = off.getContext('2d');
+  o.drawImage(masker, 0, 0, 760, 888); o.globalCompositeOperation = 'source-in'; o.drawImage(jersey, 0, 0, 760, 888);
+  x.save(); x.shadowColor = 'rgba(40,40,70,.18)'; x.shadowBlur = 40; x.shadowOffsetY = 18; x.drawImage(off, X0, Y0, W, H); x.restore();
+  // Foto di badge bulat.
+  const fx = X0 + 0.496 * W, fy = Y0 + 0.166 * H, fr = 0.1 * W, ir = fr - 1.6 * u;
+  x.save(); x.shadowColor = 'rgba(43,53,80,.2)'; x.shadowBlur = 2 * u; x.shadowOffsetY = 0.6 * u;
+  x.beginPath(); x.arc(fx, fy, fr, 0, 7); x.fillStyle = '#fff'; x.fill(); x.restore();
+  x.beginPath(); x.arc(fx, fy, fr - 0.9 * u, 0, 7); x.setLineDash([1.2 * u, 0.8 * u]); x.lineWidth = 0.35 * u; x.strokeStyle = '#C5CCD8'; x.stroke(); x.setLineDash([]);
+  const sisi = Math.min(foto.naturalWidth || foto.width, foto.naturalHeight || foto.height);
+  x.save(); x.beginPath(); x.arc(fx, fy, ir, 0, 7); x.clip();
+  x.drawImage(foto, ((foto.naturalWidth || foto.width) - sisi) / 2, ((foto.naturalHeight || foto.height) - sisi) / 2, sisi, sisi, fx - ir, fy - ir, 2 * ir, 2 * ir); x.restore();
+  // Nama punggung, garis, dan ID: huruf ungu bergaris tepi putih.
+  const tulis = (t, y, font, warna, tepi) => { x.font = font; x.lineJoin = 'round'; x.lineWidth = tepi; x.strokeStyle = '#fff'; x.strokeText(t, L / 2, y); x.fillStyle = warna; x.fillText(t, L / 2, y); };
+  const nama = String(d.nama || '').toUpperCase();
+  let ukuran = Math.min(8.6, 60 / Math.max(6, [...nama].length)) * u;
+  x.font = F(900, ukuran);
+  while (x.measureText(nama).width > 0.84 * W && ukuran > 12) { ukuran -= 2; x.font = F(900, ukuran); }
+  tulis(nama, Y0 + 0.418 * H, F(900, ukuran), '#4A3F8E', 0.9 * u);
+  x.fillStyle = 'rgba(255,255,255,.85)'; kotakBulat(x, X0 + 0.305 * W - 0.3 * u, Y0 + 0.459 * H - 0.3 * u, 0.39 * W + 0.6 * u, 1.15 * u, u); x.fill();
+  x.fillStyle = '#4A3F8E'; kotakBulat(x, X0 + 0.305 * W, Y0 + 0.459 * H, 0.39 * W, 0.55 * u, u); x.fill();
+  tulis('ID MEMBER: ' + d.id, Y0 + 0.502 * H, F(800, 4.1 * u), '#4A3F8E', 0.7 * u);
+  // Pita level dua baris.
+  const px = X0 + 0.222 * W, py = Y0 + 0.726 * H, pw = 0.544 * W, ph = 8 * u, atas = py + ph / 2 - 2.95 * u;
+  x.save(); x.shadowColor = 'rgba(43,53,80,.16)'; x.shadowBlur = 2.4 * u; x.shadowOffsetY = 0.8 * u; x.fillStyle = '#fff'; kotakBulat(x, px, py, pw, ph, ph / 2); x.fill(); x.restore();
+  x.fillStyle = '#1F3A5F'; x.font = F(900, 3.3 * u); x.fillText(lv, L / 2, atas + 1.65 * u);
+  x.fillStyle = k.terverifikasi ? '#17663A' : '#8A5E15'; x.font = F(800, 2.3 * u);
+  x.fillText(k.terverifikasi ? '✓ TERVERIFIKASI' : 'BELUM TERVERIFIKASI', L / 2, atas + 4.75 * u);
+  // Kaki gambar.
+  x.fillStyle = '#1F3A5F'; x.font = F(800, 46); x.fillText('Member PB Bubble Land', L / 2, Y0 + H + 100);
+  x.fillStyle = '#127A86'; x.font = F(700, 36); x.fillText('pbbubbleland-id.github.io', L / 2, Y0 + H + 160);
+  return new Promise((ok, gagal) => c.toBlob((b) => (b ? ok(b) : gagal(new Error('Gambar gagal dibuat.'))), 'image/jpeg', 0.92));
+}
 HAL.profil = halProfil;
 
 Object.assign(KLIK, {
@@ -215,6 +282,34 @@ Object.assign(KLIK, {
   },
   profilAtur(el) { P.atur = el.dataset.id || ''; gambar(); window.scrollTo(0, 0); },
   profilPilihFoto() { $('#inputFoto')?.click(); },
+  async profilBagikan() {
+    P.bagi = null;
+    bukaDialog(`<h2>Bagikan Profil</h2><div class="bagi-pratinjau"><p class="redup">Menyiapkan gambar kartu member...</p></div>
+      <div class="bagi-aksi"><button class="btn utama" data-a="profilBagikanKirim" disabled>📤 Bagikan</button><button class="btn garis" data-a="profilBagikanSimpan" disabled>⬇️ Simpan ke Galeri</button></div>
+      <p class="redup">Bagikan langsung ke Story Instagram, Status WhatsApp, atau TikTok. Bisa juga disimpan dulu ke galeri.</p>`);
+    try {
+      const blob = await gambarKartuMember(P.data);
+      const nama = String(P.data.nama || 'member').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') || 'member';
+      P.bagi = new File([blob], `kartu-member-${nama}.jpg`, { type: 'image/jpeg' });
+      $('.bagi-pratinjau').innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Gambar kartu member untuk dibagikan">`;
+      document.querySelectorAll('.bagi-aksi button').forEach((b) => { b.disabled = false; });
+    } catch (e) { $('.bagi-pratinjau').innerHTML = `<div class="info merah">Gambar gagal dibuat. Coba lagi ya. (${h(e.message)})</div>`; }
+  },
+  async profilBagikanKirim() {
+    const f = P.bagi;
+    if (!f) return;
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f], title: 'Kartu Member PB Bubble Land' }); } catch (e) { if (e.name !== 'AbortError') toast('Gagal membagikan. Coba Simpan ke Galeri dulu ya.'); }
+    } else { KLIK.profilBagikanSimpan(); toast('HP ini belum bisa bagikan langsung. Gambar sudah disimpan, unggah dari galeri ya.'); }
+  },
+  profilBagikanSimpan() {
+    const f = P.bagi;
+    if (!f) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.append(a); a.click(); a.remove();
+    toast('Gambar disimpan ✓ Cek galeri atau folder Download.');
+  },
   async profilFotoBawaan() {
     if (!confirm('Kembali ke foto bawaan PB Bubble Land?')) return;
     pakaiProfil(await apiProfil('memberFoto', { foto: '' })); P.fotoLokal = '';

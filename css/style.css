@@ -408,3 +408,8 @@ details.grup-saran[open] { padding-bottom: 12px; }
 .alat-pic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; }
 .alat-pic .btn { padding-inline: 6px; }
 .btn.utama:disabled { background: #A9CFD4; color: #fff; opacity: 1; cursor: not-allowed; }
+.petunjuk-level { margin: -2px 0 10px; }
+/* Bagikan Profil */
+.bagi-pratinjau { margin: 10px 0; text-align: center; }
+.bagi-pratinjau img { display: block; width: 100%; max-height: 58vh; object-fit: contain; border-radius: 14px; box-shadow: 0 2px 10px rgba(40,40,70,.15); }
+.bagi-aksi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }

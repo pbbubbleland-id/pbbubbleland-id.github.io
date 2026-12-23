@@ -252,7 +252,6 @@ Object.assign(KIRIM, {
     tokenAdmin = r.token;
     lupakanData();
     sessionStorage.setItem('pbbl_admin', tokenAdmin);
-    simpanan.set('pic', true);
     if (A.kembali) { await ke(A.kembali); return; }
     if (r.data) pakaiDataAdmin(r.data); else await muatAdmin();
     gambar();

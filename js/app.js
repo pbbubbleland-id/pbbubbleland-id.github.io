@@ -15,7 +15,6 @@ const simpanan = {
   set: (k, v) => localStorage.setItem('pbbl_' + k, JSON.stringify(v)),
 };
 /** HP yang pernah login PIC dengan PIN benar: tombol PIC tampil di sini saja. */
-const hpPic = () => simpanan.get('pic', false);
 
 // S = seluruh keadaan app di satu tempat.
 const S = { hal: 'jadwal', publik: null, pilih: null, orang: null, baru: null, langkah: 'nomor', hasil: null, wa: simpanan.get('wa', ''), tiket: null, bukti: '' };
@@ -173,10 +172,10 @@ const LEVEL_INFO = [
   ['Intermediate', 'L3 · Intermediate', '💪', 'Rally sudah stabil dan panjang. Bisa pukulan jauh ke belakang (lob), pukulan tipis ke depan (dropshot), dan smash.'],
   ['Advance', 'L4 · Advance', '🏆', 'Pukulan kuat dan terarah, gerak kaki cepat. Terbiasa sparing atau ikut turnamen.'],
 ];
-const pilihLevel = (nilai) => `<fieldset class="level"><legend>Level main kamu</legend>
+const pilihLevel = (nilai) => `<fieldset class="level"><legend>Level main kamu</legend><p class="redup petunjuk-level">Nggak usah bingung Kak, pilih yang paling mendekati aja.</p>
   ${LEVEL_INFO.map(([v, judul, ikon, ket]) => `<label class="opsi-level"><input type="radio" name="level" value="${v}" required ${v === nilai ? 'checked' : ''}>
     <span class="ikon" aria-hidden="true">${ikon}</span><span><strong>${judul}</strong><small>${ket}</small></span></label>`).join('')}
-  <p class="redup">Nggak usah bingung Kak, pilih yang paling mendekati aja.</p></fieldset>`;
+  </fieldset>`;
 const NAMA_LANGKAH = { jadwal: 'Pilih Jadwal', nomor: 'Nomor WhatsApp', bayar: 'Pembayaran', kirim: 'Cek & Kirim' };
 
 function kartuTanggal(s) {
@@ -203,7 +202,7 @@ const HAL = {
       : !j.length ? kosong('Belum ada jadwal yang dibuka. Pantau terus ya!')
       : j.map((s) => `<button class="jadwal-kartu" data-a="pilih" data-id="${h(s.id)}">${isiJadwal(s)}<span class="ajak">${s.kuota - s.terisi > 0 ? 'Daftar →' : 'Masuk waiting list →'}</span></button>`).join(''))
       + `<button class="btn penuh besar susun" data-a="ke" data-id="rotasi">Cek Giliran Main<small>Siapa yang main sekarang dan berikutnya</small></button>
-      ${hpPic() ? '<p class="redup" style="text-align:center"><button class="tautan" data-a="adminBuka">Khusus admin / PIC</button></p>' : ''}`;
+      `;
   },
 
   /** Pendaftaran berurutan, satu fokus per layar: Nomor WA, Bayar, lalu Kirim. Langkah 1 (pilih jadwal) ada di halaman Jadwal. */
@@ -432,6 +431,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 
 // Link khusus admin (/admin) membuka halaman PIN. Member tidak pernah melihat tombolnya.
 window.addEventListener('DOMContentLoaded', () => {
+  localStorage.removeItem('pbbl_pic'); // dulu dipakai untuk tombol PIC; sekarang admin/PIC selalu masuk lewat /admin
   const q = new URLSearchParams(location.search);
   if (q.has('admin')) {
     history.replaceState(null, '', location.pathname);
