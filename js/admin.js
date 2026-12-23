@@ -1,7 +1,7 @@
 'use strict';
 // Panel admin / PIC. Semua izin dicek di server, file ini hanya tampilannya.
 
-const A = { data: null, tab: 'bayar', sesi: '', filter: 'Menunggu Verifikasi', cari: '', kembali: '' };
+const A = { data: null, tab: 'bayar', sesi: '', filter: 'Lunas', cari: '', kembali: '' };
 let tokenAdmin = sessionStorage.getItem('pbbl_admin') || '';
 
 const TAB = [['bayar', 'Pembayaran'], ['peserta', 'Peserta'], ['jadwal', 'Jadwal'], ['uang', 'Keuangan'], ['member', 'Member'], ['atur', 'Pengaturan']];
@@ -62,10 +62,10 @@ const perluJadwal = () => `<div class="kartu kosong"><p>Belum ada jadwal.</p><bu
 
 const ISI_ADMIN = {
   bayar() {
-    const pilihan = ['Menunggu Verifikasi', 'Menunggu Pembayaran', 'Waiting List', 'Ditolak', 'Lunas', 'Batal'];
+    const pilihan = ['Lunas', 'Menunggu Pembayaran', 'Waiting List', 'Ditolak', 'Batal', 'Menunggu Verifikasi'];
     const daftar = A.data.peserta.filter((p) => p.status === A.filter);
     if (A.filter !== 'Waiting List') daftar.reverse(); // waiting list tetap urut siapa duluan
-    return `<label>Status<select data-c="admFilter">${opsi(pilihan.map((s) => [s, `${s} (${A.data.peserta.filter((p) => p.status === s).length})`]), A.filter)}</select></label>
+    return `<p class="redup">Pembayaran dengan bukti transfer otomatis Lunas. Cek buktinya kapan sempat; kalau salah atau palsu, tekan Tolak.</p><label>Status<select data-c="admFilter">${opsi(pilihan.map((s) => [s, `${s} (${A.data.peserta.filter((p) => p.status === s).length})`]), A.filter)}</select></label>
       <section class="kartu daftar">${daftar.map((p) => `<div class="item-admin"><div class="baris atas-item"><strong class="nama-item">${h(p.nama)}</strong><span class="nominal">${rp(p.nominal)}</span></div>
         <div class="info-item"><span>Tiket ${h(p.id)}</span><span>${h(p.metode)}</span>${linkWa(p.wa)}</div><small>📅 ${h(namaSesi(p.sesiId))}</small>${p.catatan ? `<small class="catatan-item">📝 ${h(p.catatan)}</small>` : ''}${tombolBayar(p)}</div>`).join('') || `<p class="kosong">Tidak ada data dengan status ini.</p>`}</section>`;
   },
@@ -122,7 +122,7 @@ function tombolBayar(p) {
     'Menunggu Pembayaran': t('Lunas', 'Bayar cash, lunas', 'hijau') + t('Batal', 'Batalkan', 'merah'),
     'Waiting List': t('Menunggu Pembayaran', 'Beri slot & minta bayar', 'hijau') + t('Batal', 'Batalkan', 'merah'),
     'Ditolak': bukti + t('Lunas', 'Sahkan lunas') + t('Batal', 'Batalkan', 'merah'),
-    'Lunas': bukti + t('Batal', 'Batalkan', 'merah'),
+    'Lunas': bukti + (p.adaBukti ? t('Ditolak', 'Tolak bukti', 'merah') : '') + t('Batal', 'Batalkan', 'merah'),
     'Batal': bukti,
   }[p.status];
   return isi ? `<div class="aksi">${isi}</div>` : '';

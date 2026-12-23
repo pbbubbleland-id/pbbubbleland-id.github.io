@@ -252,7 +252,7 @@ const HAL = {
           : `<div class="file-bukti"><img src="${S.bukti}" alt="Bukti transfer yang akan dikirim"><span><strong>${h(S.buktiNama || 'Bukti transfer')}</strong><small class="ok">✅ Berhasil diunggah</small></span></div>`}
         <label class="cek"><input type="checkbox" required><span>${h(a.KEBIJAKAN)}</span></label>
         <button class="btn utama penuh besar">${penuh ? 'Setuju, Masuk Waiting List' : 'Setuju, Kirim &amp; Ambil Slot ✅'}</button>
-        ${penuh ? '' : '<p class="catatan-kirim">Slot resmi diamankan setelah bukti transfer dicek admin; kalau batal main, boleh oper slot ke pengganti.</p>'}</form>`;
+        ${penuh ? '' : '<p class="catatan-kirim">Slot langsung aman begitu bukti transfer terkirim. Pastikan buktinya benar ya, admin bisa membatalkan kalau tidak sesuai.</p>'}</form>`;
   },
 
   berhasil() {
@@ -392,7 +392,7 @@ const KIRIM = {
     S.bukti = '';
     tutupDialog();
     await ke('tiket');
-    toast('Bukti terkirim. Tunggu admin mengecek ya.');
+    toast('Bukti terkirim. Slot kamu sudah aman.');
   },
 };
 
