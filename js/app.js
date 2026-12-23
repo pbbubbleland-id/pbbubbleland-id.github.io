@@ -261,7 +261,7 @@ const HAL = {
     return `<section class="kartu selesai"><div class="centang" aria-hidden="true">✓</div>
       <h1>${t.waitingList ? 'Kamu masuk waiting list' : 'Slot kamu sudah diamankan!'}</h1>
       <p>${t.waitingList ? 'Belum perlu transfer. Admin akan mengabari lewat WhatsApp kalau ada slot.'
-        : 'Bukti transfer sudah diterima dan sedang menunggu pengecekan admin. Statusnya akan berubah jadi <strong>Lunas</strong> di Tiketku.'}</p>
+        : 'Bukti transfer sudah diterima dan status kamu sudah <strong>Lunas</strong>. Tiketmu bisa dicek kapan saja di Tiketku.'}</p>
       <div class="daftar ringkas"><div class="baris"><span>Nomor tiket</span><strong>${h(t.id)}</strong></div>
         ${s ? `<div class="baris"><span>Jadwal</span><strong>${h(s.judul)}<br>${tglPanjang(s.tanggal)}</strong></div>` : ''}
         <div class="baris"><span>Status</span>${lencana(t.status)}</div></div>
