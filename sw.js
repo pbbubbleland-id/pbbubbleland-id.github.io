@@ -1,5 +1,5 @@
 // Naikkan versi setiap kali file app berubah.
-const CACHE = 'bubble-land-v2-47';
+const CACHE = 'bubble-land-v2-48';
 const FILE = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/config.js', 'js/panduan.js', 'js/app.js', 'js/admin.js', 'js/rotasi.js', 'js/profil.js', 'icons/avatar-member.jpg', 'icons/jersey-member.jpg', 'icons/jersey-masker.png',
   'icons/icon-192.png', 'icons/icon-512.png'];
 

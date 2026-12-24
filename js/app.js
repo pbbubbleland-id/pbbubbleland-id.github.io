@@ -345,6 +345,31 @@ const kotakRekening = (a) => `<div class="rek"><p class="rek-no">🏦 <strong>${
 const isiUnggah = () => (S.bukti ? `<span class="file-bukti"><img src="${S.bukti}" alt="Bukti transfer"><span><strong>${h(S.buktiNama || 'Bukti transfer')}</strong><small class="ok">✅ Berhasil diunggah</small><small>Ketuk untuk ganti foto</small></span></span>`
   : '<span class="kosong-unggah"><span class="ikon" aria-hidden="true">📷</span><strong>Upload Bukti Transfer</strong><small>Ambil foto atau pilih dari galeri</small></span>');
 const kotakUnggah = () => `<label class="unggah ${S.bukti ? 'terisi' : ''}"><input type="file" accept="image/*" data-c="bukti"><span class="pratinjau">${isiUnggah()}</span></label>`;
+/** Check-in sendiri dibuka 30 menit sebelum mabar mulai sampai mabar selesai (waktu Jakarta). Server tetap memeriksa ulang. */
+const waktuSesi = (s, jam) => new Date(`${String(s.tanggal).slice(0, 10)}T${String(jam).padStart(5, '0')}:00+07:00`).getTime();
+const bukaCheckin = (s) => waktuSesi(s, s.mulai) - 30 * 60000;
+const bisaCheckin = (s) => !!s && Date.now() >= bukaCheckin(s) && Date.now() <= waktuSesi(s, s.selesai);
+const jamBuka = (s) => new Date(bukaCheckin(s)).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
+const hariIni = (s) => !!s && String(s.tanggal).slice(0, 10) === new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+/** Tombol check-in di tiket Lunas yang belum hadir. Di hari mabar sebelum dibuka, cukup keterangan jamnya. */
+function tombolCheckin(t) {
+  const s = t.sesi;
+  if (t.status !== 'Lunas' || t.hadir || t.pulang || !s) return '';
+  if (bisaCheckin(s)) return `<button class="btn hijau penuh besar" data-a="checkin" data-id="${h(t.id)}" data-sesi="${h(s.id)}">📍 Aku Sudah Sampai, Check-in</button>`;
+  return hariIni(s) && Date.now() < bukaCheckin(s) ? `<p class="redup">📍 Check-in sendiri dibuka jam ${jamBuka(s)}, 30 menit sebelum mabar mulai.</p>` : '';
+}
+async function checkinSendiri(b, data) {
+  await kerjakan(b, async () => {
+    const r = await api('checkinSendiri', data);
+    ingatNomor(data.wa);
+    if (r.nama.length === 1) simpanan.set('nama', r.nama[0]); // supaya banner "Status Kak ..." di Cek Giliran Main langsung tampil
+    tutupDialog();
+    toast(`Check-in berhasil! Kak ${r.nama.join(', ')} sudah masuk Antrean Tunggu 🎉`);
+    if (S.hal === 'rotasi') await muatRotasi(true); else await muatTiket();
+    gambar();
+  });
+}
+
 function kartuTiket(t) {
   const s = t.sesi;
   const pesan = { 'Menunggu Verifikasi': 'Bukti sudah diterima. Admin akan mengecek transfermu.', 'Waiting List': 'Belum perlu transfer. Tunggu kabar dari admin ya.',
@@ -352,7 +377,7 @@ function kartuTiket(t) {
   return `<article class="kartu tiket">${s ? kartuTanggal(s) : ''}<div class="isi"><div class="baris"><strong>${h(t.id)}</strong>${lencana(t.status)}</div>
     <h3>${h(t.nama)}</h3>${s ? `<p>${h(s.judul)}</p>${rincianSesi(s)}` : ''}<p>${rp(t.nominal)}${t.hadir ? ' · 🟢 Hadir' : ''}</p>
     ${pesan ? `<p class="redup">${pesan}</p>` : ''}${t.status === 'Ditolak' ? `<div class="info merah">Alasan: ${h(t.catatan)}</div>` : ''}
-    ${['Ditolak', 'Menunggu Pembayaran'].includes(t.status) ? `<button class="btn utama penuh" data-a="kirimUlang" data-id="${h(t.id)}">Kirim bukti transfer</button>` : ''}</div></article>`;
+    ${['Ditolak', 'Menunggu Pembayaran'].includes(t.status) ? `<button class="btn utama penuh" data-a="kirimUlang" data-id="${h(t.id)}">Kirim bukti transfer</button>` : ''}${tombolCheckin(t)}</div></article>`;
 }
 
 // ---------- Aksi ----------
@@ -360,6 +385,7 @@ const KLIK = {
   ke: (b) => ke(b.dataset.id),
   tutup: tutupDialog,
   tutorial: () => bukaPanduan('member'),
+  checkin: (b) => checkinSendiri(b, { wa: S.wa, sesiId: b.dataset.sesi, tiketId: b.dataset.id }),
   pdGeser(b) {
     if (b.dataset.v === 'selesai') return tutupDialog();
     const g = $('#dialog .pd-geser'), n = PANDUAN[g.dataset.jenis].langkah.length;

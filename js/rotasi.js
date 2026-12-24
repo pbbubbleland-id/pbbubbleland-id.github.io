@@ -101,8 +101,17 @@ const daftarNama = (orang) => orang.filter(Boolean).map((p) => `<span class="nm$
 const kartuDaftar = (kelas, ikon, judul, pil, orang, ket) => `<section class="kartu kelompok ${kelas}"><div class="baris"><h3>${ikon} ${judul}</h3><span class="pil-kecil">${pil}</span></div>
   ${orang.some(Boolean) ? `<p class="nama-daftar">${daftarNama(orang)}</p>` : `<p class="redup">${ket}</p>`}</section>`;
 /** Untuk peserta: status diri, cari nama, lapangan, siapa berikutnya, antrean, dan istirahat. */
+/** Peserta yang belum terlihat di papan bisa check-in sendiri dari HP, 30 menit sebelum mulai sampai selesai. */
+function ajakCheckin(d) {
+  const s = S.publik?.jadwal.find((x) => x.id === R.sesi), nama = kunciNama(simpanan.get('nama', ''));
+  if (!bisaCheckin(s)) return '';
+  const semua = [...d.lapangan.flatMap((c) => c.slot), ...d.siap1, ...d.siap2, ...d.tunggu, ...d.istirahat].filter(Boolean);
+  if (S.wa && nama && semua.some((p) => kunciNama(p.nama) === nama)) return '';
+  return `<section class="kartu ajak-checkin"><strong>📍 Sudah sampai di lapangan?</strong><p>Check-in sendiri di sini ya Kak, namamu langsung masuk Antrean Tunggu.</p>
+    <button class="btn hijau penuh besar" data-a="checkinGiliran">Check-in Sekarang</button></section>`;
+}
 function papanPeserta(d) {
-  return `${statusSaya(d)}
+  return `${ajakCheckin(d)}${statusSaya(d)}
     <div class="cari-nama"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="cariNama" placeholder="Cari namamu di sini..." value="${h(R.cari || '')}" aria-label="Cari namamu"></div>
     <div class="dua">${d.lapangan.map((c) => kartuLapangan(c, false)).join('')}</div>
     ${d.siap1.some(Boolean) ? kartuDaftar('kuning', '🔔', 'SIAP MASUK', 'Urutan 1', d.siap1) : ''}
@@ -188,6 +197,12 @@ Object.assign(KLIK, {
   rotMasuk() { A.kembali = 'rotasi'; S.hal = 'admin'; gambar(); window.scrollTo(0, 0); },
   rotTab(b) { R.tab = b.dataset.id; gambar(); },
   rotTutupInfo() { R.peringatan = ''; gambar(); },
+  checkinGiliran() {
+    const s = S.publik.jadwal.find((x) => x.id === R.sesi);
+    bukaDialog(`<h2>📍 Check-in</h2><p>${h(s.judul)} · ${tglPendek(s.tanggal)}, ${h(s.mulai)}</p>
+      <form data-f="checkinGiliran"><label for="waCheckin">No. WhatsApp yang dipakai daftar:</label><input id="waCheckin" name="wa" type="tel" inputmode="tel" required placeholder="08xxxxxxxxxx" autocomplete="tel" value="${h(S.wa)}">
+      <button class="btn hijau penuh besar">Check-in Sekarang</button></form>`);
+  },
   rotTutupStatus() { R.tutupStatus = kunciNama(simpanan.get('nama', '')); gambar(); },
   rotPerintah(b) {
     const d = b.dataset;
@@ -231,6 +246,7 @@ Object.assign(KLIK, {
 });
 
 Object.assign(KIRIM, {
+  checkinGiliran: (f) => checkinSendiri(null, { wa: f.wa, sesiId: R.sesi }),
   rotNama: (f, el) => perintah('namaLapangan', { lapangan: el.dataset.id, nama: f.nama }),
   rotNomor: (f, el) => ubahAdmin('adminNomor', { tiketId: el.dataset.id, wa: f.wa }, 'Nomor tersimpan, peserta sudah jadi member.'),
 });

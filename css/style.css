@@ -449,3 +449,8 @@ dialog.dialog-panduan { width: min(480px, calc(100vw - 16px)); max-height: 96vh;
 .pt-bawah { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .pt-bawah small { color: var(--teal); font-weight: 700; font-size: .82rem; }
 .pt-bawah small { color: var(--teal); font-weight: 700; font-size: .8rem; white-space: nowrap; }
+
+/* Check-in sendiri oleh peserta (Cek Giliran Main) */
+.ajak-checkin { background: var(--hijau-muda); border: 1px solid #A7E3C6; }
+.ajak-checkin strong { font-size: 1.1rem; color: var(--hijau); }
+.ajak-checkin p { margin: 4px 0 10px; }
