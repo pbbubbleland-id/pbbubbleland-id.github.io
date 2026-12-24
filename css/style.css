@@ -454,3 +454,25 @@ dialog.dialog-panduan { width: min(480px, calc(100vw - 16px)); max-height: 96vh;
 .ajak-checkin { background: var(--hijau-muda); border: 1px solid #A7E3C6; }
 .ajak-checkin strong { font-size: 1.1rem; color: var(--hijau); }
 .ajak-checkin p { margin: 4px 0 10px; }
+
+/* Daftar bareng teman */
+.ajak-teman .teman { padding: 8px 0; border-top: 1px solid #E7EDF2; }
+.ajak-teman .teman span { display: flex; flex-direction: column; }
+.ajak-teman .teman small { color: #6B7A8C; }
+.ajak-teman .btn.garis { margin-top: 8px; }
+.teman-ikut { margin: 12px 0; text-align: left; }
+
+/* Pilih member (admin): ketik nama, pilih dari hasil */
+.pm-hasil { display: flex; flex-direction: column; gap: 6px; margin: -4px 0 10px; }
+.pm-opsi { display: flex; flex-direction: column; align-items: flex-start; text-align: left; width: 100%; padding: 10px 12px; border: 1px solid #D5DEE6; border-radius: 12px; background: #fff; font: inherit; color: var(--navy); cursor: pointer; }
+.pm-opsi small { color: #6B7A8C; }
+.pm-opsi.mati { background: #F1F4F7; color: #8A97A8; cursor: default; }
+.pm-dipilih { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: var(--hijau-muda); color: var(--hijau); }
+.pilih-member input[readonly], .pilih-member select:disabled { background: #F1F4F7; color: #4A5A6E; }
+
+/* Keuangan: saldo per rekening */
+.saldo-kas .kas { padding: 10px 0; border-bottom: 1px solid #E6ECF1; }
+.saldo-kas .kas:last-child { border-bottom: 0; }
+.saldo-kas .kas > .baris + .baris { font-size: .92em; color: #4A5A6E; }
+.angka-kas { font-size: 1.15em; color: var(--navy); white-space: nowrap; }
+.angka-kas.minus { color: #B3261E; }

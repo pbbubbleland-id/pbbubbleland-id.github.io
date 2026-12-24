@@ -17,7 +17,7 @@ const simpanan = {
 /** HP yang pernah login PIC dengan PIN benar: tombol PIC tampil di sini saja. */
 
 // S = seluruh keadaan app di satu tempat.
-const S = { hal: 'jadwal', publik: null, pilih: null, orang: null, baru: null, langkah: 'nomor', hasil: null, wa: simpanan.get('wa', ''), tiket: null, bukti: '' };
+const S = { hal: 'jadwal', publik: null, pilih: null, orang: null, baru: null, langkah: 'nomor', hasil: null, wa: simpanan.get('wa', ''), tiket: null, bukti: '', teman: [] };
 let prosesFoto = Promise.resolve(); // dibereskan dulu sebelum form dikirim
 
 const WARNA = { 'Lunas': 'hijau', 'Menunggu Verifikasi': 'kuning', 'Menunggu Pembayaran': 'kuning', 'Waiting List': 'ungu', 'Ditolak': 'merah', 'Batal': 'merah' };
@@ -280,7 +280,9 @@ const HAL = {
       `<li class="${i < kini ? 'beres' : ''}" ${i === kini ? 'aria-current="step"' : ''}><span>${NAMA_LANGKAH[k]}</span></li>`).join('')}</ol>`;
     const ringkas = (baris) => `<div class="daftar ringkas">${baris.filter(Boolean).map(([k, v]) => `<div class="baris"><span>${k}</span><strong>${v}</strong></div>`).join('')}</div>`;
     const lanjut = penuh ? 'Lanjut →' : 'Lanjut ke Pembayaran →';
-    const catatanRefund = `<p class="catatan-peringatan">⚠️ ${h(a.KEBIJAKAN)}</p>`;
+    // Waiting list belum bayar apa-apa, jadi aturan refund belum berlaku: yang tampil penjelasan waiting list.
+    const catatanRefund = penuh ? '<p class="catatan-peringatan">ℹ️ Jadwal ini sudah penuh. Kamu masuk waiting list dulu, belum perlu transfer.</p>' : `<p class="catatan-peringatan">⚠️ ${h(a.KEBIJAKAN)}</p>`;
+    const setujuWaiting = 'Aku paham: waiting list belum dapat slot. Admin akan mengabari lewat WhatsApp kalau ada slot, baru aku transfer.';
 
     if (urutan[kini] === 'nomor') {
       return `${kepala}
@@ -300,19 +302,22 @@ const HAL = {
             ${catatanRefund}<button class="btn utama penuh besar">${lanjut}</button></form>`}`;
     }
 
+    const orang = 1 + S.teman.length, total = s.htm * orang;
     if (urutan[kini] === 'bayar') {
       return `${kepala}
-        <section class="kartu bayar"><p>Halo Kak ${h(nama)}!</p><p>Silakan transfer <strong>${rp(s.htm)}</strong> ke:</p>${kotakRekening(a)}</section>
+        <section class="kartu bayar"><p>Halo Kak ${h(nama)}!</p><p>Silakan transfer <strong>${rp(total)}</strong>${orang > 1 ? ` <small>(${orang} orang × ${rp(s.htm)})</small>` : ''} ke:</p>${kotakRekening(rekeningSesi(s))}</section>
+        ${kartuTeman(s)}
         <section class="kartu"><h2 class="kecil">📷 Lampirkan Bukti Transfer</h2><p class="redup">(Foto / Screenshot)</p>${kotakUnggah()}</section>
         <button class="btn utama penuh besar" data-a="keKirim">Lanjut →</button>`;
     }
 
     return `${kepala}
       <form class="kartu" data-f="daftar"><h2>${penuh ? 'Masuk waiting list' : 'Cek lagi sebelum kirim'}</h2>
-        ${ringkas([['Nama', h(nama)], ['Jadwal', `${h(s.judul)}<br>${tglPanjang(s.tanggal)}`], ['Jam', jam(s)], !penuh && ['HTM', rp(s.htm)]])}
+        ${ringkas([['Nama', h(nama) + (S.teman.length && !penuh ? `<br><small>+ ${S.teman.map((x) => `Kak ${h(x.nama)}`).join(', ')}</small>` : '')], ['Jadwal', `${h(s.judul)}<br>${tglPanjang(s.tanggal)}`], ['Jam', jam(s)],
+          !penuh && [orang > 1 ? `HTM (${orang} orang)` : 'HTM', rp(total)]])}
         ${penuh ? '<div class="info">Slot sudah penuh. Masuk waiting list gratis, transfer hanya setelah admin mengabari ada slot.</div>'
           : `<div class="file-bukti"><img src="${S.bukti}" alt="Bukti transfer yang akan dikirim"><span><strong>${h(S.buktiNama || 'Bukti transfer')}</strong><small class="ok">✅ Berhasil diunggah</small></span></div>`}
-        <label class="cek"><input type="checkbox" required><span>${h(a.KEBIJAKAN)}</span></label>
+        <label class="cek"><input type="checkbox" required><span>${penuh ? setujuWaiting : h(a.KEBIJAKAN)}</span></label>
         <button class="btn utama penuh besar">${penuh ? 'Setuju, Masuk Waiting List' : 'Setuju, Kirim &amp; Ambil Slot ✅'}</button>
         ${penuh ? '' : '<p class="catatan-kirim">Slot langsung aman begitu bukti transfer terkirim. Pastikan buktinya benar ya, admin bisa membatalkan kalau tidak sesuai.</p>'}</form>`;
   },
@@ -328,6 +333,7 @@ const HAL = {
       <div class="daftar ringkas"><div class="baris"><span>Nomor tiket</span><strong>${h(t.id)}</strong></div>
         ${s ? `<div class="baris"><span>Jadwal</span><strong>${h(s.judul)}<br>${tglPanjang(s.tanggal)}</strong></div>` : ''}
         <div class="baris"><span>Status</span>${lencana(t.status)}</div></div>
+      ${t.teman?.length ? `<div class="info teman-ikut">👭 Teman ikut terdaftar: ${t.teman.map((x) => `<strong>Kak ${h(x.nama)}</strong> (${h(x.id)})`).join(', ')}. Mereka bisa cek tiket dan check-in pakai nomor WA masing-masing.</div>` : ''}
       ${ajakProfil(t)}
       <button class="btn utama penuh besar" data-a="ke" data-id="rotasi">Lihat Giliran Main</button>
       <button class="btn polos penuh besar" data-a="ke" data-id="tiket">Lihat Tiketku</button></section>`;
@@ -355,8 +361,10 @@ function ajakProfil(t) {
 }
 
 const denganNilai = (d, v) => (!v || d.includes(v) ? d : [v, ...d]);
-const kotakRekening = (a) => `<div class="rek"><p class="rek-no">🏦 <strong>${h(a.BANK_NAMA)}: ${h(a.BANK_REKENING)}</strong></p><p>a.n. ${h(a.BANK_ATAS_NAMA)}</p>
-  <button type="button" class="btn garis penuh" data-a="salin" data-id="${h((a.BANK_REKENING || '').replace(/\D/g, ''))}">Salin No. Rekening <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg></button></div>`;
+/** Rekening tujuan transfer: mengikuti jadwal (bisa beda tiap jadwal), cadangannya rekening utama di Pengaturan. */
+const rekeningSesi = (s) => s?.rekening || { bank: S.publik?.pengaturan.BANK_NAMA, nomor: S.publik?.pengaturan.BANK_REKENING, an: S.publik?.pengaturan.BANK_ATAS_NAMA };
+const kotakRekening = (r) => `<div class="rek"><p class="rek-no">🏦 <strong>${h(r.bank)}: ${h(r.nomor)}</strong></p><p>a.n. ${h(r.an)}</p>
+  <button type="button" class="btn garis penuh" data-a="salin" data-id="${h((r.nomor || '').replace(/\D/g, ''))}">Salin No. Rekening <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg></button></div>`;
 const isiUnggah = () => (S.bukti ? `<span class="file-bukti"><img src="${S.bukti}" alt="Bukti transfer"><span><strong>${h(S.buktiNama || 'Bukti transfer')}</strong><small class="ok">✅ Berhasil diunggah</small><small>Ketuk untuk ganti foto</small></span></span>`
   : '<span class="kosong-unggah"><span class="ikon" aria-hidden="true">📷</span><strong>Upload Bukti Transfer</strong><small>Ambil foto atau pilih dari galeri</small></span>');
 const kotakUnggah = () => `<label class="unggah ${S.bukti ? 'terisi' : ''}"><input type="file" accept="image/*" data-c="bukti"><span class="pratinjau">${isiUnggah()}</span></label>`;
@@ -385,6 +393,16 @@ async function checkinSendiri(b, data) {
   });
 }
 
+/** Daftar bareng teman (maksimal 4): satu kali transfer untuk semua, tiap teman tetap punya tiket dan nomor sendiri. */
+const MAKS_AJAK = 4;
+const maksTeman = (s) => Math.max(0, Math.min(MAKS_AJAK, s.kuota - s.terisi - 1));
+function kartuTeman(s) {
+  const maks = maksTeman(s);
+  if (!maks && !S.teman.length) return '';
+  return `<section class="kartu ajak-teman"><h2 class="kecil">👭 Datang bareng teman?</h2><p class="redup">Daftarkan sekalian, cukup transfer sekali. Teman tetap dapat tiket sendiri.</p>
+    ${S.teman.map((x, i) => `<div class="baris teman"><span><strong>Kak ${h(x.nama)}</strong><small>${h(x.wa)}${x.baru ? ' · member baru' : ''}</small></span><button type="button" class="btn polos kecil" data-a="hapusTeman" data-v="${i}">Hapus</button></div>`).join('')}
+    ${S.teman.length < maks ? '<button type="button" class="btn garis penuh" data-a="ajakTeman">+ Ajak teman</button>' : `<p class="redup">${S.teman.length >= MAKS_AJAK ? `Maksimal ${MAKS_AJAK} teman sekali daftar.` : 'Sisa slot sudah pas untuk rombonganmu.'}</p>`}</section>`;
+}
 function kartuTiket(t) {
   const s = t.sesi;
   const pesan = { 'Menunggu Verifikasi': 'Bukti sudah diterima. Admin akan mengecek transfermu.', 'Waiting List': 'Belum perlu transfer. Tunggu kabar dari admin ya.',
@@ -409,8 +427,15 @@ const KLIK = {
     // Cadangan untuk HP yang tidak menjalankan geser halus: langsung pindah.
     setTimeout(() => { if (g.isConnected && Math.abs(g.scrollLeft - kiri) > 4) { g.scrollLeft = kiri; tandaiPanduan(); } }, 450);
   },
-  gantiNomor() { S.orang = null; S.baru = null; S.langkah = 'nomor'; gambar(); $('input[name=wa]')?.focus(); },
-  pilih(b) { S.pilih = b.dataset.id; S.bukti = ''; S.orang = null; S.baru = null; S.langkah = 'nomor'; S.hal = 'daftar'; gambar(); window.scrollTo(0, 0); },
+  ajakTeman() {
+    S.cekTeman = null;
+    bukaDialog(`<h2>👭 Ajak teman</h2><form data-f="cekTeman"><label for="waTeman">No. WhatsApp teman:</label>
+      <div class="gabung"><input id="waTeman" name="wa" type="tel" inputmode="tel" required placeholder="08xxxxxxxxxx" autocomplete="off"><button class="btn utama">Cek Nomor</button></div></form><div id="hasilTeman"></div>`);
+    $('#waTeman').focus();
+  },
+  tambahTeman() { S.teman.push({ wa: S.cekTeman.wa, nama: S.cekTeman.nama }); tutupDialog(); gambar(); toast(`Kak ${S.cekTeman.nama} ikut didaftarkan 👭`); },
+  hapusTeman(b) { S.teman.splice(Number(b.dataset.v), 1); gambar(); },  gantiNomor() { S.orang = null; S.baru = null; S.langkah = 'nomor'; gambar(); $('input[name=wa]')?.focus(); },
+  pilih(b) { S.pilih = b.dataset.id; S.bukti = ''; S.teman = []; S.orang = null; S.baru = null; S.langkah = 'nomor'; S.hal = 'daftar'; gambar(); window.scrollTo(0, 0); },
   langkah(b) { S.langkah = b.dataset.id; gambar(); window.scrollTo(0, 0); },
   /** Tombol kembali di header: mundur satu langkah pendaftaran, atau ke halaman sebelumnya. */
   kembali() {
@@ -434,7 +459,7 @@ const KLIK = {
     S.bukti = '';
     if (!S.publik) await muatPublik();
     const t = S.tiket.find((x) => x.id === b.dataset.id);
-    bukaDialog(`<form data-f="kirimUlang" data-id="${h(t.id)}"><h2>Kirim bukti transfer</h2><p>${h(t.id)} · <strong>${rp(t.nominal)}</strong></p>${kotakRekening(S.publik.pengaturan)}${kotakUnggah()}<br><button class="btn utama penuh">Kirim bukti</button></form>`);
+    bukaDialog(`<form data-f="kirimUlang" data-id="${h(t.id)}"><h2>Kirim bukti transfer</h2><p>${h(t.id)} · <strong>${rp(t.nominal)}</strong></p>${kotakRekening(rekeningSesi(t.sesi))}${kotakUnggah()}<br><button class="btn utama penuh">Kirim bukti</button></form>`);
   },
   async install() {
     if (promptInstall) { promptInstall.prompt(); promptInstall = null; $('#tombolInstall').hidden = true; return; }
@@ -465,20 +490,38 @@ const KIRIM = {
     if (!waitingList && !S.bukti) { KLIK.langkah({ dataset: { id: 'bayar' } }); throw new Error('Upload foto bukti transfer dulu ya.'); }
     let t;
     try {
-      t = await api('daftar', { sesiId: s.id, wa: S.orang.wa, nama: S.baru?.nama, level: S.baru?.level, bukti: waitingList ? '' : S.bukti, waitingList });
+      t = await api('daftar', { sesiId: s.id, wa: S.orang.wa, nama: S.baru?.nama, level: S.baru?.level, bukti: waitingList ? '' : S.bukti, waitingList,
+        teman: waitingList ? [] : S.teman.map(({ wa, nama, level }) => ({ wa, nama, level })) });
     } catch (e) {
       if (e.kode === 'PENUH') { await muatPublik(); gambar(); }
       throw e;
     }
     S.bukti = '';
     S.baru = null;
+    S.teman = [];
     S.hasil = { ...t, waitingList };
     S.hal = 'berhasil';
     gambar();
     window.scrollTo(0, 0);
     muatPublik().catch(() => {}); // sisa slot di halaman Jadwal ikut diperbarui
   },
-  async cekTiket(f) {
+  async cekTeman(f) {
+    const r = await api('cekNomor', { wa: f.wa });
+    if (r.wa === S.orang?.wa) throw new Error('Itu nomor kamu sendiri. Masukkan nomor teman ya.');
+    if (S.teman.some((x) => x.wa === r.wa)) throw new Error('Teman ini sudah ada di daftar.');
+    S.cekTeman = r;
+    $('#hasilTeman').innerHTML = r.nama
+      ? `<p class="alert hijau"><span class="bulat" aria-hidden="true">✓</span><span>Kak ${h(r.nama)} sudah terdaftar sebagai member.</span></p><button type="button" class="btn utama penuh besar" data-a="tambahTeman">Tambahkan Kak ${h(r.nama)}</button>`
+      : `<p class="alert biru"><span aria-hidden="true">👋</span><span>Nomor ini belum terdaftar. Isi nama panggilan dan level teman, nanti otomatis jadi member.</span></p>
+        <form data-f="temanBaru"><label>Nama Panggilan teman:<input name="nama" required maxlength="40" autocomplete="off"></label>${pilihLevel('Beginner').replace('Level main kamu', 'Level main teman')}
+        <button class="btn utama penuh besar">Tambahkan Teman</button></form>`;
+    $('#hasilTeman input[name=nama]')?.focus();
+  },
+  temanBaru(f) {
+    const nama = f.nama.trim();
+    S.teman.push({ wa: S.cekTeman.wa, nama, level: f.level, baru: true });
+    tutupDialog(); gambar(); toast(`Kak ${nama} ikut didaftarkan 👭`);
+  },  async cekTiket(f) {
     S.tiket = await api('tiketSaya', { wa: f.wa });
     ingatNomor(f.wa);
     gambar();
