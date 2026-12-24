@@ -57,51 +57,66 @@ const PANDUAN = {
                                    },
                                    {
                                        "g":  "panduan/member/11.jpg",
+                                       "bab":  "Check-in di Lapangan",
+                                       "cc":  "Sudah sampai di lapangan? Buka Tiketku, lalu ketuk Aku Sudah Sampai, Check-in. Tombolnya muncul 30 menit sebelum mabar mulai."
+                                   },
+                                   {
+                                       "g":  "panduan/member/12.jpg",
+                                       "bab":  "Check-in di Lapangan",
+                                       "cc":  "Bisa juga dari Cek Giliran Main: ketuk Check-in Sekarang, lalu masukkan nomor WhatsApp yang dipakai daftar."
+                                   },
+                                   {
+                                       "g":  "panduan/member/13.jpg",
+                                       "bab":  "Check-in di Lapangan",
+                                       "cc":  "Berhasil! Nama kamu langsung masuk Antrean Tunggu. Tinggal tunggu dipanggil main ya Kak."
+                                   },
+                                   {
+                                       "g":  "panduan/member/14.jpg",
                                        "bab":  "Cek Giliran Main",
                                        "cc":  "Ketuk Cek Giliran Main. Status kamu tampil paling atas, dan kamu bisa cari nama di kolom pencarian."
                                    },
                                    {
-                                       "g":  "panduan/member/12.jpg",
+                                       "g":  "panduan/member/15.jpg",
                                        "bab":  "Cek Giliran Main",
                                        "cc":  "Di sini kelihatan siapa yang sedang main di tiap lapangan, siapa yang siap masuk, dan urutan antrean."
                                    },
                                    {
-                                       "g":  "panduan/member/13.jpg",
+                                       "g":  "panduan/member/16.jpg",
                                        "bab":  "Profil Member",
                                        "cc":  "Menu Profil: masukkan nomor WhatsApp kamu, lalu ketuk Lanjut."
                                    },
                                    {
-                                       "g":  "panduan/member/14.jpg",
+                                       "g":  "panduan/member/17.jpg",
                                        "bab":  "Profil Member",
                                        "cc":  "Pertama kali? Buat PIN 6 angka. Jangan pakai angka berurutan atau yang mudah ditebak ya."
                                    },
                                    {
-                                       "g":  "panduan/member/15.jpg",
+                                       "g":  "panduan/member/18.jpg",
                                        "bab":  "Profil Member",
                                        "cc":  "Ini Kartu Member kamu. Level bertanda Terverifikasi setelah dicek admin saat mabar."
                                    },
                                    {
-                                       "g":  "panduan/member/16.jpg",
+                                       "g":  "panduan/member/19.jpg",
                                        "bab":  "Profil Member",
                                        "cc":  "Ketuk Ganti Foto untuk pasang foto profil. Ketuk Bagikan Profil untuk pamer kartu member kamu."
                                    },
                                    {
-                                       "g":  "panduan/member/17.jpg",
+                                       "g":  "panduan/member/20.jpg",
                                        "bab":  "Profil Member",
                                        "cc":  "Pilih Bagikan untuk kirim ke Story IG, Status WA, atau TikTok. Atau Simpan ke Galeri."
                                    },
                                    {
-                                       "g":  "panduan/member/18.jpg",
+                                       "g":  "panduan/member/21.jpg",
                                        "bab":  "Profil Member",
                                        "cc":  "Di Pengaturan ada Edit Profil, Ganti PIN, dan pilihan Tema Tampilan."
                                    },
                                    {
-                                       "g":  "panduan/member/19.jpg",
+                                       "g":  "panduan/member/22.jpg",
                                        "bab":  "Profil Member",
                                        "cc":  "Suka warna lain? Pilih tema favoritmu, warna app langsung berubah."
                                    },
                                    {
-                                       "g":  "panduan/member/20.jpg",
+                                       "g":  "panduan/member/23.jpg",
                                        "bab":  "Profil Member",
                                        "cc":  "Ada kendala transfer atau lupa PIN? Ketuk Hubungi Admin lewat WhatsApp. Selamat main!"
                                    }
