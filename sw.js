@@ -1,6 +1,6 @@
 // Naikkan versi setiap kali file app berubah.
-const CACHE = 'bubble-land-v2-46';
-const FILE = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/config.js', 'js/app.js', 'js/admin.js', 'js/rotasi.js', 'js/profil.js', 'icons/avatar-member.jpg', 'icons/jersey-member.jpg', 'icons/jersey-masker.png',
+const CACHE = 'bubble-land-v2-47';
+const FILE = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/config.js', 'js/panduan.js', 'js/app.js', 'js/admin.js', 'js/rotasi.js', 'js/profil.js', 'icons/avatar-member.jpg', 'icons/jersey-member.jpg', 'icons/jersey-masker.png',
   'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -21,8 +21,8 @@ self.addEventListener('activate', (e) => {
 // supaya update langsung terlihat begitu app dibuka lagi. Data dari Apps Script tidak pernah disimpan di sini.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  // Video tutorial tidak disimpan offline (besar dan diputar sepotong-sepotong); biarkan browser mengambilnya langsung.
-  if (new URL(e.request.url).pathname.includes('/video/')) return;
+  // Gambar panduan tidak disimpan offline (sekitar 3,6 MB, dibuka sesekali); biarkan browser mengambilnya langsung.
+  if (new URL(e.request.url).pathname.includes('/panduan/')) return;
   // redirect: 'manual' untuk halaman: pengalihan dari GitHub (misalnya /admin ke /admin/) diserahkan apa adanya ke browser.
   // Tanpa ini browser menolak halaman hasil pengalihan dan menampilkan "situs tidak dapat dijangkau".
   const segar = e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache', redirect: 'manual', credentials: 'include' }) : new Request(e.request, { cache: 'no-cache' });

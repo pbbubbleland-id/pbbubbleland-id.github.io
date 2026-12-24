@@ -71,6 +71,7 @@ async function kerjakan(tombol, fn) {
 
 function bukaDialog(isi) {
   const d = $('#dialog');
+  d.classList.remove('dialog-panduan'); // ukuran khusus panduan tidak terbawa ke dialog lain
   d.innerHTML = isi + '<div class="aksi"><button type="button" class="btn polos penuh" data-a="tutup">Tutup</button></div>';
   if (!d.open) d.showModal();
 }
@@ -192,19 +193,53 @@ function isiJadwal(s) {
     <p class="jk-judul">${h(s.judul)}</p><p class="jk-lokasi">📍 @ ${h(s.lokasi)}</p>
     <span class="pil-htm">HTM: ${rp(s.htm)} ${sisa > 0 ? `(Sisa ${sisa} Slot)` : '· Penuh'}</span>`;
 }
-/** Video tutorial ditampilkan seperti pesan WhatsApp dari admin, di atas daftar jadwal. */
-const DURASI_TUTORIAL = '2:48';
-/** Dipakai juga di Panel Admin untuk tutorial admin & PIC. */
-const pesanTutorial = ({ aksi = 'tutorial', poster = 'video/poster-tutorial.jpg', durasi = DURASI_TUTORIAL, teks = 'Baru pertama kali? Ketuk buat nonton panduan singkat ya Kak!', label = 'cara pakai app' } = {}) => `<button type="button" class="pesan-tutorial" data-a="${aksi}" aria-label="Tonton video tutorial ${label}, ${durasi} menit">
+/**
+ * Panduan bergambar (data di js/panduan.js), dibuka dari pesan ala WhatsApp dari admin.
+ * jenis 'member' tampil di atas daftar jadwal, jenis 'admin' di Panel Admin.
+ */
+const pesanTutorial = ({ jenis = 'member', aksi = 'tutorial', teks = 'Baru pertama kali? Ketuk buat lihat panduan singkat ya Kak!', label = 'cara pakai app' } = {}) => {
+  const d = PANDUAN[jenis], n = d.langkah.length;
+  return `<button type="button" class="pesan-tutorial" data-a="${aksi}" aria-label="Buka panduan bergambar ${label}, ${n} langkah">
     <img class="pt-avatar" src="icons/icon-192.png" alt="">
     <span class="pt-gelembung">
       <span class="pt-kop"><b>Admin PB Bubble Land</b><small>Baru saja</small></span>
       <span class="pt-isi">
-        <span class="pt-video"><img src="${poster}" alt=""><i class="pt-putar" aria-hidden="true"></i><em>${durasi}</em></span>
+        <span class="pt-sampul"><img src="${d.sampul}" alt=""><em>${n} langkah</em></span>
         <span class="pt-teks">${teks}
-          <span class="pt-bawah"><span class="pt-gelombang" aria-hidden="true">${[5, 9, 13, 8, 15, 11, 6, 12, 9, 5].map((t, i) => `<i style="height:${t}px" class="${i % 3 === 1 ? 'u' : ''}"></i>`).join('')}</span><small>Video • ${durasi}</small></span></span>
+          <span class="pt-bawah"><small>🖼️ Panduan bergambar • geser ke samping</small></span></span>
       </span>
     </span></button>`;
+};
+function bukaPanduan(jenis) {
+  const d = PANDUAN[jenis], n = d.langkah.length;
+  bukaDialog(`<div class="panduan"><h2>${h(d.judul)}</h2>
+    <div class="pd-kop"><span class="pd-bab">${h(d.langkah[0].bab)}</span><span class="pd-hitung" aria-live="polite">1 / ${n}</span></div>
+    <div class="pd-maju" aria-hidden="true"><i style="width:${100 / n}%"></i></div>
+    <div class="pd-geser" tabindex="0" aria-label="Panduan bergambar, geser ke samping untuk langkah berikutnya">
+      ${d.langkah.map((x, i) => `<figure class="pd-slide" aria-label="Langkah ${i + 1} dari ${n}"><img src="${h(x.g)}" alt="" width="600" height="1333" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"><figcaption>${h(x.cc)}</figcaption></figure>`).join('')}
+    </div>
+    <div class="pd-tombol"><button type="button" class="btn garis" data-a="pdGeser" data-v="-1" disabled>‹ Kembali</button><button type="button" class="btn utama" data-a="pdGeser" data-v="1">Lanjut ›</button></div>
+    <p class="pd-petunjuk">Geser gambar ke kiri, atau ketuk Lanjut.</p></div>`);
+  $('#dialog').classList.add('dialog-panduan');
+  $('#dialog').addEventListener('close', () => $('#dialog').classList.remove('dialog-panduan'), { once: true });
+  const geser = $('#dialog .pd-geser');
+  geser.dataset.jenis = jenis;
+  geser.addEventListener('scroll', tandaiPanduan, { passive: true });
+  geser.focus({ preventScroll: true });
+}
+/** Langkah yang sedang tampil: nomor, bab, garis kemajuan, dan tombol. */
+function tandaiPanduan() {
+  const g = $('#dialog .pd-geser');
+  if (!g || !g.clientWidth) return; // dialog sudah tertutup
+  const d = PANDUAN[g.dataset.jenis], n = d.langkah.length, i = Math.min(n - 1, Math.max(0, Math.round(g.scrollLeft / g.clientWidth)));
+  $('#dialog .pd-hitung').textContent = `${i + 1} / ${n}`;
+  $('#dialog .pd-bab').textContent = d.langkah[i].bab;
+  $('#dialog .pd-maju i').style.width = `${((i + 1) / n) * 100}%`;
+  const [mundur, maju] = $('#dialog .pd-tombol').children;
+  mundur.disabled = i === 0;
+  maju.textContent = i === n - 1 ? 'Selesai ✓' : 'Lanjut ›';
+  maju.dataset.v = i === n - 1 ? 'selesai' : '1';
+}
 const judulLangkah = (n, nama) => `<h1 class="judul-langkah">Langkah ${n}: ${nama}</h1>`;
 
 const HAL = {
@@ -324,13 +359,14 @@ function kartuTiket(t) {
 const KLIK = {
   ke: (b) => ke(b.dataset.id),
   tutup: tutupDialog,
-  tutorial(b, o = {}) {
-    const { judul = 'Cara Pakai App PB Bubble Land', video = 'video/tutorial-member.mp4', poster = 'video/poster-tutorial.jpg', ukuran = 12 } = o;
-    bukaDialog(`<h2>${judul}</h2>
-      <video class="video-tutorial" src="${video}" poster="${poster}" controls playsinline autoplay preload="metadata"></video>
-      <p class="redup kecil">Video sekitar ${ukuran} MB. Kalau kuota terbatas, tonton saat tersambung Wi-Fi ya Kak.</p>`);
-    // Video berhenti begitu dialog ditutup.
-    $('#dialog').addEventListener('close', () => $('#dialog').querySelectorAll('video').forEach((v) => v.pause()), { once: true });
+  tutorial: () => bukaPanduan('member'),
+  pdGeser(b) {
+    if (b.dataset.v === 'selesai') return tutupDialog();
+    const g = $('#dialog .pd-geser'), n = PANDUAN[g.dataset.jenis].langkah.length;
+    const ke = Math.min(n - 1, Math.max(0, Math.round(g.scrollLeft / g.clientWidth) + Number(b.dataset.v))), kiri = ke * g.clientWidth;
+    g.scrollTo({ left: kiri, behavior: 'smooth' });
+    // Cadangan untuk HP yang tidak menjalankan geser halus: langsung pindah.
+    setTimeout(() => { if (g.isConnected && Math.abs(g.scrollLeft - kiri) > 4) { g.scrollLeft = kiri; tandaiPanduan(); } }, 450);
   },
   gantiNomor() { S.orang = null; S.baru = null; S.langkah = 'nomor'; gambar(); $('input[name=wa]')?.focus(); },
   pilih(b) { S.pilih = b.dataset.id; S.bukti = ''; S.orang = null; S.baru = null; S.langkah = 'nomor'; S.hal = 'daftar'; gambar(); window.scrollTo(0, 0); },

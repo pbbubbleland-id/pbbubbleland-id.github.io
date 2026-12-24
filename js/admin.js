@@ -52,7 +52,7 @@ function halAdmin() {
   const nunggu = A.data?.peserta.filter((p) => p.status === 'Menunggu Verifikasi').length;
   return `<div class="kop-admin"><div><h1>Panel Admin</h1><small>Kelola mabar PB Bubble Land</small></div>
       <div class="aksi"><button class="btn garis kecil" data-a="admMuat">↻ Muat ulang</button><button class="btn polos kecil" data-a="admKeluar">Keluar</button></div></div>
-    ${pesanTutorial({ aksi: 'admTutorial', poster: 'video/poster-tutorial-admin.jpg', durasi: DURASI_TUTORIAL_ADMIN, teks: 'Halo Admin & PIC! Ketuk buat nonton cara mengelola mabar & antrean ya Kak.', label: 'admin dan PIC' })}
+    ${pesanTutorial({ jenis: 'admin', aksi: 'admTutorial', teks: 'Halo Admin & PIC! Ketuk buat lihat cara mengelola mabar & antrean ya Kak.', label: 'admin dan PIC' })}
     <button class="btn utama penuh besar" data-a="ke" data-id="rotasi">${ikonAdmin('rotasi')} Antrean &amp; Rotasi Lapangan</button>
     <nav class="menu-admin" aria-label="Menu admin">${TAB.map(([id, n]) => `<button data-a="admTab" data-id="${id}" ${A.tab === id ? 'aria-current="true"' : ''}>${ikonAdmin(id)}<span>${n}</span>${id === 'bayar' && nunggu ? `<b class="hitung">${nunggu}</b>` : ''}</button>`).join('')}</nav>
     <h2 class="judul-tab">${(TAB.find((t) => t[0] === A.tab) || TAB[0])[1]}</h2>
@@ -169,10 +169,9 @@ function formJadwal(j, judul) {
     <label>Catatan untuk peserta<textarea name="catatan" rows="2" maxlength="300">${h(j.catatan)}</textarea></label><button class="btn utama penuh">Simpan jadwal</button></form>`);
 }
 
-/** Tutorial admin & PIC: hanya tampil di Panel Admin setelah masuk PIN. */
-const DURASI_TUTORIAL_ADMIN = '2:52';
+/** Panduan admin & PIC: hanya tampil di Panel Admin setelah masuk PIN. */
 Object.assign(KLIK, {
-  admTutorial: (b) => KLIK.tutorial(b, { judul: 'Tutorial Admin &amp; PIC', video: 'video/tutorial-admin.mp4', poster: 'video/poster-tutorial-admin.jpg', ukuran: 13 }),
+  admTutorial: () => bukaPanduan('admin'),
   async adminBuka() { A.kembali = ''; S.hal = 'admin'; gambar(); window.scrollTo(0, 0); if (tokenAdmin) { await muatAdmin(); gambar(); } },
   admKeluar() { const diRotasi = S.hal === 'rotasi'; adminKeluar(); if (!diRotasi) ke('jadwal'); },
   admTab(b) { A.tab = b.dataset.id; gambar(); },
