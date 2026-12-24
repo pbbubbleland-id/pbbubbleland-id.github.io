@@ -194,14 +194,15 @@ function isiJadwal(s) {
 }
 /** Video tutorial ditampilkan seperti pesan WhatsApp dari admin, di atas daftar jadwal. */
 const DURASI_TUTORIAL = '2:48';
-const pesanTutorial = () => `<button type="button" class="pesan-tutorial" data-a="tutorial" aria-label="Tonton video tutorial cara pakai app, ${DURASI_TUTORIAL} menit">
+/** Dipakai juga di Panel Admin untuk tutorial admin & PIC. */
+const pesanTutorial = ({ aksi = 'tutorial', poster = 'video/poster-tutorial.jpg', durasi = DURASI_TUTORIAL, teks = 'Baru pertama kali? Ketuk buat nonton panduan singkat ya Kak!', label = 'cara pakai app' } = {}) => `<button type="button" class="pesan-tutorial" data-a="${aksi}" aria-label="Tonton video tutorial ${label}, ${durasi} menit">
     <img class="pt-avatar" src="icons/icon-192.png" alt="">
     <span class="pt-gelembung">
       <span class="pt-kop"><b>Admin PB Bubble Land</b><small>Baru saja</small></span>
       <span class="pt-isi">
-        <span class="pt-video"><img src="video/poster-tutorial.jpg" alt=""><i class="pt-putar" aria-hidden="true"></i><em>${DURASI_TUTORIAL}</em></span>
-        <span class="pt-teks">Baru pertama kali? Ketuk buat nonton panduan singkat ya Kak!
-          <span class="pt-bawah"><span class="pt-gelombang" aria-hidden="true">${[5, 9, 13, 8, 15, 11, 6, 12, 9, 5].map((t, i) => `<i style="height:${t}px" class="${i % 3 === 1 ? 'u' : ''}"></i>`).join('')}</span><small>Video • ${DURASI_TUTORIAL}</small></span></span>
+        <span class="pt-video"><img src="${poster}" alt=""><i class="pt-putar" aria-hidden="true"></i><em>${durasi}</em></span>
+        <span class="pt-teks">${teks}
+          <span class="pt-bawah"><span class="pt-gelombang" aria-hidden="true">${[5, 9, 13, 8, 15, 11, 6, 12, 9, 5].map((t, i) => `<i style="height:${t}px" class="${i % 3 === 1 ? 'u' : ''}"></i>`).join('')}</span><small>Video • ${durasi}</small></span></span>
       </span>
     </span></button>`;
 const judulLangkah = (n, nama) => `<h1 class="judul-langkah">Langkah ${n}: ${nama}</h1>`;
@@ -323,10 +324,11 @@ function kartuTiket(t) {
 const KLIK = {
   ke: (b) => ke(b.dataset.id),
   tutup: tutupDialog,
-  tutorial() {
-    bukaDialog(`<h2>Cara Pakai App PB Bubble Land</h2>
-      <video class="video-tutorial" src="video/tutorial-member.mp4" poster="video/poster-tutorial.jpg" controls playsinline autoplay preload="metadata"></video>
-      <p class="redup kecil">Video sekitar 12 MB. Kalau kuota terbatas, tonton saat tersambung Wi-Fi ya Kak.</p>`);
+  tutorial(b, o = {}) {
+    const { judul = 'Cara Pakai App PB Bubble Land', video = 'video/tutorial-member.mp4', poster = 'video/poster-tutorial.jpg', ukuran = 12 } = o;
+    bukaDialog(`<h2>${judul}</h2>
+      <video class="video-tutorial" src="${video}" poster="${poster}" controls playsinline autoplay preload="metadata"></video>
+      <p class="redup kecil">Video sekitar ${ukuran} MB. Kalau kuota terbatas, tonton saat tersambung Wi-Fi ya Kak.</p>`);
     // Video berhenti begitu dialog ditutup.
     $('#dialog').addEventListener('close', () => $('#dialog').querySelectorAll('video').forEach((v) => v.pause()), { once: true });
   },
