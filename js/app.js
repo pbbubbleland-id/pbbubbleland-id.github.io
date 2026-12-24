@@ -216,7 +216,7 @@ function bukaPanduan(jenis) {
     <div class="pd-kop"><span class="pd-bab">${h(d.langkah[0].bab)}</span><span class="pd-hitung" aria-live="polite">1 / ${n}</span></div>
     <div class="pd-maju" aria-hidden="true"><i style="width:${100 / n}%"></i></div>
     <div class="pd-geser" tabindex="0" aria-label="Panduan bergambar, geser ke samping untuk langkah berikutnya">
-      ${d.langkah.map((x, i) => `<figure class="pd-slide" aria-label="Langkah ${i + 1} dari ${n}"><img src="${h(x.g)}" alt="" width="600" height="1333" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"><figcaption>${h(x.cc)}</figcaption></figure>`).join('')}
+      ${d.langkah.map((x, i) => `<figure class="pd-slide" aria-label="Langkah ${i + 1} dari ${n}"><img data-src="${h(x.g)}" alt="" width="600" height="1333" decoding="async"><figcaption>${h(x.cc)}</figcaption></figure>`).join('')}
     </div>
     <div class="pd-tombol"><button type="button" class="btn garis" data-a="pdGeser" data-v="-1" disabled>‹ Kembali</button><button type="button" class="btn utama" data-a="pdGeser" data-v="1">Lanjut ›</button></div>
     <p class="pd-petunjuk">Geser gambar ke kiri, atau ketuk Lanjut.</p></div>`);
@@ -226,6 +226,20 @@ function bukaPanduan(jenis) {
   geser.dataset.jenis = jenis;
   geser.addEventListener('scroll', tandaiPanduan, { passive: true });
   geser.focus({ preventScroll: true });
+  muatGambarPanduan(0);
+}
+/**
+ * Gambar dimuat sendiri untuk langkah yang tampil, satu sebelum dan dua sesudahnya.
+ * loading="lazy" bawaan browser tidak selalu jalan di galeri yang digeser ke samping (terutama iPhone), jadi tidak dipakai.
+ * Kalau gagal (sinyal putus), dicoba sekali lagi.
+ */
+function muatGambarPanduan(i) {
+  const gambarnya = [...document.querySelectorAll('#dialog .pd-slide img')];
+  gambarnya.slice(Math.max(0, i - 1), i + 3).forEach((img) => {
+    if (img.getAttribute('src')) return;
+    img.addEventListener('error', () => setTimeout(() => { if (img.isConnected) img.src = img.dataset.src + '&ulang=1'; }, 1500), { once: true });
+    img.src = img.dataset.src;
+  });
 }
 /** Langkah yang sedang tampil: nomor, bab, garis kemajuan, dan tombol. */
 function tandaiPanduan() {
@@ -239,6 +253,7 @@ function tandaiPanduan() {
   mundur.disabled = i === 0;
   maju.textContent = i === n - 1 ? 'Selesai ✓' : 'Lanjut ›';
   maju.dataset.v = i === n - 1 ? 'selesai' : '1';
+  muatGambarPanduan(i);
 }
 const judulLangkah = (n, nama) => `<h1 class="judul-langkah">Langkah ${n}: ${nama}</h1>`;
 
