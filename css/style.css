@@ -476,3 +476,4 @@ dialog.dialog-panduan { width: min(480px, calc(100vw - 16px)); max-height: 96vh;
 .saldo-kas .kas > .baris + .baris { font-size: .92em; color: #4A5A6E; }
 .angka-kas { font-size: 1.15em; color: var(--navy); white-space: nowrap; }
 .angka-kas.minus { color: #B3261E; }
+.kartu > .baris > .btn { white-space: nowrap; flex-shrink: 0; }
