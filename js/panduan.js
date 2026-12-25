@@ -61,17 +61,17 @@ const PANDUAN = {
                                        "cc":  "Selesai! Slot kamu langsung aman. Dari sini bisa lihat giliran main atau tiketmu."
                                    },
                                    {
-                                       "g":  "panduan/member/12.jpg?v=3dffea06",
+                                       "g":  "panduan/member/12.jpg?v=915a59ac",
                                        "bab":  "Tiketku",
                                        "cc":  "Menu Tiketku: lihat semua tiket dan status bayar kamu, cukup pakai nomor WhatsApp."
                                    },
                                    {
-                                       "g":  "panduan/member/13.jpg?v=03c825e3",
+                                       "g":  "panduan/member/13.jpg?v=ecb3dde5",
                                        "bab":  "Check-in di Lapangan",
                                        "cc":  "Sudah sampai di lapangan? Buka Tiketku, lalu ketuk Aku Sudah Sampai, Check-in. Tombolnya muncul 30 menit sebelum mabar mulai."
                                    },
                                    {
-                                       "g":  "panduan/member/14.jpg?v=e91ee8ea",
+                                       "g":  "panduan/member/14.jpg?v=f0c4a060",
                                        "bab":  "Check-in di Lapangan",
                                        "cc":  "Bisa juga dari Cek Giliran Main: ketuk Check-in Sekarang, lalu masukkan nomor WhatsApp yang dipakai daftar."
                                    },
@@ -81,12 +81,12 @@ const PANDUAN = {
                                        "cc":  "Berhasil! Nama kamu langsung masuk Antrean Tunggu. Tinggal tunggu dipanggil main ya Kak."
                                    },
                                    {
-                                       "g":  "panduan/member/16.jpg?v=37050839",
+                                       "g":  "panduan/member/16.jpg?v=94dcc656",
                                        "bab":  "Cek Giliran Main",
                                        "cc":  "Ketuk Cek Giliran Main. Status kamu tampil paling atas, dan kamu bisa cari nama di kolom pencarian."
                                    },
                                    {
-                                       "g":  "panduan/member/17.jpg?v=f0db7d39",
+                                       "g":  "panduan/member/17.jpg?v=f6a22996",
                                        "bab":  "Cek Giliran Main",
                                        "cc":  "Di sini kelihatan siapa yang sedang main di tiap lapangan, siapa yang siap masuk, dan urutan antrean."
                                    },
@@ -101,7 +101,7 @@ const PANDUAN = {
                                        "cc":  "Pertama kali? Buat PIN 6 angka. Jangan pakai angka berurutan atau yang mudah ditebak ya."
                                    },
                                    {
-                                       "g":  "panduan/member/20.jpg?v=0eb872d2",
+                                       "g":  "panduan/member/20.jpg?v=c12c879e",
                                        "bab":  "Profil Member",
                                        "cc":  "Ini Kartu Member kamu. Belum ada tanda Terverifikasi? Ketuk Verifikasi Akun untuk menghubungi admin."
                                    },
@@ -111,7 +111,7 @@ const PANDUAN = {
                                        "cc":  "Ketuk Ganti Foto untuk pasang foto profil. Ketuk Bagikan Profil untuk pamer kartu member kamu."
                                    },
                                    {
-                                       "g":  "panduan/member/22.jpg?v=3bcbc6af",
+                                       "g":  "panduan/member/22.jpg?v=baf4b58a",
                                        "bab":  "Profil Member",
                                        "cc":  "Pilih Bagikan untuk kirim ke Story IG, Status WA, atau TikTok. Atau Simpan ke Galeri."
                                    },
@@ -121,7 +121,7 @@ const PANDUAN = {
                                        "cc":  "Di Pengaturan ada Edit Profil, Ganti PIN, dan pilihan Tema Tampilan."
                                    },
                                    {
-                                       "g":  "panduan/member/24.jpg?v=25062c5a",
+                                       "g":  "panduan/member/24.jpg?v=8991935e",
                                        "bab":  "Profil Member",
                                        "cc":  "Suka warna lain? Pilih tema favoritmu, warna app langsung berubah."
                                    },
