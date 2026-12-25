@@ -1,6 +1,6 @@
 'use strict';
 // Halaman Rotasi Lapangan, konsepnya mengikuti Antrean 2.0.
-// Peserta melihat nama dan kode level yang sudah diverifikasi. PIC yang sudah memasukkan PIN juga melihat jumlah main dan lama tunggu, serta bisa mengatur.
+// Peserta hanya melihat nama dan foto (level hanya untuk pemiliknya, admin, dan PIC). PIC yang sudah memasukkan PIN juga melihat jumlah main dan lama tunggu, serta bisa mengatur.
 
 const R = { sesi: '', data: null, tab: 'papan', selisih: 0, versi: 0, peringatan: '', wa: [] };
 
@@ -42,7 +42,7 @@ async function perintah(nama, data = {}) {
 const duaAngka = (n) => String(n).padStart(2, '0');
 const durasi = (detik) => { const d = Math.max(0, Math.floor(detik)); return `${duaAngka(Math.floor(d / 60))}:${duaAngka(d % 60)}`; };
 const berjalan = (mulai) => durasi((Date.now() + R.selisih - mulai) / 1000);
-/** Kode level hanya tampil kalau sudah diverifikasi admin, untuk peserta maupun PIC. Yang belum diverifikasi cukup nama. */
+/** Kode level hanya di tampilan PIC, dan hanya kalau sudah diverifikasi admin. Peserta tidak menerima level sama sekali. */
 const lencanaLevel = (n, cek = true) => (n && cek ? `<span class="lencana ${['', '', 'hijau', 'kuning', 'merah'][n]}" title="Level sudah diverifikasi admin">L${n}</span>` : '');
 const ketLevel = () => '<p class="redup ket-level">Kode <span class="lencana">L1</span> sampai <span class="lencana">L4</span> = level yang sudah diverifikasi admin</p>';
 
@@ -119,8 +119,7 @@ function papanPeserta(d) {
     ${kartuDaftar('teal', '⏳', 'ANTREAN TUNGGU', `${d.tunggu.length} Pemain`, d.tunggu, 'Belum ada yang menunggu.')}
     <details class="kartu lipat ungu" data-lipat="istirahat" ${R.buka?.istirahat ? 'open' : ''}><summary><h3>💤 ISTIRAHAT</h3><span class="pil-kecil">${d.istirahat.length} Pemain</span><svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       ${d.istirahat.length ? `<p class="nama-daftar">${daftarNama(d.istirahat)}</p><p class="redup">Bilang ke PIC kalau sudah siap main lagi.</p>` : '<p class="redup">Tidak ada yang sedang istirahat.</p>'}</details>
-    <details class="kartu lipat" data-lipat="riwayat" ${R.buka?.riwayat ? 'open' : ''}><summary><h3>✅ SUDAH MAIN</h3><span class="pil-kecil">${d.riwayat.length} Game</span><svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>${riwayatMain(d, true)}</details>
-    ${ketLevel()}`;
+    <details class="kartu lipat" data-lipat="riwayat" ${R.buka?.riwayat ? 'open' : ''}><summary><h3>✅ SUDAH MAIN</h3><span class="pil-kecil">${d.riwayat.length} Game</span><svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>${riwayatMain(d, true)}</details>`;
 }
 function papanAntrean(d, pic) {
   if (!pic) return papanPeserta(d);

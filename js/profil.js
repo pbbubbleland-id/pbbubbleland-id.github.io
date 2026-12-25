@@ -91,21 +91,24 @@ const TEMA = [['', 'Original Bubble', 'Cyan & Lavender (Jersey Default)', ['#1FA
   ['matcha', 'Matcha Green', 'Sporty Mint & Forest Green', ['#2E8B57', '#86D67F', '#A8E6CC', '#4F9C9F'], '#2E7D4F'],
   ['sunset', 'Sunset Court', 'Warm Peach & Coral Violet', ['#FF7B6B', '#FFA25A', '#8E5BB0', '#F7D59C'], '#B9472A']];
 
-/** Kartu Member: gambar jersey (icons/jersey-member.jpg, dari desain pemilik) + nama, ID, foto, dan pita level di atasnya. */
+/** Ikon garis untuk pil ID Member (kartu identitas) dan Level (kok). */
+const IKON_ID = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.3 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4.5M14 13.5h4.5"/></svg>';
+const IKON_KOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.3" cy="17.7" r="2.7" fill="#D9D2F3"/><path d="M8.2 15.8 13 4.6M8.2 15.8 19.4 11M8.2 15.8l8.2-8.2M13 4.6c3.6.4 6 2.8 6.4 6.4M10.3 10.9l2.8 2.8"/></svg>';
+const IKON_BINTANG = '<svg class="bintang" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+/** Kartu Member: gambar jersey (icons/jersey-member.jpg, dari desain pemilik) berisi foto dan nama punggung saja; ID Member dan Level di kotak bawahnya. */
 function kartuMember(d) {
   const k = d.kartu || { level: d.level, terverifikasi: false };
   const lv = LEVEL_INFO[(k.level || 1) - 1][0];
   const panjang = Math.max(6, [...d.nama].length);
-  return `<div class="kartu-jersey" aria-label="Kartu Member ${h(d.nama)}, ID ${h(d.id)}, level ${lv}, ${k.terverifikasi ? 'terverifikasi' : 'belum terverifikasi'}">
+  return `<div class="kartu-jersey" aria-label="Kartu Member ${h(d.nama)}, ID ${h(d.id)}${k.terverifikasi ? ', akun terverifikasi' : ''}, level ${lv}">
     <svg class="kj-latar" viewBox="0 0 760 888" aria-hidden="true"><defs><mask id="kjMasker" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="888">
       <image href="icons/jersey-masker.png" width="760" height="888"/></mask></defs><image href="icons/jersey-member.jpg" width="760" height="888" mask="url(#kjMasker)"/></svg>
     <button type="button" class="kj-foto" data-a="profilPilihFoto" aria-label="Ganti foto profil"><img src="${h(fotoSaya(d))}" alt="" width="136" height="136" onerror="this.onerror=null;this.src='${FOTO_BAWAAN}'"></button>
     <button type="button" class="kj-kamera" data-a="profilPilihFoto" aria-label="Ganti foto profil">${ikonKamera}</button>
-    <div class="kj-nama" style="font-size:${Math.min(8.6, 60 / panjang).toFixed(1)}cqw">${h(d.nama)}</div>
-    <div class="kj-garis"></div>
-    <div class="kj-id">ID MEMBER: ${h(d.id)}</div>
-    <div class="kj-pita"><b>${h(lv.toUpperCase())}</b><small class="cap ${k.terverifikasi ? 'ya' : 'belum'}">${k.terverifikasi ? '✓ Terverifikasi' : 'Belum Terverifikasi'}</small></div>
+    <div class="kj-nama" style="font-size:${Math.min(11, 76 / panjang).toFixed(1)}cqw">${h(d.nama)}</div>
   </div>
+  <div class="kartu-info"><span class="pil-id">${IKON_ID}ID MEMBER: <b>${h(d.id)}</b>${k.terverifikasi ? '<i class="titik" aria-hidden="true"></i><span class="cap-verif">TERVERIFIKASI ✓</span>' : ''}</span><span class="pil-level">${IKON_KOK}LEVEL: <b>${h(lv)}</b>${IKON_BINTANG}</span></div>
+  ${k.terverifikasi ? '' : `<div class="minta-verif">${tombolWaAdmin('Verifikasi Akun', `Halo Admin, aku Kak ${d.nama} (${d.id}), mau verifikasi akun member ya 🙏`, 'hijau')}<p class="redup">Akun yang sudah diverifikasi admin dapat tanda Terverifikasi ✓ di kartu member.</p></div>`}
   <input type="file" accept="image/*" data-c="profilFoto" id="inputFoto" hidden>
   <div class="foto-aksi"><button class="btn garis" data-a="profilPilihFoto">📷 Ganti Foto</button><button class="btn garis" data-a="profilBagikan">📤 Bagikan Profil</button>${d.foto ? '<button class="btn polos" data-a="profilFotoBawaan">🗑️ Hapus Foto</button>' : ''}</div>`;
 }
@@ -220,8 +223,8 @@ const kotakBulat = (x, a, b, w, t, r) => { x.beginPath(); if (x.roundRect) x.rou
 
 async function gambarKartuMember(d) {
   const k = d.kartu || { level: d.level, terverifikasi: false };
-  const lv = LEVEL_INFO[(k.level || 1) - 1][0].toUpperCase();
-  if (document.fonts) await Promise.all(['700', '800', '900'].map((w) => document.fonts.load(`${w} 40px Figtree`).catch(() => {})));
+  const lv = LEVEL_INFO[(k.level || 1) - 1][0];
+  if (document.fonts) await Promise.all(['700 40px Figtree', '800 40px Figtree', '900 40px Figtree', '800 40px "Barlow Condensed"', '500 40px "Plus Jakarta Sans"', '700 40px "Plus Jakarta Sans"'].map((f) => document.fonts.load(f).catch(() => {})));
   const [jersey, masker, foto] = await Promise.all([muatGambar('icons/jersey-member.jpg'), muatGambar('icons/jersey-masker.png'),
     fotoUntukGambar(d).then(muatGambar).catch(() => muatGambar(FOTO_BAWAAN))]);
   const L = 1080, T = 1920, c = document.createElement('canvas');
@@ -237,7 +240,7 @@ async function gambarKartuMember(d) {
   x.fillStyle = '#177F8B'; x.font = F(900, 80); x.fillText('PB Bubble Land', L / 2, 250);
   x.fillStyle = '#6E3FA3'; x.font = F(700, 42); x.fillText('Your Happy Bubble, No Trouble', L / 2, 322);
   // Jersey tanpa latar (dipotong masker), sama seperti di halaman Profil.
-  const W = 960, H = W * 888 / 760, X0 = (L - W) / 2, Y0 = 400, u = W / 100;
+  const W = 960, H = W * 888 / 760, X0 = (L - W) / 2, Y0 = 380, u = W / 100;
   const off = document.createElement('canvas'); off.width = 760; off.height = 888;
   const o = off.getContext('2d');
   o.drawImage(masker, 0, 0, 760, 888); o.globalCompositeOperation = 'source-in'; o.drawImage(jersey, 0, 0, 760, 888);
@@ -251,24 +254,48 @@ async function gambarKartuMember(d) {
   x.save(); x.beginPath(); x.arc(fx, fy, ir, 0, 7); x.clip();
   x.drawImage(foto, ((foto.naturalWidth || foto.width) - sisi) / 2, ((foto.naturalHeight || foto.height) - sisi) / 2, sisi, sisi, fx - ir, fy - ir, 2 * ir, 2 * ir); x.restore();
   // Nama punggung, garis, dan ID: huruf ungu bergaris tepi putih.
-  const tulis = (t, y, font, warna, tepi) => { x.font = font; x.lineJoin = 'round'; x.lineWidth = tepi; x.strokeStyle = '#fff'; x.strokeText(t, L / 2, y); x.fillStyle = warna; x.fillText(t, L / 2, y); };
+  const tulis = (t, y, font, warna, tepi, cx = L / 2) => { x.font = font; x.lineJoin = 'round'; x.lineWidth = tepi; x.strokeStyle = '#fff'; x.strokeText(t, cx, y); x.fillStyle = warna; x.fillText(t, cx, y); };
   const nama = String(d.nama || '').toUpperCase();
-  let ukuran = Math.min(8.6, 60 / Math.max(6, [...nama].length)) * u;
-  x.font = F(900, ukuran);
-  while (x.measureText(nama).width > 0.84 * W && ukuran > 12) { ukuran -= 2; x.font = F(900, ukuran); }
-  tulis(nama, Y0 + 0.418 * H, F(900, ukuran), '#4A3F8E', 0.9 * u);
-  x.fillStyle = 'rgba(255,255,255,.85)'; kotakBulat(x, X0 + 0.305 * W - 0.3 * u, Y0 + 0.459 * H - 0.3 * u, 0.39 * W + 0.6 * u, 1.15 * u, u); x.fill();
-  x.fillStyle = '#4A3F8E'; kotakBulat(x, X0 + 0.305 * W, Y0 + 0.459 * H, 0.39 * W, 0.55 * u, u); x.fill();
-  tulis('ID MEMBER: ' + d.id, Y0 + 0.502 * H, F(800, 4.1 * u), '#4A3F8E', 0.7 * u);
-  // Pita level dua baris.
-  const px = X0 + 0.222 * W, py = Y0 + 0.726 * H, pw = 0.544 * W, ph = 8 * u, atas = py + ph / 2 - 2.95 * u;
-  x.save(); x.shadowColor = 'rgba(43,53,80,.16)'; x.shadowBlur = 2.4 * u; x.shadowOffsetY = 0.8 * u; x.fillStyle = '#fff'; kotakBulat(x, px, py, pw, ph, ph / 2); x.fill(); x.restore();
-  x.fillStyle = '#1F3A5F'; x.font = F(900, 3.3 * u); x.fillText(lv, L / 2, atas + 1.65 * u);
-  x.fillStyle = k.terverifikasi ? '#17663A' : '#8A5E15'; x.font = F(800, 2.3 * u);
-  x.fillText(k.terverifikasi ? '✓ TERVERIFIKASI' : 'BELUM TERVERIFIKASI', L / 2, atas + 4.75 * u);
-  // Kaki gambar.
-  x.fillStyle = '#1F3A5F'; x.font = F(800, 46); x.fillText('Member PB Bubble Land', L / 2, Y0 + H + 100);
-  x.fillStyle = '#127A86'; x.font = F(700, 36); x.fillText('pbbubbleland-id.github.io', L / 2, Y0 + H + 160);
+  const NAMA_F = (px) => `800 ${px}px "Barlow Condensed", Figtree, sans-serif`, JK = (w, px) => `${w} ${px}px "Plus Jakarta Sans", Figtree, sans-serif`;
+  let ukuran = Math.min(11, 76 / Math.max(6, [...nama].length)) * u;
+  x.font = NAMA_F(ukuran);
+  while (x.measureText(nama).width > 0.84 * W && ukuran > 12) { ukuran -= 2; x.font = NAMA_F(ukuran); }
+  x.save(); x.shadowColor = 'rgba(63,61,126,.28)'; x.shadowBlur = 1.4 * u; x.shadowOffsetY = 0.5 * u;
+  tulis(nama, Y0 + 0.418 * H, NAMA_F(ukuran), '#3F3D7E', 0.6 * u); x.restore();
+  // Dua pil di bawah jersey: "ID MEMBER: PB-xxx • TERVERIFIKASI ✓" dan "LEVEL: Nama ⭐".
+  const pt = 96, fs = 38, pd = 34, ik = 44, gap = 14;
+  const lebar = (bag) => bag.reduce((n, b) => { x.font = b.f; return n + (b.w ?? x.measureText(b.t).width); }, 0);
+  const reg = JK(500, fs), tebal = JK(700, fs), capF = JK(700, 26);
+  x.font = capF; const capW = x.measureText('TERVERIFIKASI ✓').width + 44;
+  const bagId = [{ w: ik + gap }, { t: 'ID MEMBER: ', f: reg }, { t: d.id, f: tebal }].concat(k.terverifikasi ? [{ w: 44 }, { w: capW, cap: true }] : []);
+  const bagLv = [{ w: ik + gap, kok: true }, { t: 'LEVEL: ', f: reg }, { t: lv, f: tebal }, { w: 16 }, { w: 40, bintang: true }];
+  const wId = lebar(bagId) + 2 * pd, wLv = lebar(bagLv) + 2 * pd, sebaris = wId + wLv + 28 <= L - 80;
+  const by = Y0 + H + 34, pil = [[bagId, wId, sebaris ? (L - wId - wLv - 28) / 2 : (L - wId) / 2, by, true], [bagLv, wLv, sebaris ? (L - wId - wLv - 28) / 2 + wId + 28 : (L - wLv) / 2, sebaris ? by : by + pt + 24, false]];
+  x.textAlign = 'left';
+  pil.forEach(([bag, w, px, py, ungu]) => {
+    x.save(); x.shadowColor = 'rgba(74,63,142,.16)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = ungu ? '#F3F1FC' : '#fff'; kotakBulat(x, px, py, w, pt, pt / 2); x.fill(); x.restore();
+    x.lineWidth = 3; x.strokeStyle = ungu ? '#B7B3E6' : '#E2E4F0'; kotakBulat(x, px, py, w, pt, pt / 2); x.stroke();
+    let cx = px + pd; const cy = py + pt / 2;
+    bag.forEach((b) => {
+      x.strokeStyle = '#3B3F5C'; x.lineWidth = 3.4; x.lineCap = 'round'; x.lineJoin = 'round';
+      if (b.w && !b.cap && !b.bintang && b.w === ik + gap) {
+        if (b.kok) { const sk = ik / 24, X = (v) => cx + v * sk, Y = (v) => cy + (v - 12) * sk; x.beginPath(); x.arc(X(6.3), Y(17.7), 2.7 * sk, 0, 7); x.fillStyle = '#D9D2F3'; x.fill(); x.stroke(); x.beginPath(); [[13, 4.6], [19.4, 11], [16.4, 7.6]].forEach(([a, b2]) => { x.moveTo(X(8.2), Y(15.8)); x.lineTo(X(a), Y(b2)); }); x.moveTo(X(13), Y(4.6)); x.quadraticCurveTo(X(18.6), Y(5.4), X(19.4), Y(11)); x.moveTo(X(10.3), Y(10.9)); x.lineTo(X(13.1), Y(13.7)); x.stroke(); }
+        else { kotakBulat(x, cx, cy - 15, ik, 30, 6); x.stroke(); x.beginPath(); x.arc(cx + 13, cy - 3, 5, 0, 7); x.stroke(); x.beginPath(); x.moveTo(cx + 6, cy + 9); x.quadraticCurveTo(cx + 13, cy + 1, cx + 20, cy + 9); x.moveTo(cx + 27, cy - 4); x.lineTo(cx + 37, cy - 4); x.moveTo(cx + 27, cy + 5); x.lineTo(cx + 37, cy + 5); x.stroke(); }
+      } else if (b.cap) {
+        x.fillStyle = 'rgba(255,255,255,.7)'; kotakBulat(x, cx, cy - 25, b.w, 50, 25); x.fill(); x.lineWidth = 2.5; x.strokeStyle = '#9C88D8'; x.stroke();
+        x.fillStyle = '#5B4BA8'; x.font = capF; x.fillText('TERVERIFIKASI ✓', cx + 22, cy + 1);
+      } else if (b.bintang) {
+        x.beginPath(); for (let n = 0; n < 10; n++) { const r = n % 2 ? 8 : 19, a = -Math.PI / 2 + n * Math.PI / 5; x.lineTo(cx + 20 + r * Math.cos(a), cy + r * Math.sin(a)); } x.closePath(); x.fillStyle = '#F7B928'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#E39A12'; x.stroke();
+      } else if (b.w === 44 && ungu) {
+        x.beginPath(); x.arc(cx + 22, cy, 5, 0, 7); x.fillStyle = '#9C88D8'; x.fill();
+      } else if (b.t) { x.font = b.f; x.fillStyle = '#2A2F4A'; x.fillText(b.t, cx, cy + 1); }
+      x.font = b.f || x.font; cx += b.w ?? x.measureText(b.t).width;
+    });
+  });
+  x.textAlign = 'center';
+  const bawah = by + (sebaris ? pt : 2 * pt + 24);  // Kaki gambar.
+  x.fillStyle = '#1F3A5F'; x.font = F(800, 46); x.fillText('Member PB Bubble Land', L / 2, bawah + 80);
+  x.fillStyle = '#127A86'; x.font = F(700, 36); x.fillText('pbbubbleland-id.github.io', L / 2, bawah + 134);
   return new Promise((ok, gagal) => c.toBlob((b) => (b ? ok(b) : gagal(new Error('Gambar gagal dibuat.'))), 'image/jpeg', 0.92));
 }
 HAL.profil = halProfil;

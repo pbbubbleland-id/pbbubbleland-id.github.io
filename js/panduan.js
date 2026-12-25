@@ -3,90 +3,90 @@
 const PANDUAN = {
     "member":  {
                    "judul":  "Cara Pakai App PB Bubble Land",
-                   "sampul":  "panduan/member/sampul.jpg?v=6d284fc1",
+                   "sampul":  "panduan/member/sampul.jpg?v=220fc36a",
                    "langkah":  [
                                    {
-                                       "g":  "panduan/member/01.jpg?v=e6f4ec25",
+                                       "g":  "panduan/member/01.jpg?v=08c31411",
                                        "bab":  "Daftar Mabar",
                                        "cc":  "Buka app PB Bubble Land. Di halaman Jadwal, pilih jadwal mabar yang mau kamu ikuti."
                                    },
                                    {
-                                       "g":  "panduan/member/02.jpg?v=090c1452",
+                                       "g":  "panduan/member/02.jpg?v=26f742a4",
                                        "bab":  "Daftar Mabar",
                                        "cc":  "Ketik nomor WhatsApp kamu, lalu ketuk Cek Nomor."
                                    },
                                    {
-                                       "g":  "panduan/member/03.jpg?v=92e97a4e",
+                                       "g":  "panduan/member/03.jpg?v=9bf389a6",
                                        "bab":  "Daftar Mabar",
                                        "cc":  "Baru pertama kali? Isi nama panggilan kamu dulu."
                                    },
                                    {
-                                       "g":  "panduan/member/04.jpg?v=2eb73400",
+                                       "g":  "panduan/member/04.jpg?v=57b1a0d2",
                                        "bab":  "Daftar Mabar",
                                        "cc":  "Pilih level main yang paling mendekati, lalu ketuk Lanjut. Nomor kamu otomatis jadi member."
                                    },
                                    {
-                                       "g":  "panduan/member/05.jpg?v=372c2707",
+                                       "g":  "panduan/member/05.jpg?v=4769d0cc",
                                        "bab":  "Daftar Mabar",
                                        "cc":  "Sudah pernah daftar? Nama kamu langsung muncul. Tinggal ketuk Lanjut."
                                    },
                                    {
-                                       "g":  "panduan/member/06.jpg?v=b85868d5",
+                                       "g":  "panduan/member/06.jpg?v=1d2a2359",
                                        "bab":  "Daftar Mabar",
-                                       "cc":  "Transfer sesuai total HTM ke rekening yang tertera. Ketuk Salin No. Rekening biar gampang."
+                                       "cc":  "Slot kamu ditahan 15 menit. Transfer sesuai total HTM ke rekening yang tertera, ketuk Salin No. Rekening biar gampang."
                                    },
                                    {
-                                       "g":  "panduan/member/07.jpg?v=64e62da3",
+                                       "g":  "panduan/member/07.jpg?v=836cbc0a",
                                        "bab":  "Daftar Bareng Teman",
                                        "cc":  "Datang bareng teman? Ketuk + Ajak teman (maksimal 4). Totalnya otomatis dikali jumlah orang, cukup transfer sekali."
                                    },
                                    {
-                                       "g":  "panduan/member/08.jpg?v=ae1efeee",
+                                       "g":  "panduan/member/08.jpg?v=2a49148d",
                                        "bab":  "Daftar Bareng Teman",
                                        "cc":  "Ketik nomor WhatsApp teman. Kalau belum pernah daftar, isi nama panggilan dan levelnya. Tiap teman dapat tiket sendiri."
                                    },
                                    {
-                                       "g":  "panduan/member/09.jpg?v=ed637573",
+                                       "g":  "panduan/member/09.jpg?v=edabe5e7",
                                        "bab":  "Daftar Mabar",
                                        "cc":  "Ketuk Upload Bukti Transfer dan pilih foto bukti dari galeri. Lalu ketuk Lanjut."
                                    },
                                    {
-                                       "g":  "panduan/member/10.jpg?v=55e7f65b",
+                                       "g":  "panduan/member/10.jpg?v=622fe5d3",
                                        "bab":  "Daftar Mabar",
                                        "cc":  "Cek ringkasannya, centang persetujuan, lalu ketuk Setuju, Kirim \u0026 Ambil Slot."
                                    },
                                    {
-                                       "g":  "panduan/member/11.jpg?v=ef475623",
+                                       "g":  "panduan/member/11.jpg?v=3c40809d",
                                        "bab":  "Daftar Mabar",
                                        "cc":  "Selesai! Slot kamu langsung aman. Dari sini bisa lihat giliran main atau tiketmu."
                                    },
                                    {
-                                       "g":  "panduan/member/12.jpg?v=976fbb6f",
+                                       "g":  "panduan/member/12.jpg?v=3dffea06",
                                        "bab":  "Tiketku",
                                        "cc":  "Menu Tiketku: lihat semua tiket dan status bayar kamu, cukup pakai nomor WhatsApp."
                                    },
                                    {
-                                       "g":  "panduan/member/13.jpg?v=57af6f14",
+                                       "g":  "panduan/member/13.jpg?v=03c825e3",
                                        "bab":  "Check-in di Lapangan",
                                        "cc":  "Sudah sampai di lapangan? Buka Tiketku, lalu ketuk Aku Sudah Sampai, Check-in. Tombolnya muncul 30 menit sebelum mabar mulai."
                                    },
                                    {
-                                       "g":  "panduan/member/14.jpg?v=d6daa5f5",
+                                       "g":  "panduan/member/14.jpg?v=e91ee8ea",
                                        "bab":  "Check-in di Lapangan",
                                        "cc":  "Bisa juga dari Cek Giliran Main: ketuk Check-in Sekarang, lalu masukkan nomor WhatsApp yang dipakai daftar."
                                    },
                                    {
-                                       "g":  "panduan/member/15.jpg?v=8f609732",
+                                       "g":  "panduan/member/15.jpg?v=d5893566",
                                        "bab":  "Check-in di Lapangan",
                                        "cc":  "Berhasil! Nama kamu langsung masuk Antrean Tunggu. Tinggal tunggu dipanggil main ya Kak."
                                    },
                                    {
-                                       "g":  "panduan/member/16.jpg?v=ef9e0f17",
+                                       "g":  "panduan/member/16.jpg?v=37050839",
                                        "bab":  "Cek Giliran Main",
                                        "cc":  "Ketuk Cek Giliran Main. Status kamu tampil paling atas, dan kamu bisa cari nama di kolom pencarian."
                                    },
                                    {
-                                       "g":  "panduan/member/17.jpg?v=c8f13d27",
+                                       "g":  "panduan/member/17.jpg?v=f0db7d39",
                                        "bab":  "Cek Giliran Main",
                                        "cc":  "Di sini kelihatan siapa yang sedang main di tiap lapangan, siapa yang siap masuk, dan urutan antrean."
                                    },
@@ -101,27 +101,27 @@ const PANDUAN = {
                                        "cc":  "Pertama kali? Buat PIN 6 angka. Jangan pakai angka berurutan atau yang mudah ditebak ya."
                                    },
                                    {
-                                       "g":  "panduan/member/20.jpg?v=ca8d7707",
+                                       "g":  "panduan/member/20.jpg?v=0eb872d2",
                                        "bab":  "Profil Member",
-                                       "cc":  "Ini Kartu Member kamu. Level bertanda Terverifikasi setelah dicek admin saat mabar."
+                                       "cc":  "Ini Kartu Member kamu. Belum ada tanda Terverifikasi? Ketuk Verifikasi Akun untuk menghubungi admin."
                                    },
                                    {
-                                       "g":  "panduan/member/21.jpg?v=f00d5592",
+                                       "g":  "panduan/member/21.jpg?v=201d7081",
                                        "bab":  "Profil Member",
                                        "cc":  "Ketuk Ganti Foto untuk pasang foto profil. Ketuk Bagikan Profil untuk pamer kartu member kamu."
                                    },
                                    {
-                                       "g":  "panduan/member/22.jpg?v=6fe69fde",
+                                       "g":  "panduan/member/22.jpg?v=3bcbc6af",
                                        "bab":  "Profil Member",
                                        "cc":  "Pilih Bagikan untuk kirim ke Story IG, Status WA, atau TikTok. Atau Simpan ke Galeri."
                                    },
                                    {
-                                       "g":  "panduan/member/23.jpg?v=3a6fd5a2",
+                                       "g":  "panduan/member/23.jpg?v=e76c0a84",
                                        "bab":  "Profil Member",
                                        "cc":  "Di Pengaturan ada Edit Profil, Ganti PIN, dan pilihan Tema Tampilan."
                                    },
                                    {
-                                       "g":  "panduan/member/24.jpg?v=8257a23e",
+                                       "g":  "panduan/member/24.jpg?v=25062c5a",
                                        "bab":  "Profil Member",
                                        "cc":  "Suka warna lain? Pilih tema favoritmu, warna app langsung berubah."
                                    },

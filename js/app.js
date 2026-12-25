@@ -188,7 +188,7 @@ function rincianSesi(s) {
 }
 /** Kartu jadwal gaya mockup: hari & jam tebal, lokasi, lalu pil HTM + sisa slot. */
 function isiJadwal(s) {
-  const sisa = s.kuota - s.terisi, hari = tglObj(s.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
+  const sisa = Math.max(0, sisaSlot(s)), hari = tglObj(s.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
   return `<p class="jk-kop">🏸 <strong>${h(hari.toUpperCase())} • ${jam(s)}</strong></p>
     <p class="jk-judul">${h(s.judul)}</p><p class="jk-lokasi">📍 @ ${h(s.lokasi)}</p>
     <span class="pil-htm">HTM: ${rp(s.htm)} ${sisa > 0 ? `(Sisa ${sisa} Slot)` : '· Penuh'}</span>`;
@@ -263,7 +263,7 @@ const HAL = {
     return `${pesanTutorial()}${judulLangkah(1, 'Pilih Jadwal')}<p class="sub-langkah">Ketuk jadwal yang mau diikuti. Daftar cukup pakai nomor WhatsApp.</p>` + (!API_URL ? kosong('App belum tersambung ke backend. Ikuti langkah di README.md.')
       : !j ? memuat()
       : !j.length ? kosong('Belum ada jadwal yang dibuka. Pantau terus ya!')
-      : j.map((s) => `<button class="jadwal-kartu" data-a="pilih" data-id="${h(s.id)}">${isiJadwal(s)}<span class="ajak">${s.kuota - s.terisi > 0 ? 'Daftar →' : 'Masuk waiting list →'}</span></button>`).join(''))
+      : j.map((s) => `<button class="jadwal-kartu" data-a="pilih" data-id="${h(s.id)}">${isiJadwal(s)}<span class="ajak">${sisaSlot(s) > 0 ? 'Daftar →' : 'Masuk waiting list →'}</span></button>`).join(''))
       + `<button class="btn penuh besar susun" data-a="ke" data-id="rotasi">Cek Giliran Main<small>Siapa yang main sekarang dan berikutnya</small></button>
       `;
   },
@@ -272,7 +272,7 @@ const HAL = {
   daftar() {
     const s = S.publik?.jadwal.find((x) => x.id === S.pilih);
     if (!s) return kosong('Jadwal ini sudah tidak tersedia.');
-    const penuh = s.terisi >= s.kuota, a = S.publik.pengaturan, o = S.orang;
+    const penuh = penuhJadwal(s), a = S.publik.pengaturan, o = S.orang;
     const nama = o?.nama || S.baru?.nama;
     const urutan = penuh ? ['jadwal', 'nomor', 'kirim'] : ['jadwal', 'nomor', 'bayar', 'kirim'];
     const kini = Math.max(1, urutan.indexOf(S.langkah));
@@ -305,6 +305,7 @@ const HAL = {
     const orang = 1 + S.teman.length, total = s.htm * orang;
     if (urutan[kini] === 'bayar') {
       return `${kepala}
+        ${kotakTahan()}
         <section class="kartu bayar"><p>Halo Kak ${h(nama)}!</p><p>Silakan transfer <strong>${rp(total)}</strong>${orang > 1 ? ` <small>(${orang} orang × ${rp(s.htm)})</small>` : ''} ke:</p>${kotakRekening(rekeningSesi(s))}</section>
         ${kartuTeman(s)}
         <section class="kartu"><h2 class="kecil">📷 Lampirkan Bukti Transfer</h2><p class="redup">(Foto / Screenshot)</p>${kotakUnggah()}</section>
@@ -312,6 +313,7 @@ const HAL = {
     }
 
     return `${kepala}
+      ${penuh ? '' : kotakTahan()}
       <form class="kartu" data-f="daftar"><h2>${penuh ? 'Masuk waiting list' : 'Cek lagi sebelum kirim'}</h2>
         ${ringkas([['Nama', h(nama) + (S.teman.length && !penuh ? `<br><small>+ ${S.teman.map((x) => `Kak ${h(x.nama)}`).join(', ')}</small>` : '')], ['Jadwal', `${h(s.judul)}<br>${tglPanjang(s.tanggal)}`], ['Jam', jam(s)],
           !penuh && [orang > 1 ? `HTM (${orang} orang)` : 'HTM', rp(total)]])}
@@ -395,7 +397,39 @@ async function checkinSendiri(b, data) {
 
 /** Daftar bareng teman (maksimal 4): satu kali transfer untuk semua, tiap teman tetap punya tiket dan nomor sendiri. */
 const MAKS_AJAK = 4;
-const maksTeman = (s) => Math.max(0, Math.min(MAKS_AJAK, s.kuota - s.terisi - 1));
+const maksTeman = (s) => punyaTahan(s) ? Math.min(MAKS_AJAK, S.tahan.maks) : Math.max(0, Math.min(MAKS_AJAK, sisaSlot(s) - 1));
+
+// ----- Tahan slot 15 menit sejak masuk langkah Bayar (termasuk slot teman), supaya tidak rebutan slot saat transfer. -----
+const sisaSlot = (s) => s.kuota - s.terisi - (s.ditahan || 0);
+const punyaTahan = (s) => !!(S.tahan && s && S.tahan.sesiId === s.id && S.tahan.wa === S.orang?.wa);
+const penuhJadwal = (s) => !punyaTahan(s) && sisaSlot(s) <= 0;
+async function tahanSlot(s, jumlah) {
+  try {
+    const r = await api('tahanSlot', { sesiId: s.id, wa: S.orang.wa, jumlah });
+    S.tahan = { sesiId: s.id, wa: S.orang.wa, n: r.n, maks: r.maks, sampai: Date.now() + r.sisaMs };
+    return r;
+  } catch (e) {
+    if (e.kode === 'PENUH') { S.tahan = null; S.teman = []; await muatPublik(); S.langkah = 'nomor'; gambar(); }
+    throw e;
+  }
+}
+function lepasTahan() {
+  if (!S.tahan) return;
+  const t = S.tahan; S.tahan = null;
+  api('lepasSlot', { sesiId: t.sesiId, wa: t.wa }).catch(() => {});
+}
+const sisaWaktu = (ms) => { const d = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`; };
+const isiTahan = () => S.tahan.sampai > Date.now()
+  ? `<span aria-hidden="true">⏳</span><span>Slot kamu ditahan <b>${sisaWaktu(S.tahan.sampai - Date.now())}</b> lagi. Kirim bukti transfer sebelum waktunya habis ya.</span>`
+  : '<span aria-hidden="true">⌛</span><span>Waktu tahan slot sudah habis, slotmu bisa diambil orang lain. <button type="button" class="btn utama kecil" data-a="tahanLagi">Tahan lagi</button></span>';
+const kotakTahan = () => S.tahan ? `<p class="tahan-slot ${S.tahan.sampai > Date.now() ? '' : 'habis'}" role="status">${isiTahan()}</p>` : '';
+setInterval(() => {
+  const el = document.querySelector('.tahan-slot');
+  if (!el || !S.tahan) return;
+  const habis = S.tahan.sampai <= Date.now();
+  if (habis !== el.classList.contains('habis')) { el.classList.toggle('habis', habis); el.innerHTML = isiTahan(); }
+  else if (!habis) el.querySelector('b').textContent = sisaWaktu(S.tahan.sampai - Date.now());
+}, 1000);
 function kartuTeman(s) {
   const maks = maksTeman(s);
   if (!maks && !S.teman.length) return '';
@@ -433,14 +467,34 @@ const KLIK = {
       <div class="gabung"><input id="waTeman" name="wa" type="tel" inputmode="tel" required placeholder="08xxxxxxxxxx" autocomplete="off"><button class="btn utama">Cek Nomor</button></div></form><div id="hasilTeman"></div>`);
     $('#waTeman').focus();
   },
-  tambahTeman() { S.teman.push({ wa: S.cekTeman.wa, nama: S.cekTeman.nama }); tutupDialog(); gambar(); toast(`Kak ${S.cekTeman.nama} ikut didaftarkan 👭`); },
-  hapusTeman(b) { S.teman.splice(Number(b.dataset.v), 1); gambar(); },  gantiNomor() { S.orang = null; S.baru = null; S.langkah = 'nomor'; gambar(); $('input[name=wa]')?.focus(); },
-  pilih(b) { S.pilih = b.dataset.id; S.bukti = ''; S.teman = []; S.orang = null; S.baru = null; S.langkah = 'nomor'; S.hal = 'daftar'; gambar(); window.scrollTo(0, 0); },
-  langkah(b) { S.langkah = b.dataset.id; gambar(); window.scrollTo(0, 0); },
+  async tambahTeman(b) {
+    await kerjakan(b, () => tahanSlot(S.publik.jadwal.find((x) => x.id === S.pilih), 2 + S.teman.length));
+    S.teman.push({ wa: S.cekTeman.wa, nama: S.cekTeman.nama }); tutupDialog(); gambar(); toast(`Kak ${S.cekTeman.nama} ikut didaftarkan 👭`);
+  },
+  hapusTeman(b) {
+    S.teman.splice(Number(b.dataset.v), 1); gambar();
+    tahanSlot(S.publik.jadwal.find((x) => x.id === S.pilih), 1 + S.teman.length).catch(() => {}); // slot teman yang batal langsung dilepas
+  },
+  gantiNomor() { lepasTahan(); S.orang = null; S.baru = null; S.langkah = 'nomor'; gambar(); $('input[name=wa]')?.focus(); },
+  pilih(b) { if (S.tahan && S.tahan.sesiId !== b.dataset.id) lepasTahan(); S.pilih = b.dataset.id; S.bukti = ''; S.teman = []; S.orang = null; S.baru = null; S.langkah = 'nomor'; S.hal = 'daftar'; gambar(); window.scrollTo(0, 0); },
+  async langkah(b) {
+    const s = S.publik?.jadwal.find((x) => x.id === S.pilih);
+    if (b.dataset.id === 'bayar' && s && !(punyaTahan(s) && S.tahan.sampai > Date.now())) {
+      await kerjakan(b.tagName ? b : null, () => tahanSlot(s, 1 + S.teman.length));
+      if (!punyaTahan(s)) return;
+    }
+    S.langkah = b.dataset.id; gambar(); window.scrollTo(0, 0);
+  },
+  async tahanLagi(b) {
+    const s = S.publik.jadwal.find((x) => x.id === S.pilih);
+    S.tahan = null;
+    await kerjakan(b, () => tahanSlot(s, 1 + S.teman.length));
+    if (S.tahan) { gambar(); toast('Slot kamu ditahan lagi 15 menit ✓'); }
+  },
   /** Tombol kembali di header: mundur satu langkah pendaftaran, atau ke halaman sebelumnya. */
   kembali() {
     if (S.hal === 'daftar') {
-      const s = S.publik?.jadwal.find((x) => x.id === S.pilih), urutan = s && s.terisi >= s.kuota ? ['nomor', 'kirim'] : ['nomor', 'bayar', 'kirim'];
+      const s = S.publik?.jadwal.find((x) => x.id === S.pilih), urutan = s && penuhJadwal(s) ? ['nomor', 'kirim'] : ['nomor', 'bayar', 'kirim'];
       const i = urutan.indexOf(S.langkah);
       return i > 0 ? KLIK.langkah({ dataset: { id: urutan[i - 1] } }) : ke('jadwal');
     }
@@ -471,6 +525,7 @@ const KIRIM = {
   async nomor(f) {
     const orang = await api('cekNomor', { wa: f.wa });
     await (S.muat || muatPublik()); // harga dan rekening yang ditampilkan harus yang terbaru
+    if (S.tahan && S.tahan.wa !== orang.wa) lepasTahan();
     S.orang = orang;
     ingatNomor(S.orang.wa);
     if (orang.nama) simpanan.set('nama', orang.nama);
@@ -478,15 +533,15 @@ const KIRIM = {
     $('input[name=nama]')?.focus();
   },
   /** Nomor baru: nama dan level disimpan dulu di HP, baru masuk DB_Members saat bukti dikirim di langkah terakhir. */
-  kenalan(f) {
+  async kenalan(f) {
     S.baru = { nama: f.nama.trim(), level: f.level };
     simpanan.set('nama', S.baru.nama);
     const s = S.publik.jadwal.find((x) => x.id === S.pilih);
-    KLIK.langkah({ dataset: { id: s.terisi >= s.kuota ? 'kirim' : 'bayar' } });
+    await KLIK.langkah({ dataset: { id: penuhJadwal(s) ? 'kirim' : 'bayar' } });
   },
   async daftar() {
     const s = S.publik.jadwal.find((x) => x.id === S.pilih);
-    const waitingList = s.terisi >= s.kuota;
+    const waitingList = penuhJadwal(s);
     if (!waitingList && !S.bukti) { KLIK.langkah({ dataset: { id: 'bayar' } }); throw new Error('Upload foto bukti transfer dulu ya.'); }
     let t;
     try {
@@ -499,6 +554,7 @@ const KIRIM = {
     S.bukti = '';
     S.baru = null;
     S.teman = [];
+    S.tahan = null;
     S.hasil = { ...t, waitingList };
     S.hal = 'berhasil';
     gambar();
@@ -517,8 +573,9 @@ const KIRIM = {
         <button class="btn utama penuh besar">Tambahkan Teman</button></form>`;
     $('#hasilTeman input[name=nama]')?.focus();
   },
-  temanBaru(f) {
+  async temanBaru(f) {
     const nama = f.nama.trim();
+    await tahanSlot(S.publik.jadwal.find((x) => x.id === S.pilih), 2 + S.teman.length);
     S.teman.push({ wa: S.cekTeman.wa, nama, level: f.level, baru: true });
     tutupDialog(); gambar(); toast(`Kak ${nama} ikut didaftarkan 👭`);
   },  async cekTiket(f) {
