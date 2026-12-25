@@ -19,7 +19,7 @@ const ikonAdmin = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IKON_AD
 const LEVEL_MAIN = ['Newbie', 'Beginner', 'Intermediate', 'Advance'];
 const PAKAI_SLOT = ['Menunggu Verifikasi', 'Lunas', 'Menunggu Pembayaran'];
 
-const apiAdmin = (aksi, data) => api(aksi, data, tokenAdmin);
+const apiAdmin = (aksi, data, opsi) => api(aksi, data, tokenAdmin, opsi);
 function adminKeluar() { tokenAdmin = ''; sessionStorage.removeItem('pbbl_admin'); localStorage.removeItem('pbbl_pic'); A.data = null; lupakanData(); tutupDialog(); if (S.hal === 'admin') gambar(); if (S.hal === 'rotasi') ke('rotasi'); }
 
 async function muatAdmin() { pakaiDataAdmin(await apiAdmin('adminData')); }
@@ -31,14 +31,16 @@ function pakaiDataAdmin(data) {
     A.sesi = (aktif[aktif.length - 1] || A.data.jadwal[0])?.id || '';
   }
 }
-/** Kirim perubahan, ambil ulang data dari server, baru tampilkan pesan berhasil. */
+/** Kirim perubahan; server langsung membalas dengan data terbaru (sekali jalan), lalu tampilkan pesan berhasil. */
 async function ubahAdmin(aksi, data, pesan) {
-  const r = await apiAdmin(aksi, data);
+  const rotasi = S.hal === 'rotasi', segar = rotasi ? (R.sesi ? 'rotasi:' + R.sesi : '') : 'admin';
+  const r = await apiAdmin(aksi, segar ? { ...data, segar } : data, { penuh: true });
   tutupDialog();
-  await (S.hal === 'rotasi' ? muatRotasi() : muatAdmin());
+  if (r.segar) { if (rotasi) { R.versi++; terimaRotasi(r.segar); } else pakaiDataAdmin(r.segar); }
+  else await (rotasi ? muatRotasi() : muatAdmin());
   gambar();
   if (pesan) toast(pesan);
-  return r;
+  return r.data;
 }
 
 const sesiAktif = () => A.data.jadwal.find((j) => j.id === A.sesi);
@@ -47,6 +49,7 @@ const pilihSesi = () => `<label>Jadwal<select data-c="admSesi">${opsi(A.data.jad
 const linkWa = (wa, teks) => (wa ? `<a href="https://wa.me/62${h(wa.slice(1))}${teks ? '?text=' + encodeURIComponent(teks) : ''}" target="_blank" rel="noopener" class="chip-wa">💬 WA</a>` : '');
 
 function halAdmin() {
+  if (!tokenAdmin) panaskanServer(); // server dibangunkan selagi admin mengetik PIN
   if (!tokenAdmin) return `<button class="tautan" data-a="ke" data-id="${h(A.kembali || 'jadwal')}">← Kembali</button><form class="kartu" data-f="adminMasuk"><h1>Masuk admin / PIC</h1><br>
     <label>PIN admin<input name="pin" class="pin" type="password" inputmode="numeric" maxlength="12" required autocomplete="current-password"></label><button class="btn utama penuh">Masuk</button></form>`;
   const nunggu = A.data?.peserta.filter((p) => p.status === 'Menunggu Verifikasi' || (p.status === 'Waiting List' && A.data.jadwal.some((j) => j.id === p.sesiId && j.status !== 'Selesai'))).length;

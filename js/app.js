@@ -29,7 +29,11 @@ const opsi = (daftar, nilai) => daftar.map((d) => {
 }).join('');
 
 // ---------- Komunikasi ----------
-async function api(aksi, data = {}, token = '') {
+/** Membangunkan server (paling sering 4 menit sekali), misalnya saat form PIN admin tampil. */
+let panasPada = 0;
+function panaskanServer() { if (!API_URL || Date.now() - panasPada < 240000) return; panasPada = Date.now(); api('ping').catch(() => {}); }
+
+async function api(aksi, data = {}, token = '', opsi = {}) {
   if (!API_URL) throw new Error('App belum tersambung ke backend. Isi API_URL di js/config.js.');
   let r;
   try {
@@ -42,7 +46,7 @@ async function api(aksi, data = {}, token = '') {
     if (r.kode === 'ADMIN') adminKeluar();
     throw Object.assign(new Error(r.pesan), { kode: r.kode });
   }
-  return r.data;
+  return opsi.penuh ? r : r.data;
 }
 
 let waktuToast;
