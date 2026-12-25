@@ -496,3 +496,43 @@ dialog.dialog-panduan { width: min(480px, calc(100vw - 16px)); max-height: 96vh;
 .pil-id .titik { width: 5px; height: 5px; border-radius: 50%; background: #9C88D8; margin: 0 2px; }
 .cap-verif { padding: 3px 10px; border: 1.5px solid #9C88D8; border-radius: 999px; background: rgba(255,255,255,.7); color: #5B4BA8; font-size: .75rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
 .kartu-info svg.bintang { width: 20px; height: 20px; fill: #F7B928; stroke: #E39A12; stroke-width: 1; margin-left: 2px; }
+
+/* Laporan Kas Komunitas untuk member (26 Desember 2026) */
+.kartu-kas { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; border: 2px solid var(--teal-muda); cursor: pointer; font: inherit; color: inherit; }
+.kartu-kas .kk-judul { font-weight: 800; font-size: 1.125rem; color: var(--navy); }
+.kartu-kas .kk-bawah { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; }
+.kartu-kas small { display: block; color: var(--abu); font-size: .875rem; }
+.kartu-kas b { font-size: 1.375rem; font-weight: 900; color: var(--teal); }
+.kartu-kas .kk-lihat { font-weight: 800; color: var(--teal); }
+.kas-bulan { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; margin-top: 10px; }
+.kas-bulan button { flex: none; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--garis); background: #fff; font-family: inherit; font-weight: 700; font-size: 1rem; color: var(--navy); }
+.kas-bulan button.aktif { background: var(--teal); border-color: var(--teal); color: #fff; }
+.kas-saldo { background: linear-gradient(135deg, var(--kepala), var(--teal-atas)); color: #fff; }
+.kas-saldo small { display: block; font-weight: 600; color: #fff; opacity: .95; }
+.kas-saldo .angka { display: block; font-size: 2rem; font-weight: 900; margin: 2px 0; color: #fff; }
+.kas-periode { font-size: 1.125rem; margin: 16px 0 8px; }
+.kas-tiga { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.kas-tiga > div { background: #fff; border-radius: 14px; padding: 10px 8px; box-shadow: 0 4px 14px rgba(43,53,80,.08); min-width: 0; }
+.kas-tiga small { display: block; font-size: .8125rem; color: var(--abu); font-weight: 700; }
+.kas-tiga b { font-size: .98rem; overflow-wrap: anywhere; }
+.plus { color: var(--hijau); } .minus { color: var(--merah); }
+.kas-bar { margin: 12px 0; }
+.kas-ket { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 5px; }
+.kas-jalur { height: 12px; background: #EFEBE3; border-radius: 6px; }
+.kas-jalur > div { height: 12px; background: var(--teal); border-radius: 0 6px 6px 0; }
+.kas-mabar { border-left: 5px solid var(--teal); }
+.kas-mabar h3 { margin: 0 0 2px; }
+.kas-lain { border-left-color: var(--ungu); }
+.kas-rinci { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 8px; }
+.kas-rinci span:nth-child(even) { text-align: right; font-weight: 800; white-space: nowrap; }
+.kas-sisa { border-top: 1px dashed var(--garis); padding-top: 6px; margin-top: 2px; }
+
+/* Import laporan keuangan dari Excel (26 Desember 2026) */
+.impor-ringkas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.impor-ringkas span { background: var(--latar); border-radius: 12px; padding: 10px; }
+.impor-ringkas small { display: block; color: var(--abu); font-weight: 700; }
+.impor-daftar { max-height: 42vh; overflow-y: auto; border: 1px solid var(--garis); border-radius: 12px; margin-bottom: 12px; }
+.impor-baris { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #EEF1F4; }
+.impor-baris:last-child { border-bottom: 0; }
+.impor-baris b { white-space: nowrap; }
+.impor-baris.salah { background: var(--merah-muda); }

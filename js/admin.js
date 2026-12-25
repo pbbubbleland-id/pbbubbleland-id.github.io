@@ -96,17 +96,20 @@ const ISI_ADMIN = {
     const d = A.data, kas = saldoKas();
     const lunas = d.peserta.filter((p) => p.status === 'Lunas');
     const jum = (x) => x.reduce((a, b) => a + b.nominal, 0);
-    const masuk = jum(lunas), keluarUang = jum(d.pengeluaran), tunggu = jum(d.peserta.filter((p) => p.status === 'Menunggu Pembayaran'));
-    const bulan = [...new Set([...lunas.map((p) => p.lunasPada.slice(0, 7)), ...d.pengeluaran.map((k) => k.tanggal.slice(0, 7))])].filter(Boolean).sort().reverse();
+    const lain = d.pemasukan || [];
+    const masuk = jum(lunas) + jum(lain), keluarUang = jum(d.pengeluaran), tunggu = jum(d.peserta.filter((p) => p.status === 'Menunggu Pembayaran'));
+    const bulan = [...new Set([...lunas.map((p) => p.lunasPada.slice(0, 7)), ...lain.map((k) => k.tanggal.slice(0, 7)), ...d.pengeluaran.map((k) => k.tanggal.slice(0, 7))])].filter(Boolean).sort().reverse();
     const namaBulan = (b) => tglObj(b + '-01').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
     const tabel = (judul, baris) => `<section class="kartu"><h3>${judul}</h3><div class="daftar">${baris.map(([n, m, k]) => `<div class="rekap"><strong>${h(n)}</strong><div class="rekap-angka"><span><small>Masuk</small><b class="plus">${rp(m)}</b></span><span><small>Keluar</small><b class="minus">${rp(k)}</b></span><span><small>Selisih</small><b>${rp(m - k)}</b></span></div></div>`).join('')}</div></section>`;
     return `<div class="uang"><div class="kartu"><small>Saldo kas</small><span class="angka">${rp(kas.reduce((a, k) => a + k.saldo, 0))}</span></div><div class="kartu"><small>Pemasukan</small><span class="angka plus">${rp(masuk)}</span></div>
         <div class="kartu"><small>Pengeluaran</small><span class="angka minus">${rp(keluarUang)}</span></div><div class="kartu"><small>Belum dibayar</small><span class="angka">${rp(tunggu)}</span></div></div>
-      <div class="grid2"><button class="btn utama" data-a="admKeluarUang">+ Catat pengeluaran</button><button class="btn garis" data-a="admPindahDana">⇄ Pindah dana</button></div><br>
+      <div class="grid2"><button class="btn utama" data-a="admKeluarUang">+ Catat pengeluaran</button><button class="btn garis" data-a="admPindahDana">⇄ Pindah dana</button></div>
+      <button class="btn garis penuh" data-a="admImpor" style="margin-top:10px">📥 Import dari Excel</button><br>
       ${kartuSaldo(kas)}
-      ${bulan.length ? tabel('Per bulan', bulan.map((b) => [namaBulan(b), jum(lunas.filter((p) => p.lunasPada.startsWith(b))), jum(d.pengeluaran.filter((k) => k.tanggal.startsWith(b)))])) : ''}
+      ${bulan.length ? tabel('Per bulan', bulan.map((b) => [namaBulan(b), jum(lunas.filter((p) => p.lunasPada.startsWith(b))) + jum(lain.filter((k) => k.tanggal.startsWith(b))), jum(d.pengeluaran.filter((k) => k.tanggal.startsWith(b)))])) : ''}
       ${d.jadwal.length ? tabel('Per jadwal', d.jadwal.map((j) => [namaSesi(j.id), jum(lunas.filter((p) => p.sesiId === j.id)), jum(d.pengeluaran.filter((k) => k.sesiId === j.id))])) : ''}
       <section class="kartu"><h3>Daftar pengeluaran</h3><div class="daftar">${[...d.pengeluaran].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).map((k) => `<div class="item-admin"><div class="baris atas-item"><strong class="nama-item">${h(k.kategori)}</strong><span class="nominal minus">${rp(k.nominal)}</span></div>${k.ket ? `<div class="info-item"><span>${h(k.ket)}</span></div>` : ''}<div class="baris"><small>📅 ${k.sesiId ? h(namaSesi(k.sesiId)) : tglPendek(k.tanggal)} · dari ${h(namaKas(k.sumber))}</small><button class="tautan" data-a="admHapusUang" data-id="${h(k.id)}">Hapus</button></div></div>`).join('') || '<p class="redup">Belum ada pengeluaran.</p>'}</div></section>
+      ${lain.length ? `<section class="kartu"><h3>Pemasukan lain</h3><div class="daftar">${[...lain].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).map((k) => `<div class="item-admin"><div class="baris atas-item"><strong class="nama-item">${h(k.kategori)}</strong><span class="nominal plus">${rp(k.nominal)}</span></div>${k.ket ? `<div class="info-item"><span>${h(k.ket)}</span></div>` : ''}<div class="baris"><small>📅 ${tglPendek(k.tanggal)} · ke ${h(namaKas(k.tujuan))}</small><button class="tautan" data-a="admHapusMasuk" data-id="${h(k.id)}">Hapus</button></div></div>`).join('')}</div></section>` : ''}
       ${d.pindah.length ? `<section class="kartu"><h3>Pindah dana</h3><div class="daftar">${[...d.pindah].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).map((k) => `<div class="item-admin"><div class="baris atas-item"><strong class="nama-item">${h(namaKas(k.dari))} → ${h(namaKas(k.ke))}</strong><span class="nominal">${rp(k.nominal)}</span></div>${k.ket ? `<div class="info-item"><span>${h(k.ket)}</span></div>` : ''}<div class="baris"><small>📅 ${tglPendek(k.tanggal)}</small><button class="tautan" data-a="admHapusPindah" data-id="${h(k.id)}">Hapus</button></div></div>`).join('')}</div></section>` : ''}`;
   },
 
@@ -196,7 +199,7 @@ const kasTiket = (p) => p.metode === 'Cash' ? 'CASH' : p.rekeningId || A.data.ja
 function saldoKas() {
   const d = A.data, jum = (x) => x.reduce((a, b) => a + b.nominal, 0), lunas = d.peserta.filter((p) => p.status === 'Lunas');
   return [...d.rekening.map((r) => ({ id: r.id, nama: `🏦 ${r.bank} ${r.nomor}`, awal: r.saldoAwal || 0, aktif: r.aktif || r.utama })), { id: 'CASH', nama: '💵 Cash di tangan admin', awal: saldoCash(), aktif: true }].map((k) => {
-    const masuk = jum(lunas.filter((p) => kasTiket(p) === k.id)), keluar = jum(d.pengeluaran.filter((x) => (x.sumber || 'UTAMA') === k.id));
+    const masuk = jum(lunas.filter((p) => kasTiket(p) === k.id)) + jum((d.pemasukan || []).filter((x) => (x.tujuan || 'UTAMA') === k.id)), keluar = jum(d.pengeluaran.filter((x) => (x.sumber || 'UTAMA') === k.id));
     const pindahMasuk = jum(d.pindah.filter((x) => x.ke === k.id)), pindahKeluar = jum(d.pindah.filter((x) => x.dari === k.id));
     return { ...k, masuk, keluar, pindahMasuk, pindahKeluar, saldo: k.awal + masuk - keluar + pindahMasuk - pindahKeluar };
   }).filter((k) => k.aktif || k.saldo || k.masuk || k.keluar);
@@ -204,7 +207,7 @@ function saldoKas() {
 function kartuSaldo(kas) {
   const b = (label, n, kelas = '') => n ? `<div class="baris"><span>${label}</span><b class="${kelas}">${rp(n)}</b></div>` : '';
   return `<section class="kartu"><h3>Saldo per rekening</h3><div class="daftar saldo-kas">${kas.map((k) => `<div class="kas"><div class="baris"><strong>${h(k.nama)}</strong><b class="angka-kas${k.saldo < 0 ? ' minus' : ''}">${rp(k.saldo)}</b></div>
-    ${b('Saldo awal', k.awal)}${b('Masuk dari peserta', k.masuk, 'plus')}${b('Pengeluaran', k.keluar, 'minus')}${b('Pindah masuk', k.pindahMasuk, 'plus')}${b('Pindah keluar', k.pindahKeluar, 'minus')}</div>`).join('')}</div></section>`;
+    ${b('Saldo awal', k.awal)}${b('Uang masuk (tiket & pemasukan lain)', k.masuk, 'plus')}${b('Pengeluaran', k.keluar, 'minus')}${b('Pindah masuk', k.pindahMasuk, 'plus')}${b('Pindah keluar', k.pindahKeluar, 'minus')}</div>`).join('')}</div></section>`;
 }
 
 function formJadwal(j, judul) {

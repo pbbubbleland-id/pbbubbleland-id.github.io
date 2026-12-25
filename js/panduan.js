@@ -116,17 +116,22 @@ const PANDUAN = {
                                        "cc":  "Pilih Bagikan untuk kirim ke Story IG, Status WA, atau TikTok. Atau Simpan ke Galeri."
                                    },
                                    {
-                                       "g":  "panduan/member/23.jpg?v=e76c0a84",
+                                       "g":  "panduan/member/23.jpg?v=72c53553",
+                                       "bab":  "Profil Member",
+                                       "cc":  "Ketuk Laporan Kas Komunitas untuk melihat uang kas: saldo, masuk, keluar, dan rincian tiap mabar."
+                                   },
+                                   {
+                                       "g":  "panduan/member/24.jpg?v=e76c0a84",
                                        "bab":  "Profil Member",
                                        "cc":  "Di Pengaturan ada Edit Profil, Ganti PIN, dan pilihan Tema Tampilan."
                                    },
                                    {
-                                       "g":  "panduan/member/24.jpg?v=8991935e",
+                                       "g":  "panduan/member/25.jpg?v=8991935e",
                                        "bab":  "Profil Member",
                                        "cc":  "Suka warna lain? Pilih tema favoritmu, warna app langsung berubah."
                                    },
                                    {
-                                       "g":  "panduan/member/25.jpg?v=7a393b7f",
+                                       "g":  "panduan/member/26.jpg?v=7a393b7f",
                                        "bab":  "Profil Member",
                                        "cc":  "Ada kendala transfer atau lupa PIN? Ketuk Hubungi Admin lewat WhatsApp. Selamat main!"
                                    }

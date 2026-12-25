@@ -20,7 +20,7 @@ const tombolWaAdmin = (teks, pesan, kelas = 'polos') => {
 };
 
 function keluarProfil() {
-  P.token = ''; P.data = null; P.atur = ''; P.fotoLokal = '';
+  P.token = ''; P.data = null; P.atur = ''; P.fotoLokal = ''; P.kas = null; P.kasMuat = null; P.kasBulan = '';
   localStorage.removeItem('pbbl_profil'); localStorage.removeItem('pbbl_profilData');
 }
 
@@ -40,7 +40,7 @@ const isianPin = (nama, label, auto) => `<label>${label}<input name="${nama}" cl
 const lihatPin = '<label class="cek kecil"><input type="checkbox" data-c="lihatPin"><span>Tampilkan PIN</span></label>';
 
 function halProfil() {
-  const JUDUL_ATUR = { menu: '⚙️ Pengaturan', edit: '📝 Edit Profil', pin: '🔐 Ganti PIN' };
+  const JUDUL_ATUR = { menu: '⚙️ Pengaturan', edit: '📝 Edit Profil', pin: '🔐 Ganti PIN', kas: '📊 Laporan Kas' };
   const judul = `<h1 class="judul-langkah">${P.token && JUDUL_ATUR[P.atur] || 'Profil'}</h1>`;
   if (P.token) return judul + (P.data ? isiProfil(P.data) : memuat());
 
@@ -116,6 +116,7 @@ function isiProfil(d) {
   if (P.atur === 'menu') return menuPengaturan();
   if (P.atur === 'edit') return aturProfil(d);
   if (P.atur === 'pin') return gantiPin();
+  if (P.atur === 'kas') return laporanKas();
   return ringkasProfil(d);
 }
 
@@ -126,6 +127,7 @@ function ringkasProfil(d) {
     : '<p class="redup">Belum ada riwayat mabar. Yuk ikut mabar pertamamu!</p>';
   const persen = persenProfil(d);
   return `<section class="profil-kartu">${kartuMember(d)}</section>
+    ${kartuKas()}
     <button class="btn utama penuh besar" data-a="profilAtur" data-id="menu">⚙️ Pengaturan</button>
     ${persen < 100 ? `<p class="redup" style="text-align:center">Data member ${persen}% lengkap. Lengkapi di Pengaturan &gt; Edit Profil ya.</p>` : ''}
     <section class="kartu"><h2>Riwayat mabar</h2>${riwayat}</section>
@@ -133,6 +135,56 @@ function ringkasProfil(d) {
       ${tombolWaAdmin('Hubungi Admin via WhatsApp', `Halo Admin PB Bubble Land, aku ${d.nama} (${d.wa}). Aku mau tanya soal `, 'utama')}</section>
     <button class="btn polos penuh besar" data-a="ke" data-id="rotasi">Cek Giliran Main</button>
     <p style="text-align:center"><button class="tautan" data-a="profilKeluar">Keluar dari profil</button></p>`;
+}
+
+// ----- Laporan Kas Komunitas (hanya untuk member yang sudah masuk PIN; angka gabungan tanpa data pribadi) -----
+/** Mengambil laporan kas di latar belakang, sekali per buka Profil. */
+function muatKas(paksa) {
+  if (!P.token || (P.kasMuat && !paksa)) return;
+  P.kasMuat = apiProfil('memberKas').then((k) => { P.kas = k; if (S.hal === 'profil') gambar(); })
+    .catch((e) => { P.kasMuat = null; if (P.atur === 'kas') toast(e.message); });
+}
+function kartuKas() {
+  muatKas();
+  const k = P.kas;
+  return `<button class="kartu kartu-kas" data-a="profilAtur" data-id="kas"><span class="kk-judul">📊 Laporan Kas Komunitas</span>
+    <span class="redup">Uang kas PB Bubble Land: masuk, keluar, dan sisa saldo.</span>
+    <span class="kk-bawah"><span><small>Saldo kas sekarang</small><b>${k ? rp(k.saldo) : 'Memuat...'}</b></span><span class="kk-lihat">Lihat ›</span></span></button>`;
+}
+const namaBulanKas = (b, pendek) => tglObj(b + '-01').toLocaleDateString('id-ID', pendek ? { month: 'short' } : { month: 'long', year: 'numeric' });
+function laporanKas() {
+  muatKas();
+  const k = P.kas;
+  if (!k) return memuat() + kembaliAtur('');
+  const daftar = k.bulan.map((x) => x.bulan), ini = new Date().toLocaleDateString('sv-SE').slice(0, 7);
+  if (!P.kasBulan || (P.kasBulan !== 'semua' && !daftar.includes(P.kasBulan))) P.kasBulan = daftar.includes(ini) ? ini : daftar[0] || 'semua';
+  const pilih = P.kasBulan, semua = pilih === 'semua';
+  const dipakai = semua ? k.bulan : k.bulan.filter((x) => x.bulan === pilih);
+  const masuk = dipakai.reduce((a, x) => a + x.masuk, 0), keluar = dipakai.reduce((a, x) => a + x.keluar, 0), kat = {};
+  dipakai.forEach((x) => Object.entries(x.kategori).forEach(([n, v]) => { kat[n] = (kat[n] || 0) + v; }));
+  const katUrut = Object.entries(kat).sort((a, b) => b[1] - a[1]), maks = katUrut[0]?.[1] || 1;
+  const cocok = (t) => semua || String(t || '').startsWith(pilih);
+  const mabar = k.mabar.filter((m) => cocok(m.tanggal)), lain = k.lain.filter((x) => cocok(x.tanggal)), lainMasuk = (k.lainMasuk || []).filter((x) => cocok(x.tanggal));
+  const chip = (id, teks) => `<button class="${id === pilih ? 'aktif' : ''}" data-a="profilKasBulan" data-id="${id}" aria-pressed="${id === pilih}">${teks}</button>`;
+  const baris = (n, v, kelas) => `<span>${h(n)}</span><span class="${kelas}">${kelas === 'plus' ? '+' : '−'}${rp(v).replace('Rp ', '')}</span>`;
+  const kartuMabar = (m) => {
+    const kel = Object.entries(m.keluar), total = kel.reduce((a, [, v]) => a + v, 0), sisa = m.masuk - total;
+    return `<div class="kartu kas-mabar"><h3>${h(tglPendek(m.tanggal))} · ${h(m.judul)}</h3><p class="redup">${m.lokasi ? h(m.lokasi) + ' · ' : ''}${m.peserta} peserta</p>
+      <div class="kas-rinci">${baris('Uang masuk (HTM)', m.masuk, 'plus')}${kel.map(([n, v]) => baris(n, v, 'minus')).join('')}
+      <span class="kas-sisa">Sisa untuk kas</span><span class="kas-sisa ${sisa < 0 ? 'minus' : 'plus'}">${sisa < 0 ? '−' : '+'}${rp(Math.abs(sisa)).replace('Rp ', '')}</span></div></div>`;
+  };
+  return `${kembaliAtur('')}
+    <div class="kas-bulan" role="group" aria-label="Pilih bulan">${daftar.slice(0, 6).map((b, i) => chip(b, i ? namaBulanKas(b, true) : namaBulanKas(b))).join('')}${chip('semua', 'Semua')}</div>
+    <div class="kartu kas-saldo"><small>Saldo kas komunitas</small><span class="angka">${rp(k.saldo)}</span><small>Gabungan semua rekening &amp; cash</small></div>
+    <h2 class="kas-periode">${semua ? 'Semua waktu' : h(namaBulanKas(pilih))}</h2>
+    <div class="kas-tiga"><div><small>Masuk</small><b class="plus">${rp(masuk)}</b></div><div><small>Keluar</small><b class="minus">${rp(keluar)}</b></div><div><small>Selisih</small><b class="${masuk - keluar < 0 ? 'minus' : 'plus'}">${rp(masuk - keluar)}</b></div></div>
+    <section class="kartu"><h3>Uang keluar dipakai untuk</h3>${katUrut.length ? katUrut.map(([n, v]) => `<div class="kas-bar" title="${h(n)}: ${rp(v)}"><div class="kas-ket"><span>${h(n)}</span><span>${rp(v)}</span></div><div class="kas-jalur"><div style="width:${Math.max(2, Math.round(v / maks * 100))}%"></div></div></div>`).join('') : '<p class="redup">Belum ada pengeluaran di periode ini.</p>'}</section>
+    <h2 class="kas-periode">Rincian tiap mabar</h2>
+    ${mabar.length ? mabar.map(kartuMabar).join('') : '<p class="redup">Belum ada mabar dengan peserta lunas di periode ini.</p>'}
+    ${lainMasuk.length ? `<div class="kartu kas-mabar kas-lain"><h3>Pemasukan di luar mabar</h3><div class="kas-rinci">${lainMasuk.map((x) => baris(`${tglPendek(x.tanggal)} · ${x.kategori}${x.ket ? ' (' + x.ket + ')' : ''}`, x.nominal, 'plus')).join('')}</div></div>` : ''}
+    ${lain.length ? `<div class="kartu kas-mabar kas-lain"><h3>Pengeluaran di luar mabar</h3><div class="kas-rinci">${lain.map((x) => baris(`${tglPendek(x.tanggal)} · ${x.kategori}${x.ket ? ' (' + x.ket + ')' : ''}`, x.nominal, 'minus')).join('')}</div></div>` : ''}
+    <p class="redup" style="text-align:center">Angka diperbarui otomatis dari catatan admin. Tidak menampilkan nama peserta atau nomor rekening.</p>
+    ${kembaliAtur('')}`;
 }
 
 const kembaliAtur = (ke = 'menu') => `<button class="btn polos penuh besar" data-a="profilAtur" data-id="${ke}">← Kembali</button>`;
@@ -307,7 +359,8 @@ Object.assign(KLIK, {
     await ke('profil');
     $('input[name=pin]')?.focus();
   },
-  profilAtur(el) { P.atur = el.dataset.id || ''; gambar(); window.scrollTo(0, 0); },
+  profilAtur(el) { P.atur = el.dataset.id || ''; if (P.atur === 'kas') muatKas(true); gambar(); window.scrollTo(0, 0); },
+  profilKasBulan(el) { P.kasBulan = el.dataset.id; gambar(); },
   profilPilihFoto() { $('#inputFoto')?.click(); },
   async profilBagikan() {
     P.bagi = null;
